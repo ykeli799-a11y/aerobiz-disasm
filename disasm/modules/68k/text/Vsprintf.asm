@@ -24,7 +24,9 @@ Vsprintf:
     lea     -$e6(a6), a4         ; a4 -> converted_str_write_ptr cell (holds write head)
     lea     -$e2(a6), a5         ; a5 -> format_ptr_cell (pointer to current format char)
     lea     -$c8(a6), a2         ; a2 = output_write_ptr (write head into local output_buf)
-    move.l  $8(a6), (a5)         ; format_ptr_cell = format_str_ptr (start of format string)
+    movea.l $8(a6),a0
+    jsr     TranslateStringPointer
+    move.l  a0,(a5)                ; translated format string pointer
     bra.w   l_3b1ea              ; enter main loop by fetching first char
 
 ; --- Phase: Main Format Loop ---
@@ -117,7 +119,6 @@ l_3b096:
 
 l_3b0b8:
 ; Check for 'l' or 'L' size modifier (treat as long -- ignored, already using 32-bit)
-    moveq   #$0,d0
     move.b  d2, d0
     move.l  d0, -(a7)
     jsr ToUpperCase              ; uppercase the char for case-insensitive compare
@@ -138,7 +139,6 @@ l_3b0d0:
     move.l  d0, -(a7)
     jsr ToUpperCase              ; uppercase for case-insensitive type match
     addq.l  #$8, a7
-    andi.l  #$ff, d0
 
     moveq   #$44,d1              ; $44 = 'D': signed decimal integer
     cmp.b   d1, d0
@@ -204,7 +204,7 @@ l_3b13a:
 l_3b146:
 ; The arg is a pointer to a null-terminated string
     move.l  (a3), (a4)           ; store string pointer into the write-pointer cell (a4 points there)
-    move.l  (a4), -(a7)          ; push the string pointer
+    move.l  a4,-(a7)              ; CountFormatChars receives pointer-to-pointer
     bsr.w CountFormatChars       ; count chars in the string; D0 = length
     addq.l  #$4, a7
     sub.w   d0, d3               ; d3 -= string_length (remaining width)
