@@ -154,3 +154,16 @@ RenderChineseGlyph:
     move.l  (sp)+,d0
     move.l  (sp)+,d4
     jmp     $00003AFC4
+
+
+; Translate direct RenderTextBlock callers (for example the 20 scenario intro pages).
+; Keep the original function frame/register save layout, then resume at its body.
+TranslateDirectTextPointer:
+    link    a6,#-$94
+    movem.l d2-d7/a2-a5,-(sp)
+    movea.l $0008(a6),a2
+    movea.l a2,a0
+    jsr     TranslateStringPointer
+    movea.l a0,a2
+    movea.l #$00FF128A,a3
+    jmp     $0003ACEE
