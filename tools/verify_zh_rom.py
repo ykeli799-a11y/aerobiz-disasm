@@ -88,6 +88,12 @@ def main() -> None:
             "RenderTextBlock does not branch to the Chinese text hook")
     require(rom.find(bytes.fromhex("4EF90003AFC4"), 0x0B7586, 0x0B7800) >= 0,
             "Chinese renderer does not skip unsupported bytes through the original text loop")
+    require(rom.find(bytes.fromhex("2F042F002F01"), 0x0B7550, 0x0B8000) >= 0,
+            "Chinese renderer does not preserve the caller D4 text-state register")
+    require(rom.find(bytes.fromhex("221F201F281F"), 0x0B7550, 0x0B8000) >= 0,
+            "Chinese renderer does not restore D4 on the unsupported-byte fallback")
+    require(rom.count(bytes.fromhex("281F"), 0x0B7550, 0x0B8000) >= 3,
+            "Chinese renderer does not restore D4 on all glyph output paths")
     require(rom[0x03AFC4:0x03AFC8] == bytes.fromhex("528A1612"),
             "Chinese renderer fallback target is not the original character-advance path")
     require(rom.find(bytes.fromhex("4EB9000B7550"), 0x03AFF2, 0x03B20C) >= 0,
