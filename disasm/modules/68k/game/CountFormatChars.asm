@@ -45,5 +45,6 @@ l_3ab9c:
     tst.b   (a0)
     bne.b   l_3ab5a
     move.w  d2, d0
+    nop
     move.l  (a7)+, d2
     rts
