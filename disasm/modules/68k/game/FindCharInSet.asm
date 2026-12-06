@@ -370,8 +370,10 @@ RenderTextBlock:                                                  ; $03ACDC
 .l3aec4:                                                ; $03AEC4
     cmpi.b  #$1b,d3
     ; $1B = ESC: start of an escape sequence
-    bne.w   .l3afc4
-    ; not ESC and not printable: unknown control character, skip
+    beq.s   .l3aed0
+    ; Non-ASCII byte: render as a Big5 character.
+    jmp     RenderChineseGlyph
+.l3aed0:
 
 ; Check if current line has buffered content that needs flushing before escape
     tst.w   -$0090(a6)
@@ -452,7 +454,6 @@ RenderTextBlock:                                                  ; $03ACDC
 ; ESC '=' handler: set cursor Y and X position
 ; Format: ESC '=' <Y+$20> <X+$20>  (values biased by $20 so they are printable bytes)
 .l3af3a:                                                ; $03AF3A
-    moveq   #$0,d0
     addq.l  #$1,a2
     move.b  (a2),d0
     ; d0 = encoded Y byte
@@ -460,7 +461,6 @@ RenderTextBlock:                                                  ; $03ACDC
     ; d0 -= $20: decode to actual row number
     move.w  d0,($00FFBDA6).l
     ; cursor_y = decoded Y value
-    moveq   #$0,d0
     addq.l  #$1,a2
     move.b  (a2),d0
     ; d0 = encoded X byte
