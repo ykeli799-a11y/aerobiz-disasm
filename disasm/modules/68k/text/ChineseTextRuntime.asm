@@ -4,7 +4,7 @@
 ;   $0B8000 Big5 code -> glyph ID (16-bit)
 ;   $0C0000 glyph tiles (32 bytes each)
 ;   $0C8000 old string pointer -> relocated text pointer (32-bit)
-; VRAM glyph cache: tiles $0040-$05FF at VRAM $B800-$BFFF
+; VRAM glyph cache: tiles $0040-$007F at VRAM $0800-$0FFF
 ; RAM cache: $FFB000-$FFB07F, next slot $FFB080
 ; ============================================================================
 
@@ -78,7 +78,7 @@ RenderChineseGlyph:
     movea.l #$000C0000,a0
     adda.l  d3,a0
 
-    ; d3 = VRAM destination ($B800 + cache_slot * 32).
+    ; d3 = VRAM destination ($0800 + cache_slot * 32).
     move.w  d1,d3
     ext.l   d3
     lsl.l   #5,d3
