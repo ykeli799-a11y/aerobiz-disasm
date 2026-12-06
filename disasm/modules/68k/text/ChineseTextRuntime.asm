@@ -5,7 +5,7 @@
 ;   $0C0000 glyph tiles (32 bytes each)
 ;   $0C8000 old string pointer -> relocated text pointer (32-bit)
 ; VRAM glyph cache: tiles $0040-$007F at VRAM $0800-$0FFF
-; RAM cache: $FFB000-$FFB07F, next slot $FFB080
+; RAM cache: $FFB000-$FFB07F, next slot $FFB080, init marker $FFB082
 ; ============================================================================
 
 TranslateStringPointer:
@@ -68,6 +68,17 @@ RenderChineseGlyph:
     cmpi.w  #$FFFF,d4
     beq.w   .glyph_fallback
 
+    ; PreGameInit clears work RAM, so initialize the cache once per game.
+    cmpi.l  #$43484E53,($00FFB082).l
+    beq.s   .cache_ready
+    movea.l #$00FFB000,a0
+    moveq   #$3F,d1
+.cache_init_loop:
+    move.w  #$FFFF,(a0)+
+    dbra    d1,.cache_init_loop
+    clr.w   ($00FFB080).l
+    move.l  #$43484E53,($00FFB082).l
+.cache_ready:
     ; Search the 64-slot Big5 glyph cache.
     movea.l #$00FFB000,a0
     moveq   #$0,d1
