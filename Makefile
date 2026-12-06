@@ -40,7 +40,7 @@ $(ASM):
 	cp $(VASM_SOURCE_DIR)/vasmm68k_mot $(ASM)
 	@echo "==> VASM ready: $(ASM)"
 
-$(OUTPUT_ROM): $(M68K_SRC) $(DISASM_DIR)/sections/section_0B0000.asm $(DISASM_DIR)/sections/section_0C0000.asm $(DISASM_DIR)/sections/section_0D0000.asm $(DISASM_DIR)/sections/section_0E0000.asm | $(ASM)
+$(OUTPUT_ROM): $(M68K_SRC) $(DISASM_DIR)/sections/section_0B0000.asm $(DISASM_DIR)/sections/section_0C0000.asm $(DISASM_DIR)/sections/section_0D0000.asm $(DISASM_DIR)/sections/section_0E0000.asm | $(ASM) assets
 	@echo "==> Assembling 68000 code..."
 	$(ASM) $(ASMFLAGS) -o $@ $<
 	@test "$$(wc -c < "$@")" -eq 1048576 || (echo "ERROR: expected a 1 MiB ROM image"; exit 1)
