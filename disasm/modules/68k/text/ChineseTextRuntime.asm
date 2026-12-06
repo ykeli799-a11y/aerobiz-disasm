@@ -29,8 +29,8 @@ TranslateStringPointer:
     movea.l (sp)+,a1
     rts
 
-; Entry from RenderTextBlock for a Big5 lead byte.
-; a2 points at lead byte, d2 contains the current tile attributes.
+; Entry from RenderTextBlock for each non-control text byte.
+; a2 points at the current source byte; d2 contains the current tile attributes.
 RenderChineseGlyph:
     ; The hook is reached for ordinary single-byte text too. Preserve the
     ; original renderer path unless this is a complete, valid Big5 pair.
