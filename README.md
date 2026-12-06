@@ -150,3 +150,6 @@ See [CALL_GRAPH.md](analysis/CALL_GRAPH.md), [DATA_TABLES.md](analysis/DATA_TABL
 ## License
 
 This repository contains no copyrighted ROM data. You must supply your own legally obtained ROM file to build. The disassembly source, tooling, and documentation are provided for educational and preservation purposes.
+
+
+<!-- Baseline build trigger: no game source changes. -->
