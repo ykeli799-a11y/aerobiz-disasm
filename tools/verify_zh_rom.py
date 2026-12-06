@@ -86,6 +86,12 @@ def main() -> None:
     require(rom[0x0B7550:0x0B7560] != b"\xFF" * 16, "Chinese runtime code area is empty")
     require(rom[0x03AECA:0x03AED0] == bytes.fromhex("4EF9000B7586"),
             "RenderTextBlock does not branch to the Chinese text hook")
+    direct_wrapper = int.from_bytes(rom[0x03ACDE:0x03ACE2], "big")
+    require(rom[0x03ACDC:0x03ACDE] == bytes.fromhex("4EF9") and
+            0x0B7550 <= direct_wrapper < 0x0B8000,
+            "RenderTextBlock direct-string translation wrapper hook is missing")
+    require(rom.find(bytes.fromhex("4EF90003ACEE"), 0x0B7550, 0x0B8000) >= 0,
+            "direct-string wrapper does not resume the original RenderTextBlock body")
     require(rom.find(bytes.fromhex("4EF90003AFC4"), 0x0B7586, 0x0B7800) >= 0,
             "Chinese renderer does not skip unsupported bytes through the original text loop")
     require(rom.find(bytes.fromhex("2F042F002F01"), 0x0B7550, 0x0B8000) >= 0,
