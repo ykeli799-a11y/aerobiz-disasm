@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       source_branch:
-        description: Branch containing the localized ROM source
+        description: Branch containing the ROM source to test
         required: true
-        default: traditional-chinese-localization
+        default: master
         type: string
 
 permissions:
@@ -16,7 +16,7 @@ jobs:
   test-rom:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out localized ROM source
+      - name: Check out ROM source
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.source_branch }}
@@ -24,9 +24,11 @@ jobs:
       - name: Install ROM build dependencies
         run: sudo apt-get update && sudo apt-get install -y build-essential git python3-pil fonts-arphic-uming
 
-      - name: Validate and assemble localized ROM
+      - name: Validate localization when present and assemble ROM
         run: |
-          python3 tools/validate_localization.py
+          if [ -f tools/validate_localization.py ]; then
+            python3 tools/validate_localization.py
+          fi
           make all
 
       - name: Check out PlumSG headless emulator
@@ -41,7 +43,7 @@ jobs:
           cmake -S plumsg -B plumsg-build -DCMAKE_BUILD_TYPE=Release -DPLUMSG_BUILD_FRONTEND=OFF -DPLUMSG_BUILD_TESTS=OFF
           cmake --build plumsg-build --parallel 2 --target plumsg-headless
 
-      - name: Boot localized ROM and capture diagnostic frames
+      - name: Boot ROM and capture diagnostic frames
         run: |
           mkdir -p emulator-test-output
           ./plumsg-build/plumsg-headless build/aerobiz.bin --frames 3600 --png-every 120 --out-dir emulator-test-output --hash-log emulator-test-output/frame-hashes.txt --json emulator-test-output/run.json
