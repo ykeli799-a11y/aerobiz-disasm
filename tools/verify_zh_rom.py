@@ -110,6 +110,10 @@ def main() -> None:
                 f"scenario intro string is not translated: {source_pointer:#x}")
     require(rom.find(bytes.fromhex("4EF90003AFC4"), 0x0B7586, 0x0B7800) >= 0,
             "Chinese renderer does not skip unsupported bytes through the original text loop")
+    require(rom.count(bytes.fromhex("528A4EF90003AEB0"), 0x0B7586, 0x0B8000) >= 2,
+            "Big5 glyph paths do not consume exactly one extra byte before the original one-byte advance")
+    require(rom.find(bytes.fromhex("548A4EF90003AEB0"), 0x0B7586, 0x0B8000) < 0,
+            "Big5 glyph path advances too far and skips the following character")
     require(rom.find(bytes.fromhex("2F042F002F01"), 0x0B7550, 0x0B8000) >= 0,
             "Chinese renderer does not preserve the caller D4 text-state register")
     require(rom.find(bytes.fromhex("221F201F281F"), 0x0B7550, 0x0B8000) >= 0,
