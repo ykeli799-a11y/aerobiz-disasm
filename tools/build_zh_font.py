@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Build 8x8 Mega Drive 4bpp font tiles from translated CSV characters.
-
-The source font is an external TrueType/OpenType CJK font. Glyphs are rendered
-at 16x16 and reduced to 8x8 with stroke-preserving 2x2 pooling. Each output
-tile is 32 bytes in Genesis planar-nibble pixel order.
-"""
+"""Build Big5 lookup and 8x8 Genesis font tiles from the translated CSV."""
 from __future__ import annotations
 
 import argparse
@@ -13,17 +8,23 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+BIG5_LEADS = range(0xA1, 0xFA)
+BIG5_TRAILS = [*range(0x40, 0x7F), *range(0xA1, 0xFF)]
+BIG5_CODES = [lead * 256 + trail for lead in BIG5_LEADS for trail in BIG5_TRAILS]
+BIG5_INDEX = {code: index for index, code in enumerate(BIG5_CODES)}
+
 
 def translated_characters(csv_path: Path) -> list[str]:
     chars: set[str] = set()
     with csv_path.open(encoding="utf-8-sig", newline="") as handle:
         for row in csv.DictReader(handle):
-            value = row.get("traditional_chinese", "")
-            chars.update(ch for ch in value if ord(ch) > 0x7F)
-    return sorted(chars, key=ord)
+            for ch in row.get("traditional_chinese", ""):
+                if ord(ch) > 0x7F:
+                    chars.add(ch)
+    return sorted(chars, key=lambda ch: ch.encode("big5"))
 
 
-def render_glyph(character: str, font: ImageFont.FreeTypeFont) -> list[int]:
+def render_glyph(character: str, font: ImageFont.FreeTypeFont) -> bytes:
     image = Image.new("L", (16, 16), 255)
     draw = ImageDraw.Draw(image)
     bounds = draw.textbbox((0, 0), character, font=font)
@@ -34,22 +35,21 @@ def render_glyph(character: str, font: ImageFont.FreeTypeFont) -> list[int]:
     draw.text((x, y), character, font=font, fill=0)
     pixels = image.load()
 
-    result: list[int] = []
-    for tile_y in range(1):
-        for tile_x in range(1):
-            for row in range(8):
-                for pair in range(4):
-                    values = []
-                    for dx in range(2):
-                        px = tile_x * 8 + pair * 2 + dx
-                        py = tile_y * 8 + row
-                        block = [
-                            pixels[px * 2 + sx, py * 2 + sy]
-                            for sx in range(2) for sy in range(2)
-                        ]
-                        values.append(7 if min(block) < 160 else 0)
-                    result.append((values[0] << 4) | values[1])
-    return result
+    # Reduce a 16x16 CJK glyph to one 8x8 tile, retaining thin strokes.
+    packed = bytearray()
+    for y8 in range(8):
+        for x8 in range(4):
+            nibbles = []
+            for dx in range(2):
+                x16 = (x8 * 2 + dx) * 2
+                y16 = y8 * 2
+                block = [
+                    pixels[x16 + sx, y16 + sy]
+                    for sx in range(2) for sy in range(2)
+                ]
+                nibbles.append(7 if min(block) < 160 else 0)
+            packed.append((nibbles[0] << 4) | nibbles[1])
+    return bytes(packed)
 
 
 def main() -> None:
@@ -58,34 +58,44 @@ def main() -> None:
     parser.add_argument("--font", required=True, help="CJK .ttf/.otf/.ttc font path")
     parser.add_argument("--tiles", default="build/zh_font_tiles.bin")
     parser.add_argument("--index", default="build/zh_font_index.csv")
+    parser.add_argument("--lookup", default="build/zh_big5_lookup.bin")
     args = parser.parse_args()
 
     chars = translated_characters(Path(args.csv))
     if not chars:
         raise SystemExit("No translated Chinese characters found in the CSV.")
+    if len(chars) > 0xFFFF:
+        raise SystemExit("Too many glyphs for the 16-bit glyph index.")
 
     font = ImageFont.truetype(args.font, 16)
-    tile_path = Path(args.tiles)
-    index_path = Path(args.index)
-    tile_path.parent.mkdir(parents=True, exist_ok=True)
-    index_path.parent.mkdir(parents=True, exist_ok=True)
+    tile_path, index_path, lookup_path = map(Path, (args.tiles, args.index, args.lookup))
+    for path in (tile_path, index_path, lookup_path):
+        path.parent.mkdir(parents=True, exist_ok=True)
 
-    with tile_path.open("wb") as binary, index_path.open(
+    lookup = bytearray(b"\xFF\xFF" * len(BIG5_CODES))
+    with tile_path.open("wb") as tile_file, index_path.open(
         "w", encoding="utf-8-sig", newline=""
     ) as index_file:
         writer = csv.writer(index_file)
-        writer.writerow(["glyph_id", "unicode", "character", "tile_offset"])
+        writer.writerow(["glyph_id", "unicode", "character", "big5_code", "tile_offset"])
         for glyph_id, character in enumerate(chars):
-            tile_offset = glyph_id * 32
-            binary.write(bytes(render_glyph(character, font)))
+            encoded = character.encode("big5")
+            if len(encoded) != 2:
+                raise SystemExit(f"Character is not a two-byte Big5 glyph: {character}")
+            big5_code = (encoded[0] << 8) | encoded[1]
+            if big5_code not in BIG5_INDEX:
+                raise SystemExit(f"Big5 code outside supported ranges: {character} {big5_code:04X}")
+            table_index = BIG5_INDEX[big5_code]
+            lookup[table_index * 2:table_index * 2 + 2] = glyph_id.to_bytes(2, "big")
+            tile_file.write(render_glyph(character, font))
             writer.writerow([
-                glyph_id,
-                f"U+{ord(character):04X}",
-                character,
-                f"0x{tile_offset:06X}",
+                glyph_id, f"U+{ord(character):04X}", character,
+                f"{big5_code:04X}", f"0x{glyph_id * 32:06X}",
             ])
 
-    print(f"Built {len(chars)} glyphs ({len(chars) * 32} bytes).")
+    lookup_path.write_bytes(lookup)
+    print(f"Built {len(chars)} glyphs; tiles={tile_path.stat().st_size} bytes; "
+          f"Big5 lookup={len(lookup)} bytes.")
 
 
 if __name__ == "__main__":
