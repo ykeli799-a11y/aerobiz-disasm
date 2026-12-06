@@ -32,3 +32,39 @@ jobs:
           path: build/aerobiz.bin
           if-no-files-found: error
           retention-days: 90
+
+  emulator-smoke-test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the ROM built above
+        uses: actions/download-artifact@v4
+        with:
+          name: aerobiz-supersonic-build
+          path: rom
+
+      - name: Check out PlumSG headless emulator
+        uses: actions/checkout@v4
+        with:
+          repository: cochimbo/plumsg
+          ref: v1.2.0
+          path: plumsg
+
+      - name: Build PlumSG headless
+        run: |
+          cmake -S plumsg -B plumsg-build -DCMAKE_BUILD_TYPE=Release -DPLUMSG_BUILD_FRONTEND=OFF -DPLUMSG_BUILD_TESTS=OFF
+          cmake --build plumsg-build --parallel 2 --target plumsg-headless
+
+      - name: Boot the localized ROM and capture diagnostic frames
+        run: |
+          mkdir -p emulator-test-output
+          ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 3600 --png-every 120 --out-dir emulator-test-output --hash-log emulator-test-output/frame-hashes.txt --json emulator-test-output/run.json
+
+      - name: Upload emulator screenshots and run log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aerobiz-emulator-test
+          path: emulator-test-output
+          if-no-files-found: warn
+          retention-days: 30
