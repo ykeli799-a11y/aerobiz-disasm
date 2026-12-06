@@ -32,8 +32,9 @@ TranslateStringPointer:
 ; Entry from RenderTextBlock for each non-control text byte.
 ; a2 points at the current source byte; d2 contains the current tile attributes.
 RenderChineseGlyph:
-    ; The hook is reached for ordinary single-byte text too. Preserve the
-    ; original renderer path unless this is a complete, valid Big5 pair.
+    ; D4 belongs to RenderTextBlock (its pending-line-flush flag). Preserve it
+    ; across this helper; D0/D1 are scratch registers used for Big5 decoding.
+    move.l  d4,-(sp)
     move.l  d0,-(sp)
     move.l  d1,-(sp)
     moveq   #$0,d0
@@ -130,6 +131,8 @@ RenderChineseGlyph:
 .cache_found:
     ; d1 is the existing cache slot.
 .emit_glyph:
+    ; The glyph ID is no longer needed; restore RenderTextBlock's D4 flag.
+    move.l  (sp)+,d4
     andi.w  #$F800,d2
     addi.w  #$0040,d1
     add.w   d1,d2
@@ -138,14 +141,16 @@ RenderChineseGlyph:
 
 .glyph_fallback:
     ; Use the original question-mark glyph if a valid Big5 pair is unmapped.
+    move.l  (sp)+,d4
     moveq   #$1F,d1
     add.w   d1,d2
     addq.l  #$2,a2
     jmp     $00003AEB0
 
 .ascii_fallback:
-    ; Restore the caller's scratch registers and continue the original
+    ; Restore the caller's registers and continue the original
     ; single-byte/control-character renderer at the instruction after the hook.
     move.l  (sp)+,d1
     move.l  (sp)+,d0
+    move.l  (sp)+,d4
     jmp     $00003AFC4
