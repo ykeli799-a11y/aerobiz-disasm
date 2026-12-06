@@ -16,7 +16,6 @@ l_3ac5a:
     cmpi.b  #$1b, (a0)
     bne.b   l_3aca6
     addq.l  #$1, a0
-    moveq   #$0,d0
     move.b  (a0), d0
     moveq   #$3D,d1
     cmp.b   d1, d0
