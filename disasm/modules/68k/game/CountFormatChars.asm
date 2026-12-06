@@ -28,6 +28,7 @@ l_3ab5a:
     cmp.b   d1, d0
     beq.b   l_3ab94
     ; Other escape types have no parameter bytes.
+    bra.b   l_3ab9a
 l_3ab92:
     addq.l  #$1, a0
 l_3ab94:
