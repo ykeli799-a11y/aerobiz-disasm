@@ -102,6 +102,7 @@ RenderChineseGlyph:
 .cache_found:
     ; d1 is the existing cache slot.
 .emit_glyph:
+    andi.w  #$F800,d2
     addi.w  #$05C0,d1
     add.w   d1,d2
     addq.l  #$1,a2
