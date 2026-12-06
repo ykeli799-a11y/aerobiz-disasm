@@ -4,7 +4,7 @@
 ;   $0B8000 Big5 code -> glyph ID (16-bit)
 ;   $0C0000 glyph tiles (32 bytes each)
 ;   $0C8000 old string pointer -> relocated text pointer (32-bit)
-; VRAM glyph cache: tiles $0040-$007F at VRAM $0800-$0FFF
+; VRAM glyph cache: tiles $0300-$033F at VRAM $6000-$67FF
 ; RAM cache: $FFB000-$FFB07F, next slot $FFB080, init marker $FFB082
 ; ============================================================================
 
@@ -111,7 +111,7 @@ RenderChineseGlyph:
     move.w  d1,d3
     ext.l   d3
     lsl.l   #5,d3
-    addi.l  #$00000800,d3
+    addi.l  #$00006000,d3
 
     ; Preserve tile attributes and cache slot across GameCommand.
     move.w  d2,-(sp)
@@ -134,7 +134,7 @@ RenderChineseGlyph:
     ; The glyph ID is no longer needed; restore RenderTextBlock's D4 flag.
     move.l  (sp)+,d4
     andi.w  #$F800,d2
-    addi.w  #$0040,d1
+    addi.w  #$0300,d1
     add.w   d1,d2
     addq.l  #$1,a2
     jmp     $00003AEB0
