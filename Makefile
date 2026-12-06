@@ -43,8 +43,8 @@ $(ASM):
 $(OUTPUT_ROM): $(M68K_SRC) $(DISASM_DIR)/sections/section_0B0000.asm $(DISASM_DIR)/sections/section_0C0000.asm $(DISASM_DIR)/sections/section_0D0000.asm $(DISASM_DIR)/sections/section_0E0000.asm | $(ASM) assets
 	@echo "==> Assembling 68000 code..."
 	$(ASM) $(ASMFLAGS) -o $@ $<
-	@echo "ROM size: $(wc -c < "$@") bytes"
-	@test "$(wc -c < "$@")" -eq 1048576 || (echo "ERROR: expected a 1 MiB ROM image"; exit 1)
+	@echo "ROM size: `stat -c%s $@` bytes"
+	@test `stat -c%s $@` -eq 1048576 || (echo "ERROR: expected a 1 MiB ROM image"; exit 1)
 	$(PYTHON) tools/fix_rom_checksum.py $@
 	@echo "==> Build complete: $@"
 	@ls -lh $@
