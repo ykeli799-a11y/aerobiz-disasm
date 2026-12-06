@@ -38,17 +38,22 @@ def render_glyph(character: str, font: ImageFont.FreeTypeFont) -> bytes:
     # Reduce a 16x16 CJK glyph to one 8x8 tile, retaining thin strokes.
     packed = bytearray()
     for y8 in range(8):
-        for x8 in range(4):
-            nibbles = []
-            for dx in range(2):
-                x16 = (x8 * 2 + dx) * 2
-                y16 = y8 * 2
-                block = [
-                    pixels[x16 + sx, y16 + sy]
-                    for sx in range(2) for sy in range(2)
-                ]
-                nibbles.append(7 if min(block) < 160 else 0)
-            packed.append((nibbles[0] << 4) | nibbles[1])
+        colors = []
+        for x8 in range(8):
+            x16 = x8 * 2
+            y16 = y8 * 2
+            block = [
+                pixels[x16 + sx, y16 + sy]
+                for sx in range(2) for sy in range(2)
+            ]
+            colors.append(7 if min(block) < 160 else 0)
+        # Genesis 4bpp planar format: one 8-bit mask per bitplane and row.
+        for plane in range(4):
+            mask = 0
+            for x8, color in enumerate(colors):
+                if color & (1 << plane):
+                    mask |= 1 << (7 - x8)
+            packed.append(mask)
     return bytes(packed)
 
 
