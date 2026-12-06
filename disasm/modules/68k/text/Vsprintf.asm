@@ -331,6 +331,7 @@ l_3b1fe:
 
 ; --- Phase: Return ---
 l_3b202:
+    nop                             ; preserve original function size after pointer redirection
     movem.l -$114(a6), d2-d7/a2-a5
     unlk    a6
     rts
