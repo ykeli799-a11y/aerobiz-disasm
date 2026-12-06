@@ -8,7 +8,7 @@ ProcessTradeS2:
     moveq   #$52,d1
     cmp.l   d1, d0
     bhi.b   l_23382
-    lea     $23348(pc), a0
+    lea     (ProcessTradeS2TypeTable,pc),a0
     nop
     moveq   #$C,d1
     cmp.b   (a0)+, d0
@@ -29,6 +29,7 @@ ProcessTradeS2:
     dc.w    $0028
     dc.w    $004C
     dc.w    $0028
+ProcessTradeS2TypeTable:
     dc.w    $0050
     dc.w    $0006
     btst    d3, (a4)+
