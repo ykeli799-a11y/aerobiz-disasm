@@ -112,6 +112,10 @@ def main() -> None:
             "Chinese renderer does not skip unsupported bytes through the original text loop")
     require(rom.count(bytes.fromhex("528A4EF90003AEB0"), 0x0B7586, 0x0B8000) >= 2,
             "Big5 glyph paths do not consume exactly one extra byte before the original one-byte advance")
+    require(rom.find(bytes.fromhex("068300006000"), 0x0B7550, 0x0B8000) >= 0,
+            "Chinese glyph cache VRAM DMA destination is not the relocated $6000 region")
+    require(rom.find(bytes.fromhex("06410300"), 0x0B7550, 0x0B8000) >= 0,
+            "Chinese glyph tile attributes do not reference the relocated $0300 cache")
     require(rom.find(bytes.fromhex("548A4EF90003AEB0"), 0x0B7586, 0x0B8000) < 0,
             "Big5 glyph path advances too far and skips the following character")
     require(rom.find(bytes.fromhex("2F042F002F01"), 0x0B7550, 0x0B8000) >= 0,
