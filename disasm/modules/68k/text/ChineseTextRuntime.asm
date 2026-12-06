@@ -136,7 +136,7 @@ RenderChineseGlyph:
     andi.w  #$F800,d2
     addi.w  #$0040,d1
     add.w   d1,d2
-    addq.l  #$2,a2
+    addq.l  #$1,a2
     jmp     $00003AEB0
 
 .glyph_fallback:
@@ -144,7 +144,7 @@ RenderChineseGlyph:
     move.l  (sp)+,d4
     moveq   #$1F,d1
     add.w   d1,d2
-    addq.l  #$2,a2
+    addq.l  #$1,a2
     jmp     $00003AEB0
 
 .ascii_fallback:
