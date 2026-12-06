@@ -46,6 +46,7 @@ $(OUTPUT_ROM): $(M68K_SRC) $(DISASM_DIR)/sections/section_0B0000.asm $(DISASM_DI
 	@echo "ROM size: `stat -c%s $@` bytes"
 	@test `stat -c%s $@` -eq 1048576 || (echo "ERROR: expected a 1 MiB ROM image"; exit 1)
 	$(PYTHON) tools/fix_rom_checksum.py $@
+	$(PYTHON) tools/verify_zh_rom.py $@
 	@echo "==> Build complete: $@"
 	@ls -lh $@
 
