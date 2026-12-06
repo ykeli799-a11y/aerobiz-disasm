@@ -24,6 +24,14 @@ jobs:
       - name: Install ROM build dependencies
         run: sudo apt-get update && sudo apt-get install -y build-essential git python3-pil fonts-arphic-uming
 
+      - name: Build the missing VASM 68000 assembler
+        run: |
+          git clone --depth 1 https://github.com/StarWolf3000/vasm-mirror.git /tmp/vasm
+          make -C /tmp/vasm CPU=m68k SYNTAX=mot
+          mkdir -p tools
+          cp /tmp/vasm/vasmm68k_mot tools/vasmm68k_mot
+          chmod +x tools/vasmm68k_mot
+
       - name: Validate localization when present and assemble ROM
         run: |
           if [ -f tools/validate_localization.py ]; then
