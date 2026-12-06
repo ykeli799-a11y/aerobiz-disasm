@@ -49,11 +49,11 @@ l_3acd6:
 ; and emitting tile words into a pair of parallel buffers (main + shadow/wide-right).
 ; Escape sequences start with $1B and are followed by a type byte and optional parameter bytes.
 RenderTextBlock:                                                  ; $03ACDC
-    link    a6,#-$94
-    ; reserve $94 ($148) bytes of local frame for tile buffers, cursors, and working state
-    movem.l d2-d7/a2-a5,-(sp)
+    ; Preserve the original 18-byte prologue size; the wrapper translates direct
+    ; ROM string pointers before resuming at $03ACEE.
+    jmp     TranslateDirectTextPointer
+    dc.w    $0000
     movea.l $0008(a6),a2
-    ; a2 = source text string pointer (caller argument)
     movea.l #$00ff128a,a3
     ; a3 = cursor_x ($FF128A): current horizontal tile column for text output
     lea     -$0084(a6),a4
