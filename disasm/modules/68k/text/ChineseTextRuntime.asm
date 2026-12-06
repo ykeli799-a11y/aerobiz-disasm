@@ -16,6 +16,8 @@ TranslateStringPointer:
     bcc.s   .pointer_done
     move.l  a0,d0
     subi.l  #$0003E1AC,d0
+    btst    #$0,d0
+    bne.s   .pointer_done
     lsr.l   #1,d0
     lsl.l   #2,d0
     movea.l #$000C8000,a1
