@@ -84,6 +84,12 @@ def main() -> None:
 
     require(rom[0x100:0x10C].startswith(b"SEGA"), "Mega Drive header signature is missing")
     require(rom[0x0B7550:0x0B7560] != b"\xFF" * 16, "Chinese runtime code area is empty")
+    require(rom[0x03AECC:0x03AED2] == bytes.fromhex("4EF9000B7586"),
+            "RenderTextBlock does not branch to the Chinese text hook")
+    require(rom.find(bytes.fromhex("4EF90003AED2"), 0x0B7586, 0x0B7800) >= 0,
+            "Chinese renderer is missing the original ASCII fallback")
+    require(rom.find(bytes.fromhex("4EB9000B7550"), 0x03AFF2, 0x03B20C) >= 0,
+            "Vsprintf does not redirect translated format-string pointers")
 
     print(
         f"Verified {len(mapped_pointers)} translated strings, "
