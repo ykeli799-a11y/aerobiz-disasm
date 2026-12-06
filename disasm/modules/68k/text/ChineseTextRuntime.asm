@@ -32,19 +32,34 @@ TranslateStringPointer:
 ; Entry from RenderTextBlock for a Big5 lead byte.
 ; a2 points at lead byte, d2 contains the current tile attributes.
 RenderChineseGlyph:
+    ; The hook is reached for ordinary single-byte text too. Preserve the
+    ; original renderer path unless this is a complete, valid Big5 pair.
+    move.l  d0,-(sp)
+    move.l  d1,-(sp)
     moveq   #$0,d0
     move.b  (a2),d0
-    subi.w  #$00A1,d0
-    mulu.w  #$009D,d0
+    cmpi.b  #$A1,d0
+    bcs.w   .ascii_fallback
+    cmpi.b  #$F9,d0
+    bhi.w   .ascii_fallback
     moveq   #$0,d1
     move.b  $0001(a2),d1
-    cmpi.b  #$7F,d1
-    bcs.s   .trail_low
+    cmpi.b  #$40,d1
+    bcs.w   .ascii_fallback
+    cmpi.b  #$7E,d1
+    bls.s   .trail_low
+    cmpi.b  #$A1,d1
+    bcs.w   .ascii_fallback
+    cmpi.b  #$FE,d1
+    bhi.w   .ascii_fallback
     subi.w  #$0062,d1
     bra.s   .trail_ready
 .trail_low:
     subi.w  #$0040,d1
 .trail_ready:
+    addq.l  #$8,sp
+    subi.w  #$00A1,d0
+    mulu.w  #$009D,d0
     add.w   d1,d0
     lsl.l   #1,d0
     movea.l #$000B8000,a0
@@ -107,12 +122,19 @@ RenderChineseGlyph:
     andi.w  #$F800,d2
     addi.w  #$0040,d1
     add.w   d1,d2
-    addq.l  #$1,a2
+    addq.l  #$2,a2
     jmp     $00003AEB0
 
 .glyph_fallback:
-    ; Use the original question-mark glyph if a Big5 entry is missing.
+    ; Use the original question-mark glyph if a valid Big5 pair is unmapped.
     moveq   #$1F,d1
     add.w   d1,d2
-    addq.l  #$1,a2
+    addq.l  #$2,a2
     jmp     $00003AEB0
+
+.ascii_fallback:
+    ; Restore the caller's scratch registers and continue the original
+    ; single-byte/control-character renderer at the instruction after the hook.
+    move.l  (sp)+,d1
+    move.l  (sp)+,d0
+    jmp     $00003AED2
