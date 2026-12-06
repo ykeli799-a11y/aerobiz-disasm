@@ -2,53 +2,44 @@
 # Aerobiz Supersonic (Genesis/Mega Drive) - Reassembly Build System
 # ============================================================================
 
-# Tools
-ASM = tools/vasmm68k_mot
 PYTHON = python3
-
-# Directories
 BUILD_DIR = build
+BUILD_TOOLS_DIR = build-tools
+VASM_SOURCE_DIR = $(BUILD_TOOLS_DIR)/vasm
+ASM = $(BUILD_TOOLS_DIR)/vasmm68k_mot
 DISASM_DIR = disasm
 TOOLS_DIR = tools
 
-# ROM settings
-# Place your original ROM in the project root with this name:
 ORIGINAL_ROM = Aerobiz Supersonic (USA).gen
 OUTPUT_ROM = $(BUILD_DIR)/aerobiz.bin
 
-# Assembly flags
-# -Fbin = binary output
-# -m68000 = target CPU
-# -no-opt = no optimization (preserve original code byte-for-byte)
-# -spaces = allow spaces in operands
-# -quiet = suppress info messages
 ASMFLAGS = -Fbin -m68000 -no-opt -spaces -quiet
-
-# Source files
 M68K_SRC = $(DISASM_DIR)/aerobiz.asm
 
-.PHONY: all clean verify help
-
-# ============================================================================
-# Main targets
-# ============================================================================
+.PHONY: all dirs tools clean verify help
 
 all: dirs $(OUTPUT_ROM)
 
 dirs:
-	@mkdir -p $(BUILD_DIR)
+	@mkdir -p $(BUILD_DIR) $(BUILD_TOOLS_DIR)
 
-$(OUTPUT_ROM): $(M68K_SRC)
+tools: $(ASM)
+
+$(ASM):
+	@echo "==> Building VASM Motorola 68000 assembler..."
+	@mkdir -p $(BUILD_TOOLS_DIR)
+	git clone --depth 1 https://github.com/Leffmann/vasm.git $(VASM_SOURCE_DIR)
+	$(MAKE) -C $(VASM_SOURCE_DIR) CPU=m68k SYNTAX=mot
+	cp $(VASM_SOURCE_DIR)/vasmm68k_mot $(ASM)
+	@echo "==> VASM ready: $(ASM)"
+
+$(OUTPUT_ROM): $(M68K_SRC) | $(ASM)
 	@echo "==> Assembling 68000 code..."
 	$(ASM) $(ASMFLAGS) -o $@ $<
+	@test "$$(wc -c < "$@")" -eq 1048576 || (echo "ERROR: expected a 1 MiB ROM image"; exit 1)
 	@echo "==> Build complete: $@"
 	@ls -lh $@
 
-# ============================================================================
-# Verification
-# ============================================================================
-
-# Compare rebuilt ROM against original
 verify: $(OUTPUT_ROM)
 	@if [ -f "$(ORIGINAL_ROM)" ]; then \
 		echo "==> Comparing ROM checksums..."; \
@@ -57,23 +48,14 @@ verify: $(OUTPUT_ROM)
 		if [ "$$ORIG_MD5" = "$$NEW_MD5" ]; then \
 			echo "==> MATCH: ROMs are byte-identical ($$ORIG_MD5)"; \
 		else \
-			echo "==> MISMATCH:"; \
-			echo "    Original: $$ORIG_MD5"; \
-			echo "    Rebuilt:  $$NEW_MD5"; \
-			echo "    Size comparison:"; \
-			ls -l "$(ORIGINAL_ROM)" "$(OUTPUT_ROM)"; \
+			echo "==> MISMATCH: original $$ORIG_MD5 / rebuilt $$NEW_MD5"; \
+			exit 1; \
 		fi \
 	else \
 		echo "==> Original ROM not found: $(ORIGINAL_ROM)"; \
-		echo "    Place your ROM in the project root to enable verification."; \
+		echo "    Build size was checked; byte-identical verification requires your own ROM."; \
 	fi
 
-# ============================================================================
-# Disassembly helper
-# ============================================================================
-
-# Quick disassemble from ROM offset
-# Usage: make disasm-at OFFSET=0x200 COUNT=50
 disasm-at:
 	@if [ -f "$(ORIGINAL_ROM)" ]; then \
 		$(PYTHON) $(TOOLS_DIR)/m68k_disasm.py "$(ORIGINAL_ROM)" $(OFFSET) $(COUNT); \
@@ -81,29 +63,12 @@ disasm-at:
 		echo "==> Original ROM not found: $(ORIGINAL_ROM)"; \
 	fi
 
-# ============================================================================
-# Clean
-# ============================================================================
-
 clean:
-	rm -rf $(BUILD_DIR)
-
-# ============================================================================
-# Help
-# ============================================================================
+	rm -rf $(BUILD_DIR) $(BUILD_TOOLS_DIR)
 
 help:
-	@echo "Aerobiz Supersonic Disassembly Build System"
-	@echo ""
-	@echo "Targets:"
-	@echo "  all          Build ROM from disassembly sources"
-	@echo "  clean        Remove build artifacts"
-	@echo "  verify       Compare rebuilt ROM against original (md5sum)"
-	@echo "  disasm-at    Disassemble from ROM (OFFSET=0x... COUNT=N)"
-	@echo "  help         Show this help message"
-	@echo ""
-	@echo "Usage:"
-	@echo "  make all                          # Build the ROM"
-	@echo "  make clean && make all            # Full rebuild"
-	@echo "  make verify                       # Check byte-identical"
-	@echo "  make disasm-at OFFSET=0x200 COUNT=50"
+	@echo "Aerobiz Supersonic disassembly build"
+	@echo "  make all       Build the 1 MiB ROM"
+	@echo "  make tools     Build the VASM assembler"
+	@echo "  make verify    Compare against your own original ROM"
+	@echo "  make clean     Remove generated build files"
