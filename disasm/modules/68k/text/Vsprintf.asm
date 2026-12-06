@@ -4,8 +4,8 @@
 ; ============================================================================
 Vsprintf:
 ; --- Phase: Setup ---
-; Args: $8(a6)=dest_ptr (output buffer), $C(a6)=va_list_ptr (pointer to arg list),
-;       $10(a6)=format_str_ptr (C-style format string)
+; Args: $8(a6)=format_str_ptr (C-style format string), $C(a6)=va_list_ptr,
+;       $10(a6)=dest_ptr (output buffer). PrintfDirect pushes in this order.
 ; Internal state (stack frame, -$EC bytes):
 ;   -$e6(a6) = scratch buffer for digit conversion (IntToDecimalStr/IntToHexStr write here)
 ;   -$e2(a6) = format_ptr_cell (current position in format string -- updated in place)
@@ -24,7 +24,7 @@ Vsprintf:
     lea     -$e6(a6), a4         ; a4 -> converted_str_write_ptr cell (holds write head)
     lea     -$e2(a6), a5         ; a5 -> format_ptr_cell (pointer to current format char)
     lea     -$c8(a6), a2         ; a2 = output_write_ptr (write head into local output_buf)
-    movea.l $10(a6),a0
+    movea.l $8(a6),a0
     jsr     TranslateStringPointer
     move.l  a0,(a5)                ; translated format string pointer
     bra.w   l_3b1ea              ; enter main loop by fetching first char
