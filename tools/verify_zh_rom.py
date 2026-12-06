@@ -92,6 +92,22 @@ def main() -> None:
             "RenderTextBlock direct-string translation wrapper hook is missing")
     require(rom.find(bytes.fromhex("4EF90003ACEE"), 0x0B7550, 0x0B8000) >= 0,
             "direct-string wrapper does not resume the original RenderTextBlock body")
+    direct_wrapper_signature = bytes.fromhex(
+        "4E56FF6C48E73F3C246E0008204A4EB9000B75502448267C00FF128A4EF90003ACEE"
+    )
+    require(rom.find(direct_wrapper_signature, 0x0B7550, 0x0B8000) >= 0,
+            "direct-string wrapper does not preserve the original text-renderer frame")
+    scenario_pointers = [
+        int.from_bytes(rom[0x048DB0 + index * 4:0x048DB4 + index * 4], "big")
+        for index in range(20)
+    ]
+    for source_pointer in scenario_pointers:
+        require(0x03E1AC <= source_pointer < 0x046400 and not (source_pointer & 1),
+                f"scenario text pointer is outside the translation map: {source_pointer:#x}")
+        pointer_index = (source_pointer - 0x03E1AC) // 2
+        translated_pointer = int.from_bytes(pointer_map[pointer_index * 4:pointer_index * 4 + 4], "big")
+        require(translated_pointer != 0,
+                f"scenario intro string is not translated: {source_pointer:#x}")
     require(rom.find(bytes.fromhex("4EF90003AFC4"), 0x0B7586, 0x0B7800) >= 0,
             "Chinese renderer does not skip unsupported bytes through the original text loop")
     require(rom.find(bytes.fromhex("2F042F002F01"), 0x0B7550, 0x0B8000) >= 0,
