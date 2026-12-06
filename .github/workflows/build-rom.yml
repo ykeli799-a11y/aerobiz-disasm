@@ -31,4 +31,4 @@ jobs:
           name: aerobiz-supersonic-build
           path: build/aerobiz.bin
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
