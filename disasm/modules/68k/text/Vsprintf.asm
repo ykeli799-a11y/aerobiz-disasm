@@ -134,7 +134,6 @@ l_3b0d0:
 
 ; --- Phase: Format Type Dispatch ---
 ; Uppercase the type character and dispatch to the appropriate handler
-    moveq   #$0,d0
     move.b  d2, d0
     move.l  d0, -(a7)
     jsr ToUpperCase              ; uppercase for case-insensitive type match
