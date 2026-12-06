@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract Aerobiz Supersonic ASCII string pools into a translation CSV."""
+"""Extract Aerobiz Supersonic ASCII/control-code string pools into a CSV."""
 from __future__ import annotations
 
 import argparse
@@ -36,6 +36,24 @@ def read_addressed_bytes(sources: list[Path]) -> dict[int, int]:
     return memory
 
 
+def visible_text(data: bytes) -> str:
+    parts = []
+    for value in data:
+        if value == 0x0A:
+            parts.append(r"\n")
+        elif value == 0x0D:
+            parts.append(r"\r")
+        elif value == 0x09:
+            parts.append(r"\t")
+        elif value == 0x1B:
+            parts.append(r"\x1B")
+        elif 0x20 <= value <= 0x7E:
+            parts.append(chr(value))
+        else:
+            parts.append(f"\\x{value:02X}")
+    return "".join(parts)
+
+
 def extract(memory: dict[int, int], start: int, end: int, pool: str):
     address = start
     while address <= end:
@@ -46,21 +64,22 @@ def extract(memory: dict[int, int], start: int, end: int, pool: str):
         data = bytearray()
         while address <= end and address in memory:
             value = memory[address]
-            if value in (0x00, 0xFF) or not (0x20 <= value <= 0x7E):
+            if value in (0x00, 0xFF):
                 break
             data.append(value)
             address += 1
         if data and address in memory and memory[address] in (0x00, 0xFF):
             terminator = memory[address]
-            yield {
-                "pool": pool,
-                "rom_address": f"${first:06X}",
-                "terminator": f"${terminator:02X}",
-                "original_hex": data.hex(" ").upper(),
-                "english": data.decode("ascii"),
-                "traditional_chinese": "",
-                "notes": "",
-            }
+            if any(0x20 <= value <= 0x7E for value in data):
+                yield {
+                    "pool": pool,
+                    "rom_address": f"${first:06X}",
+                    "terminator": f"${terminator:02X}",
+                    "original_hex": data.hex(" ").upper(),
+                    "english": visible_text(bytes(data)),
+                    "traditional_chinese": "",
+                    "notes": "",
+                }
             address += 1
         else:
             address = max(address, first + 1)
