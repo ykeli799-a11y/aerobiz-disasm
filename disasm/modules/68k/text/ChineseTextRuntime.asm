@@ -148,4 +148,4 @@ RenderChineseGlyph:
     ; single-byte/control-character renderer at the instruction after the hook.
     move.l  (sp)+,d1
     move.l  (sp)+,d0
-    jmp     $00003AED0
+    jmp     $00003AFC4
