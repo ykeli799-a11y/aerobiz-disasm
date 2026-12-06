@@ -19,6 +19,9 @@ jobs:
       - name: Install build tools
         run: sudo apt-get update && sudo apt-get install -y build-essential git
 
+      - name: Validate localization catalog
+        run: python3 tools/validate_localization.py
+
       - name: Assemble ROM
         run: make all
 
