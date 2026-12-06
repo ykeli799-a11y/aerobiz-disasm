@@ -36,15 +36,15 @@ l_3ac5a:
     moveq   #$50,d1
     cmp.b   d1, d0
     beq.b   l_3aca2
-    moveq   #$47,d1
-    cmp.b   d1, d0
-    beq.b   l_3aca8
-    bra.b   l_3aca8
+    ; Other escape types have no parameter bytes.
 l_3aca2:
     addq.l  #$1, a0
     bra.b   l_3aca8
 l_3aca6:
     addq.w  #$1, d2
+    cmpi.b  #$80,(a0)
+    bcs.b   l_3aca8
+    addq.l  #$1,a0
 l_3aca8:
     addq.l  #$1, a0
     bra.b   l_3ac5a
