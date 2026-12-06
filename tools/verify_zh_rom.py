@@ -86,10 +86,10 @@ def main() -> None:
     require(rom[0x0B7550:0x0B7560] != b"\xFF" * 16, "Chinese runtime code area is empty")
     require(rom[0x03AECA:0x03AED0] == bytes.fromhex("4EF9000B7586"),
             "RenderTextBlock does not branch to the Chinese text hook")
-    require(rom.find(bytes.fromhex("4EF90003AED0"), 0x0B7586, 0x0B7800) >= 0,
-            "Chinese renderer does not resume at the original instruction boundary")
-    require(rom[0x03AED0:0x03AED4] == bytes.fromhex("4A6EFF70"),
-            "Chinese renderer fallback target is not an instruction boundary")
+    require(rom.find(bytes.fromhex("4EF90003AFC4"), 0x0B7586, 0x0B7800) >= 0,
+            "Chinese renderer does not skip unsupported bytes through the original text loop")
+    require(rom[0x03AFC4:0x03AFC8] == bytes.fromhex("528A1612"),
+            "Chinese renderer fallback target is not the original character-advance path")
     require(rom.find(bytes.fromhex("4EB9000B7550"), 0x03AFF2, 0x03B20C) >= 0,
             "Vsprintf does not redirect translated format-string pointers")
 
