@@ -49,7 +49,7 @@ RenderChineseGlyph:
     adda.l  d0,a0
     move.w  (a0),d4
     cmpi.w  #$FFFF,d4
-    beq.s   .glyph_fallback
+    beq.w   .glyph_fallback
 
     ; Search the 64-slot Big5 glyph cache.
     movea.l #$00FFB000,a0
@@ -97,7 +97,7 @@ RenderChineseGlyph:
     lea     $0018(sp),sp
     move.w  (sp)+,d1
     move.w  (sp)+,d2
-    bra.s   .emit_glyph
+    bra.w   .emit_glyph
 
 .cache_found:
     ; d1 is the existing cache slot.
