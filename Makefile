@@ -12,18 +12,25 @@ TOOLS_DIR = tools
 
 ORIGINAL_ROM = Aerobiz Supersonic (USA).gen
 OUTPUT_ROM = $(BUILD_DIR)/aerobiz.bin
+CJK_FONT ?= /usr/share/fonts/truetype/arphic/uming.ttc
 
 ASMFLAGS = -Fbin -m68000 -no-opt -spaces -quiet
 M68K_SRC = $(DISASM_DIR)/aerobiz.asm
 
-.PHONY: all dirs tools clean verify help
+.PHONY: all dirs tools assets clean verify help
 
-all: dirs $(OUTPUT_ROM)
+all: dirs tools assets $(OUTPUT_ROM)
 
 dirs:
 	@mkdir -p $(BUILD_DIR) $(BUILD_TOOLS_DIR)
 
 tools: $(ASM)
+
+assets: localization/zh_TW/string_catalog.csv tools/build_zh_font.py tools/build_translation_blob.py tools/encode_zh_strings.py tools/validate_localization.py
+	$(PYTHON) tools/validate_localization.py
+	$(PYTHON) tools/encode_zh_strings.py
+	$(PYTHON) tools/build_zh_font.py --font $(CJK_FONT)
+	$(PYTHON) tools/build_translation_blob.py
 
 $(ASM):
 	@echo "==> Building VASM Motorola 68000 assembler..."
@@ -33,7 +40,7 @@ $(ASM):
 	cp $(VASM_SOURCE_DIR)/vasmm68k_mot $(ASM)
 	@echo "==> VASM ready: $(ASM)"
 
-$(OUTPUT_ROM): $(M68K_SRC) | $(ASM)
+$(OUTPUT_ROM): $(M68K_SRC) $(DISASM_DIR)/sections/section_0B0000.asm $(DISASM_DIR)/sections/section_0C0000.asm $(DISASM_DIR)/sections/section_0D0000.asm $(DISASM_DIR)/sections/section_0E0000.asm | $(ASM)
 	@echo "==> Assembling 68000 code..."
 	$(ASM) $(ASMFLAGS) -o $@ $<
 	@test "$$(wc -c < "$@")" -eq 1048576 || (echo "ERROR: expected a 1 MiB ROM image"; exit 1)
@@ -70,5 +77,6 @@ help:
 	@echo "Aerobiz Supersonic disassembly build"
 	@echo "  make all       Build the 1 MiB ROM"
 	@echo "  make tools     Build the VASM assembler"
+	@echo "  make assets    Generate Big5 text, font and pointer-map assets"
 	@echo "  make verify    Compare against your own original ROM"
 	@echo "  make clean     Remove generated build files"
