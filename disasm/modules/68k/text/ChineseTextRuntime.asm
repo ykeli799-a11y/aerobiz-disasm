@@ -90,7 +90,7 @@ RenderChineseGlyph:
     clr.l   -(sp)
     move.l  d3,-(sp)
     move.l  a0,-(sp)
-    pea     ($0002).w
+    pea     ($0010).w
     pea     ($0002).w
     pea     ($0005).w
     jsr     ($00000D64).l
