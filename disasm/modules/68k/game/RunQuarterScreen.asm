@@ -275,8 +275,8 @@ RunQuarterScreen:                                                  ; $023EA8
     cmp.l   d1,d0
     dc.w    $6200,$014a                 ; bhi.w $024288  -- d6 > 5 -> idle (out of range)
     add.l   d0,d0                       ; d0 * 2 = word offset into jump table
-    move.w  $2414a(pc,d0.l),d0         ; load signed word displacement from table at $02414A
-    jmp     $2414a(pc,d0.w)            ; PC-relative jump: dispatch to sub-screen handler
+    move.w  (RunQuarterScreenJumpTable,pc,d0.l),d0 ; load signed word displacement
+    jmp     (RunQuarterScreenJumpTable,pc,d0.w)    ; dispatch to sub-screen handler
     ; WARNING: 514 undecoded trailing bytes at $02414A
     ; Jump table (5 entries × word = 10 bytes, then handler code follows):
     ;   entry 0 ($000A): sub-screen 1 handler -- player info / char list view
@@ -284,6 +284,7 @@ RunQuarterScreen:                                                  ; $023EA8
     ;   entry 2 ($004E): sub-screen 3 handler
     ;   entry 3 ($005C): sub-screen 4 handler
     ;   entry 4 ($0070): sub-screen 5 handler
+RunQuarterScreenJumpTable:
     dc.w    $000a
     dc.w    $0040
     dc.w    $004e
