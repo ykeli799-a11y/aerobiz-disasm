@@ -13,6 +13,16 @@ BIG5_TRAILS = [*range(0x40, 0x7F), *range(0xA1, 0xFF)]
 BIG5_CODES = [lead * 256 + trail for lead in BIG5_LEADS for trail in BIG5_TRAILS]
 BIG5_INDEX = {code: index for index, code in enumerate(BIG5_CODES)}
 
+FONT_BASE = 0x0C2000
+FONT_LIMIT = 0x0D0000
+RESERVED_GLYPHS = 7
+RENDERER_CODE_BASE = 0x8147
+RENDERER_CODE_LIMIT = 0x8FFF
+MAX_GLYPHS = min(
+    (FONT_LIMIT - FONT_BASE) // 32 - RESERVED_GLYPHS,
+    RENDERER_CODE_LIMIT - RENDERER_CODE_BASE + 1,
+)
+
 
 def translated_characters(csv_path: Path) -> list[str]:
     chars: set[str] = set()
@@ -62,8 +72,11 @@ def main() -> None:
     chars = translated_characters(Path(args.csv))
     if not chars:
         raise SystemExit("No translated Chinese characters found in the CSV.")
-    if len(chars) > 0xFFFF:
-        raise SystemExit("Too many glyphs for the 16-bit glyph index.")
+    if len(chars) > MAX_GLYPHS:
+        raise SystemExit(
+            f"Too many glyphs: {len(chars)}; maximum is {MAX_GLYPHS} "
+            "for the $0C2000-$0CFFFF font area and $8147-$8FFF code range."
+        )
 
     font = ImageFont.truetype(args.font, 16)
     tile_path, index_path, lookup_path = map(Path, (args.tiles, args.index, args.lookup))
@@ -74,9 +87,9 @@ def main() -> None:
     with tile_path.open("wb") as tile_file, index_path.open(
         "w", encoding="utf-8-sig", newline=""
     ) as index_file:
-        # The reference renderer subtracts $8140 before indexing the font.
-        # Its first usable CJK code is $8147, so reserve seven leading glyph slots.
-        tile_file.write(bytes(7 * 32))
+        # The renderer indexes from $8140, but custom CJK codes begin at $8147.
+        # Keep the seven reserved slots so code $8147 maps to glyph slot 7.
+        tile_file.write(bytes(RESERVED_GLYPHS * 32))
         writer = csv.writer(index_file)
         writer.writerow(["glyph_id", "unicode", "character", "big5_code", "renderer_code", "tile_offset"])
         for glyph_id, character in enumerate(chars):
@@ -91,7 +104,7 @@ def main() -> None:
             tile_file.write(render_glyph(character, font))
             writer.writerow([
                 glyph_id, f"U+{ord(character):04X}", character,
-                f"{big5_code:04X}", f"0x{0x8147 + glyph_id:04X}", f"0x{(glyph_id + 7) * 32:06X}",
+                f"{big5_code:04X}", f"0x{RENDERER_CODE_BASE + glyph_id:04X}", f"0x{(glyph_id + RESERVED_GLYPHS) * 32:06X}",
             ])
 
     lookup_path.write_bytes(lookup)
