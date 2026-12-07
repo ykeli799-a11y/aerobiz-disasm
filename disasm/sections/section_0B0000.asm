@@ -1882,6 +1882,4 @@
     dc.w    $000B,$22C8,$000B,$432C,$000B,$5A22,$000B,$64F0; $0B7540
     org     $0B7550
     include "disasm/modules/68k/text/ChineseTextRuntime.asm"
-    dcb.b   $0B8000-*, $FF
-    incbin  "build/zh_big5_lookup.bin"
     dcb.b   $0C0000-*, $FF
