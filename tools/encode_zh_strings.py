@@ -43,7 +43,7 @@ def decode_visible(value: str, glyph_ids: dict[str, int]) -> bytes:
                 else:
                     if ch not in glyph_ids:
                         raise ValueError(f"Missing 16x16 font glyph: {ch}")
-                    code = 0x8140 + glyph_ids[ch]
+                    code = 0x8147 + glyph_ids[ch]
                     if code > 0x8FFF:
                         raise ValueError(f"Custom CJK code is outside renderer range: {ch} {code:04X}")
                     output.extend(code.to_bytes(2, "big"))
