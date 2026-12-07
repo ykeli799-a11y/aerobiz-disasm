@@ -70,6 +70,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: aerobiz-emulator-test
-          path: emulator-test-output
+          path: |
+            emulator-test-output
+            emulator-input-test-output
           if-no-files-found: warn
           retention-days: 30
