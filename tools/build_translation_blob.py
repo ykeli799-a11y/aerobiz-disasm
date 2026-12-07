@@ -127,8 +127,8 @@ def main() -> None:
             print(f"ERROR: {error}")
         raise SystemExit(1)
 
-    if len(blob) > 0x10000:
-        raise SystemExit(f"Text blob exceeds 64 KiB free region: {len(blob)} bytes")
+    if len(blob) > 0xF000:
+        raise SystemExit(f"Text blob exceeds 60 KiB free region: {len(blob)} bytes")
 
     (out_dir / "zh_pointer_map_part1.bin").write_bytes(pointer_map[:POINTER_MAP_SPLIT])
     (out_dir / "zh_pointer_map_part2.bin").write_bytes(pointer_map[POINTER_MAP_SPLIT:])
