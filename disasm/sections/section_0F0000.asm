@@ -4100,3 +4100,10 @@
     dc.w    $FFFF,$FFFF,$FFFF,$FFFF,$FFFF,$FFFF,$FFFF,$FFFF; $0FFFE0
     dc.w    $FFFF,$FFFF,$FFFF,$FFFF,$FFFF,$FFFF,$FFFF,$FFFF; $0FFFF0
 
+
+; ===========================================================================
+; Reference 16x16 CJK renderer. This overlays the unused $0FD000-$0FD605 area.
+; ===========================================================================
+    org     $0FD000
+    include "disasm/modules/68k/text/ChineseTextRenderer.asm"
+    dcb.b   $100000-*, $FF
