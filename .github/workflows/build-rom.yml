@@ -67,103 +67,14 @@ jobs:
         run: |
           mkdir -p emulator-test-output
           ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 3600 --png-every 120 --out-dir emulator-test-output --hash-log emulator-test-output/frame-hashes.txt --json emulator-test-output/run.json
-
-      - name: Test menu confirmation buttons and capture setup screens
-        run: |
-          mkdir -p emulator-input-test-output
-          ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 15000 --do "2400+4 start" --do "3000+4 start" --do "3600+4 start" --do "3900 screenshot before_buttons.png" --do "3901+4 a" --do "4200 screenshot after_a.png" --do "4201+4 b" --do "4500 screenshot after_b.png" --do "4501+4 c" --do "4800 screenshot after_c.png" --do "4801+4 start" --do "5100 screenshot after_start.png" --do "5401+4 a b c start" --do "5700 screenshot after_all_buttons.png" --do "6001+4 a" --do "6600 screenshot after_confirm.png" --do "6601+4 start" --do "7200 screenshot after_start.png" --do "7801+4 c" --do "8400 screenshot after_confirm_c.png" --do "8401+4 start" --do "9000 screenshot difficulty_before.png" --do "9001+4 down" --do "9061+4 a" --do "9600 screenshot after_difficulty_a.png" --do "9601+4 down" --do "9661+4 a" --do "10200 screenshot after_next_a.png" --do "10201+4 down" --do "10261+4 a" --do "10800 screenshot after_next2_a.png" --do "10801+4 start" --do "11400 screenshot after_start_game.png" --do "11401+4 a" --do "12000 screenshot after_game_a.png" --do "12001+4 start" --do "12600 screenshot after_game_start.png" --do "12601+4 down" --do "12661+4 a" --do "13200 screenshot after_game_down_a.png" --do "13201+4 right" --do "13261+4 a" --do "13800 screenshot after_game_right_a.png" --do "13801+4 start" --do "14400 screenshot after_game_start2.png" --png-every 120 --out-dir emulator-input-test-output --hash-log emulator-input-test-output/frame-hashes.txt --json emulator-input-test-output/run.json
-
-      - name: Isolate difficulty menu confirmation inputs
-        run: |
-          mkdir -p difficulty-confirm-tests
-          for key in a b c start; do
-            ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 10200 \
-              --do "2400+4 start" --do "3000+4 start" --do "3600+4 start" \
-              --do "3901+4 a" --do "4201+4 b" --do "4501+4 c" \
-              --do "4801+4 start" --do "5401+4 a b c start" \
-              --do "6001+4 a" --do "6601+4 start" --do "7801+4 c" \
-              --do "8401+4 start" --do "9001+4 $key" \
-              --do "9600 screenshot difficulty-confirm-tests/difficulty_after_$key.png" \
-              --png-every 120 --out-dir difficulty-confirm-tests \
-              --json "difficulty-confirm-tests/run_$key.json"
-          done
-
-      - name: Test single-player scenario confirmation
-        run: |
-          mkdir -p gameplay-test-output
-          ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 10201 \
-            --do "2400+4 start" --do "3000+4 start" --do "3600+4 start" \
-            --do "3901+4 a" --do "4201+4 b" --do "4501+4 c" \
-            --do "4801+4 start" --do "5401+4 a b c start" \
-            --do "6001+4 a" --do "6601+4 start" --do "7801+4 c" \
-            --do "8401+4 start" --do "9001+4 b" \
-            --do "9600 screenshot gameplay-test-output/scenario_before_confirm.png" \
-            --do "9601+4 a" \
-            --do "10200 screenshot gameplay-test-output/scenario_after_a.png" \
-            --png-every 120 --out-dir gameplay-test-output \
-            --hash-log gameplay-test-output/frame-hashes.txt \
-            --json gameplay-test-output/run.json
-
-      - name: Isolate scenario confirmation buttons
-        run: |
-          mkdir -p scenario-confirm-tests
-          for key in a b c start; do
-            ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 10201 \
-              --do "2400+4 start" --do "3000+4 start" --do "3600+4 start" \
-              --do "3901+4 a" --do "4201+4 b" --do "4501+4 c" \
-              --do "4801+4 start" --do "5401+4 a b c start" \
-              --do "6001+4 a" --do "6601+4 start" --do "7801+4 c" \
-              --do "8401+4 start" --do "9001+4 b" \
-              --do "9601+4 $key" \
-              --do "10200 screenshot scenario-confirm-tests/after_$key.png" \
-              --json "scenario-confirm-tests/run_$key.json"
-          done
-
-      - name: Test scenario intro Yes confirmation
-        run: |
-          mkdir -p scenario-intro-test-output
-          ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 10801 \
-            --do "2400+4 start" --do "3000+4 start" --do "3600+4 start" \
-            --do "3901+4 a" --do "4201+4 b" --do "4501+4 c" \
-            --do "4801+4 start" --do "5401+4 a b c start" \
-            --do "6001+4 a" --do "6601+4 start" --do "7801+4 c" \
-            --do "8401+4 start" --do "9001+4 b" --do "9601+4 c" \
-            --do "10200 screenshot scenario-intro-test-output/before_yes.png" \
-            --do "10201+4 a" \
-            --do "10800 screenshot scenario-intro-test-output/after_yes.png" \
-            --png-every 120 --out-dir scenario-intro-test-output \
-            --hash-log scenario-intro-test-output/frame-hashes.txt \
-            --json scenario-intro-test-output/run.json
-
-      - name: Identify scenario intro confirmation button and test entry
-        run: |
-          mkdir -p intro-button-tests
-          for key in a b c start; do
-            ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 13201 \
-              --do "2400+4 start" --do "3000+4 start" --do "3600+4 start" \
-              --do "3901+4 a" --do "4201+4 b" --do "4501+4 c" \
-              --do "4801+4 start" --do "5401+4 a b c start" \
-              --do "6001+4 a" --do "6601+4 start" --do "7801+4 c" \
-              --do "8401+4 start" --do "9001+4 b" --do "9601+4 c" \
-              --do "10200 screenshot intro-button-tests/before_$key.png" \
-              --do "10201+4 $key" \
-              --do "10800 screenshot intro-button-tests/after_$key.png" \
-              --do "12000 screenshot intro-button-tests/late_$key.png" \
-              --json "intro-button-tests/run_$key.json"
-          done
+          test -s emulator-test-output/run.json
+          test -s emulator-test-output/frame-hashes.txt
 
       - name: Upload emulator screenshots and run log
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: aerobiz-emulator-test
-          path: |
-            emulator-test-output
-            emulator-input-test-output
-            difficulty-confirm-tests
-            gameplay-test-output
-            scenario-confirm-tests
-            scenario-intro-test-output
-            intro-button-tests
-          if-no-files-found: warn
+          path: emulator-test-output
+          if-no-files-found: error
           retention-days: 30
