@@ -25,6 +25,9 @@ jobs:
       - name: Assemble ROM
         run: make all
 
+      - name: Dump 68000 Chinese renderer routines
+        run: python3 tools/dump_zh_renderer.py
+
       - name: Upload ROM artifact
         uses: actions/upload-artifact@v4
         with:
