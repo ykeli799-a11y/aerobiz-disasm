@@ -46,7 +46,7 @@ def render_glyph(character: str, font: ImageFont.FreeTypeFont) -> bytes:
                 pixels[x16 + sx, y16 + sy]
                 for sx in range(2) for sy in range(2)
             ]
-            colors.append(7 if min(block) < 160 else 0)
+            colors.append(1 if min(block) < 160 else 0)
         # Genesis 4bpp planar format: one 8-bit mask per bitplane and row.
         for plane in range(4):
             mask = 0
