@@ -91,7 +91,7 @@ jobs:
       - name: Test single-player scenario confirmation
         run: |
           mkdir -p gameplay-test-output
-          ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 10200 \
+          ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 10201 \
             --do "2400+4 start" --do "3000+4 start" --do "3600+4 start" \
             --do "3901+4 a" --do "4201+4 b" --do "4501+4 c" \
             --do "4801+4 start" --do "5401+4 a b c start" \
