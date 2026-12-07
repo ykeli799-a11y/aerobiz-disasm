@@ -1,0 +1,85 @@
+name: Build ROM
+
+on:
+  push:
+    branches:
+      - traditional-chinese-localization
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y build-essential git python3-pil fonts-arphic-uming
+
+      - name: Validate localization catalog
+        run: python3 tools/validate_localization.py
+
+      - name: Assemble ROM
+        run: make all
+
+      - name: Dump 68000 Chinese renderer routines
+        run: python3 tools/dump_zh_renderer.py
+
+      - name: Upload ROM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aerobiz-supersonic-build
+          path: |
+            build/aerobiz.bin
+            build/zh_font_tiles.bin
+            build/zh_font_index.csv
+            build/zh_text_blob.bin
+            build/zh_translation_manifest.json
+          if-no-files-found: error
+          retention-days: 90
+
+  emulator-smoke-test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the ROM built above
+        uses: actions/download-artifact@v4
+        with:
+          name: aerobiz-supersonic-build
+          path: rom
+
+      - name: Check out PlumSG headless emulator
+        uses: actions/checkout@v4
+        with:
+          repository: cochimbo/plumsg
+          ref: v1.2.0
+          path: plumsg
+
+      - name: Build PlumSG headless
+        run: |
+          cmake -S plumsg -B plumsg-build -DCMAKE_BUILD_TYPE=Release -DPLUMSG_BUILD_FRONTEND=OFF -DPLUMSG_BUILD_TESTS=OFF
+          cmake --build plumsg-build --parallel 2 --target plumsg-headless
+
+      - name: Boot the localized ROM and capture diagnostic frames
+        run: |
+          mkdir -p emulator-test-output
+          ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 3600 --png-every 120 --out-dir emulator-test-output --hash-log emulator-test-output/frame-hashes.txt --json emulator-test-output/run.json
+
+      - name: Test menu confirmation buttons and capture setup screens
+        run: |
+          mkdir -p emulator-input-test-output
+          ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 9600 --do "2400+4 start" --do "3000+4 start" --do "3600+4 start" --do "3900 screenshot before_buttons.png" --do "3901+4 a" --do "4200 screenshot after_a.png" --do "4201+4 b" --do "4500 screenshot after_b.png" --do "4501+4 c" --do "4800 screenshot after_c.png" --do "4801+4 start" --do "5100 screenshot after_start.png" --do "5401+4 a b c start" --do "5700 screenshot after_all_buttons.png" --do "6001+4 a" --do "6600 screenshot after_confirm.png" --do "6601+4 start" --do "7200 screenshot after_start.png" --do "7801+4 c" --do "8400 screenshot after_confirm_c.png" --do "8401+4 start" --do "9000 screenshot after_start_c.png" --png-every 120 --out-dir emulator-input-test-output --hash-log emulator-input-test-output/frame-hashes.txt --json emulator-input-test-output/run.json
+
+      - name: Upload emulator screenshots and run log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aerobiz-emulator-test
+          path: |
+            emulator-test-output
+            emulator-input-test-output
+          if-no-files-found: warn
+          retention-days: 30
