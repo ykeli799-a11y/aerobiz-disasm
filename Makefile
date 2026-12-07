@@ -28,8 +28,8 @@ tools: $(ASM)
 
 assets: localization/zh_TW/string_catalog.csv tools/build_zh_font.py tools/build_translation_blob.py tools/encode_zh_strings.py tools/validate_localization.py
 	$(PYTHON) tools/validate_localization.py
-	$(PYTHON) tools/encode_zh_strings.py
 	$(PYTHON) tools/build_zh_font.py --font $(CJK_FONT)
+	$(PYTHON) tools/encode_zh_strings.py
 	$(PYTHON) tools/build_translation_blob.py
 
 $(ASM):
@@ -40,7 +40,7 @@ $(ASM):
 	cp $(VASM_SOURCE_DIR)/vasmm68k_mot $(ASM)
 	@echo "==> VASM ready: $(ASM)"
 
-$(OUTPUT_ROM): $(M68K_SRC) $(DISASM_DIR)/sections/section_0B0000.asm $(DISASM_DIR)/sections/section_0C0000.asm $(DISASM_DIR)/sections/section_0D0000.asm $(DISASM_DIR)/sections/section_0E0000.asm | $(ASM) assets
+$(OUTPUT_ROM): $(M68K_SRC) $(DISASM_DIR)/sections/section_0B0000.asm $(DISASM_DIR)/sections/section_0C0000.asm $(DISASM_DIR)/sections/section_0D0000.asm $(DISASM_DIR)/sections/section_0E0000.asm $(DISASM_DIR)/sections/section_0F0000.asm $(DISASM_DIR)/modules/68k/text/ChineseTextRenderer.asm | $(ASM) assets
 	@echo "==> Assembling 68000 code..."
 	$(ASM) $(ASMFLAGS) -o $@ $<
 	@echo "ROM size: `stat -c%s $@` bytes"
@@ -80,6 +80,6 @@ help:
 	@echo "Aerobiz Supersonic disassembly build"
 	@echo "  make all       Build the 1 MiB ROM"
 	@echo "  make tools     Build the VASM assembler"
-	@echo "  make assets    Generate Big5 text, font and pointer-map assets"
+	@echo "  make assets    Generate custom-codepage text, 16x16 font and pointer-map assets"
 	@echo "  make verify    Compare against your own original ROM"
 	@echo "  make clean     Remove generated build files"
