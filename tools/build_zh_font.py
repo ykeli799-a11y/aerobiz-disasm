@@ -36,9 +36,9 @@ def render_glyph(character: str, font: ImageFont.FreeTypeFont) -> bytes:
     pixels = image.load()
 
     # The working ROM stores each 16x16 glyph as four 8x8 1bpp tiles.
-    # Tile order is top-left, bottom-left, top-right, bottom-right.
+    # Tile order is top-left, top-right, bottom-left, bottom-right.
     packed = bytearray()
-    for x0, y0 in ((0, 0), (0, 8), (8, 0), (8, 8)):
+    for x0, y0 in ((0, 0), (8, 0), (0, 8), (8, 8)):
         for y8 in range(8):
             mask = 0
             for x8 in range(8):
