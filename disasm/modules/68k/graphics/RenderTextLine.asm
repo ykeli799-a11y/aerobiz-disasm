@@ -46,7 +46,14 @@ l_3ac12:
     move.w  ($00FF1290).l, d0
     move.w  d0, ($00FF128A).l
     move.w  d0, (a4)
-    move.w  ($00FF99DE).l, d0
+    tst.w   ($00FF1800).l
+    beq.s   .normal_line_step
+    move.w  #$0200,d0
+    bra.s   .apply_line_step
+.normal_line_step:
+    move.w  #$0100,d0
+.apply_line_step:
+    add.w   ($00FF99DE).l,d0
     add.w   d0, ($00FFBDA6).l
     bra.b   l_3ac38
 l_3ac32:
