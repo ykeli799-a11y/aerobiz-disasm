@@ -60,16 +60,18 @@ def main() -> None:
             "16x16 1bpp font must contain whole 32-byte glyphs")
     require(len(font) <= FONT_LIMIT - FONT_BASE,
             "16x16 font exceeds the $0C2000-$0CFFFF region")
-    require(len(glyph_rows) == len(font) // 32,
-            "glyph index count does not match 32-byte font glyph count")
+    require(len(glyph_rows) + 7 == len(font) // 32,
+            "font must contain seven reserved glyph slots before custom glyphs")
     require(len(glyph_rows) <= 0x8FFF - 0x8140 + 1,
             "glyph count exceeds the renderer's 0x8140-based code range")
     for expected_id, row in enumerate(glyph_rows):
         glyph_id = int(row["glyph_id"])
         require(glyph_id == expected_id, f"glyph IDs are not contiguous at {expected_id}")
         renderer_code = int(row["renderer_code"], 16)
-        require(renderer_code == 0x8140 + glyph_id,
+        require(renderer_code == 0x8147 + glyph_id,
                 f"wrong renderer code for glyph {glyph_id}")
+        require(int(row["tile_offset"], 16) == (glyph_id + 7) * 32,
+                f"wrong tile offset for glyph {glyph_id}")
 
     require(len(pointer_map) == POINTER_MAP_SIZE, "pointer map size is incorrect")
     require(len(pointer_map[:POINTER_MAP_SPLIT]) == POINTER_MAP_SPLIT,
@@ -141,7 +143,7 @@ def main() -> None:
 
     print(
         f"Verified {len(mapped_pointers)} translated strings, {len(glyph_rows)} "
-        f"16x16 1bpp glyphs, custom 0x8140 code page, 1 MiB ROM and "
+        f"16x16 1bpp glyphs, custom 0x8147 code page, 1 MiB ROM and "
         f"checksum 0x{checksum:04X}."
     )
 
