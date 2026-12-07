@@ -63,7 +63,7 @@ jobs:
       - name: Test menu confirmation buttons and capture setup screens
         run: |
           mkdir -p emulator-input-test-output
-          ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 6000 --do "2400+4 start" --do "3000+4 start" --do "3600+4 start" --do "3900 screenshot before_buttons.png" --do "3901+4 a" --do "4200 screenshot after_a.png" --do "4201+4 b" --do "4500 screenshot after_b.png" --do "4501+4 c" --do "4800 screenshot after_c.png" --do "4801+4 start" --do "5100 screenshot after_start.png" --do "5401+4 a b c start" --do "5700 screenshot after_all_buttons.png" --png-every 120 --out-dir emulator-input-test-output --hash-log emulator-input-test-output/frame-hashes.txt --json emulator-input-test-output/run.json
+          ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 7800 --do "2400+4 start" --do "3000+4 start" --do "3600+4 start" --do "3900 screenshot before_buttons.png" --do "3901+4 a" --do "4200 screenshot after_a.png" --do "4201+4 b" --do "4500 screenshot after_b.png" --do "4501+4 c" --do "4800 screenshot after_c.png" --do "4801+4 start" --do "5100 screenshot after_start.png" --do "5401+4 a b c start" --do "5700 screenshot after_all_buttons.png" --do "6001+4 a" --do "6600 screenshot after_confirm.png" --do "6601+4 start" --do "7200 screenshot after_start.png" --png-every 120 --out-dir emulator-input-test-output --hash-log emulator-input-test-output/frame-hashes.txt --json emulator-input-test-output/run.json
 
       - name: Upload emulator screenshots and run log
         if: always()
