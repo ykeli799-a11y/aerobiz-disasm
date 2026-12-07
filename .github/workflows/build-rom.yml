@@ -63,7 +63,7 @@ jobs:
       - name: Drive Start input to reach the title menu and capture gameplay diagnostics
         run: |
           mkdir -p emulator-input-test-output
-          ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 4200 --do "2400+4 start" --do "3000+4 start" --do "3600+4 start" --png-every 120 --out-dir emulator-input-test-output --hash-log emulator-input-test-output/frame-hashes.txt --json emulator-input-test-output/run.json
+          ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 6000 --do "2400+4 start" --do "3000+4 start" --do "3600+4 start" --do "3900 screenshot before_new_game.png" --do "3901+4 a" --do "4500 screenshot after_new_game.png" --do "4800+4 a" --do "5400 screenshot after_setup.png" --png-every 120 --out-dir emulator-input-test-output --hash-log emulator-input-test-output/frame-hashes.txt --json emulator-input-test-output/run.json
 
       - name: Upload emulator screenshots and run log
         if: always()
