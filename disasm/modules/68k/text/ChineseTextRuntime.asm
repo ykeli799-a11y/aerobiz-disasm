@@ -103,7 +103,8 @@ TranslateDirectTextPointer:
 
 .render_run:
     clr.b   (a3)
-    move.l  sp,-(sp)
+    movea.l sp,a0
+    move.l  a0,-(sp)
     jsr     $000FD000
     addq.l  #4,sp
     bra.s   .next_run
