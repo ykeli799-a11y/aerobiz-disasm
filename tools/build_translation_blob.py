@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build relocated text blob and old-ROM-address -> new-pointer map."""
+"""Build custom-codepage text blob and old-ROM-address -> new-pointer map."""
 from __future__ import annotations
 
 import argparse
@@ -11,16 +11,21 @@ from pathlib import Path
 
 OLD_START = 0x03E1AC
 OLD_END_EXCLUSIVE = 0x046400
-POINTER_MAP_BASE = 0x0C8000
-TEXT_BLOB_BASE = 0x0E0000
+POINTER_MAP_BASE = 0x0D0000
+TEXT_BLOB_BASE = 0x0E1000
 POINTER_ENTRIES = (OLD_END_EXCLUSIVE - OLD_START) // 2
 POINTER_MAP_SIZE = POINTER_ENTRIES * 4
-POINTER_MAP_SPLIT = 0x8000
+POINTER_MAP_SPLIT = 0x10000
 FORMAT_BUFFER_SIZE = 152
 ESCAPE = re.compile(r"\\x([0-9A-Fa-f]{2})")
 
 
-def encode_visible(value: str) -> bytes:
+def load_glyph_ids(index_path: Path) -> dict[str, int]:
+    with index_path.open(encoding="utf-8-sig", newline="") as handle:
+        return {row["character"]: int(row["glyph_id"]) for row in csv.DictReader(handle)}
+
+
+def encode_visible(value: str, glyph_ids: dict[str, int]) -> bytes:
     output = bytearray()
     i = 0
     while i < len(value):
@@ -43,7 +48,12 @@ def encode_visible(value: str) -> bytes:
                 if ord(ch) <= 0x7F:
                     output.append(ord(ch))
                 else:
-                    output.extend(ch.encode("big5"))
+                    if ch not in glyph_ids:
+                        raise ValueError(f"Missing 16x16 font glyph: {ch}")
+                    code = 0x8140 + glyph_ids[ch]
+                    if code > 0x8FFF:
+                        raise ValueError(f"Custom CJK code is outside renderer range: {ch} {code:04X}")
+                    output.extend(code.to_bytes(2, "big"))
                 i += 1
     return bytes(output)
 
@@ -52,10 +62,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--csv", default="localization/zh_TW/string_catalog.csv")
     parser.add_argument("--out-dir", default="build")
+    parser.add_argument("--font-index", default="build/zh_font_index.csv")
     args = parser.parse_args()
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    glyph_ids = load_glyph_ids(Path(args.font_index))
     pointer_map = bytearray(POINTER_MAP_SIZE)
     blob = bytearray()
     manifest_rows = []
@@ -81,7 +93,7 @@ def main() -> None:
                 errors.append(f"{row['rom_address']}: missing translation/keep-original value")
                 continue
             try:
-                payload = encode_visible(translated)
+                payload = encode_visible(translated, glyph_ids)
             except UnicodeEncodeError as error:
                 errors.append(f"{row['rom_address']}: Big5 encoding failed: {error}")
                 continue
