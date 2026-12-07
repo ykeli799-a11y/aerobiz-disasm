@@ -27,14 +27,14 @@ def translated_characters(csv_path: Path) -> list[str]:
 def render_glyph(character: str, font: ImageFont.FreeTypeFont) -> bytes:
     image = Image.new("L", (16, 16), 255)
     draw = ImageDraw.Draw(image)
-    # The reference ROM's bitmap font uses sturdy strokes; a one-pixel outline
-    # keeps thin CJK strokes legible after 1bpp conversion.
-    bounds = draw.textbbox((0, 0), character, font=font, stroke_width=1)
+    # The original ROM uses thin 1bpp strokes. Do not add an outline:
+    # a one-pixel stroke expansion more than doubles ink coverage at 16px.
+    bounds = draw.textbbox((0, 0), character, font=font)
     width = bounds[2] - bounds[0]
     height = bounds[3] - bounds[1]
     x = (16 - width) // 2 - bounds[0]
     y = (16 - height) // 2 - bounds[1]
-    draw.text((x, y), character, font=font, fill=0, stroke_width=1, stroke_fill=0)
+    draw.text((x, y), character, font=font, fill=0)
     pixels = image.load()
 
     # The reference ROM stores four 8x8 1bpp blocks per 16x16 glyph.
