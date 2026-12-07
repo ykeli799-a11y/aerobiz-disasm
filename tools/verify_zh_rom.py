@@ -120,7 +120,7 @@ def main() -> None:
             "translated-pointer wrapper does not tail-call the reference renderer")
     require(rom[0x0FD000:0x0FD008] == bytes.fromhex("4E56FF6C48E73F3C"),
             "reference 16x16 text renderer is missing at $0FD000")
-    require(rom[0x0FD4A0:0x0FD4B0].find(bytes.fromhex("207C000C2000")) >= 0,
+    require(rom[0x0FD4B0:0x0FD4C0].find(bytes.fromhex("207C000C2000")) >= 0,
             "reference renderer does not read 16x16 glyphs from $0C2000")
     require(rom.find(bytes.fromhex("4EB9000B7550"), 0x03AFF2, 0x03B20C) >= 0,
             "Vsprintf does not translate relocated format-string pointers")
