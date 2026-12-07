@@ -101,7 +101,7 @@ RenderChineseGlyph:
     adda.w  d3,a0
     move.w  d0,(a0)
 
-    bra.s   .upload_glyph
+    bra.w   .upload_glyph
 
 .cache_found:
     ; Re-upload cache hits as well: game screen transitions can overwrite
