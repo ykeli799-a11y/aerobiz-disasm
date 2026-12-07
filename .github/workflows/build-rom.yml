@@ -83,7 +83,7 @@ jobs:
               --do "4801+4 start" --do "5401+4 a b c start" \
               --do "6001+4 a" --do "6601+4 start" --do "7801+4 c" \
               --do "8401+4 start" --do "9001+4 $key" \
-              --do "9600 screenshot difficulty_after_$key.png" \
+              --do "9600 screenshot difficulty-confirm-tests/difficulty_after_$key.png" \
               --png-every 120 --out-dir difficulty-confirm-tests \
               --json "difficulty-confirm-tests/run_$key.json"
           done
