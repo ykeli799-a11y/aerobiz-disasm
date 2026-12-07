@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Encode the translation CSV with Big5 and validate printf placeholders.
-
-ASCII remains one byte. Traditional Chinese characters are encoded as standard
-two-byte Big5 sequences; the 68000 renderer recognizes Big5 lead bytes.
-"""
+"""Encode translated text with the custom 0x8140-based CJK glyph code page."""
 from __future__ import annotations
 
 import argparse
