@@ -59,7 +59,7 @@ TranslateDirectTextPointer:
     movea.l (sp)+,a1
     move.w  #1,($FF1800).l
     move.w  #2,($FFA77A).l
-    move.w  #8,($FF99DE).l
+    move.w  #2,($FF99DE).l
 .render_translated:
     move.l  a0,-(sp)
     jsr     $000FD000
