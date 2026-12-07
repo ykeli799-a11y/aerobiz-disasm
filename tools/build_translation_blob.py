@@ -34,8 +34,6 @@ def encode_visible(value: str, glyph_ids: dict[str, int]) -> bytes:
     while i < len(value):
         if value.startswith(r"\n", i):
             output.append(0x0A)
-            if has_cjk:
-                output.append(0x0A)
             i += 2
         elif value.startswith(r"\r", i):
             output.append(0x0D)
