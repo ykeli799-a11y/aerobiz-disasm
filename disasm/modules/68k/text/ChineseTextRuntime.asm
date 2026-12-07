@@ -31,88 +31,29 @@ TranslateStringPointer:
 ; Resolve the pointer, put it back on the caller's stack, and tail-call the
 ; reference renderer so its original LINK frame and return path remain intact.
 TranslateDirectTextPointer:
-    ; Render mixed ASCII/CJK strings in separate runs. ASCII retains the
-    ; original 8-pixel advance; each two-byte CJK glyph uses 16-pixel advance.
-    ; The renderer preserves A2-A5 and advances the shared text cursor, so
-    ; consecutive runs remain on the same line and retain newline handling.
+    ; Preserve the caller's width mode while rendering this translated block
+    ; with the two-tile (16-pixel) character advance required by CJK glyphs.
     move.l  d0,-(sp)
     move.l  d1,-(sp)
     move.w  ($FF1800).l,-(sp)
     move.w  ($FFA77A).l,-(sp)
     move.w  ($FF99DE).l,-(sp)
-    move.l  a1,-(sp)
-    move.l  a2,-(sp)
-    lea     -152(sp),sp
-    movea.l $000000B2(sp),a0
+    movea.l $0012(sp),a0
     jsr     TranslateStringPointer
-    movea.l a0,a2
-
-    ; Preserve the caller's original width for blocks that contain no CJK.
-    movea.l a2,a3
-.scan_for_cjk:
-    moveq   #0,d0
-    move.b  (a3)+,d0
-    beq.s   .ascii_only
-    cmpi.b  #$81,d0
-    bcc.s   .next_run
-
-.scan_for_ascii:
-    bra.s   .scan_for_cjk
-
-.ascii_only:
-    move.l  a2,-(sp)
-    jsr     $000FD000
-    addq.l  #4,sp
-    bra.s   .all_runs_done
-
-.next_run:
-    moveq   #0,d0
-    move.b  (a2),d0
-    beq.s   .all_runs_done
-    lea     0(sp),a3
-
-    cmpi.b  #$81,d0
-    bcc.s   .copy_cjk_run
-
-    ; Narrow ASCII/control run.
-    clr.w   ($FF1800).l
-    move.w  #1,($FFA77A).l
-    move.w  #1,($FF99DE).l
-.copy_ascii:
-    move.b  (a2)+,(a3)+
-    moveq   #0,d0
-    move.b  (a2),d0
-    beq.s   .render_run
-    cmpi.b  #$81,d0
-    bcs.s   .copy_ascii
-    bra.s   .render_run
-
-.copy_cjk_run:
-    ; Wide run: each CJK glyph is a two-byte code.
+    ; Select wide mode only when the first encoded character is CJK.
+    ; ASCII-only labels (aircraft models, codes, numbers) retain their
+    ; original narrow/wide mode and therefore do not waste horizontal space.
+    cmpi.b  #$81,(a0)
+    bcc.s   .cjk_wide
+    bra.s   .render_translated
+.cjk_wide:
     move.w  #1,($FF1800).l
     move.w  #2,($FFA77A).l
     move.w  #2,($FF99DE).l
-.copy_cjk:
-    move.b  (a2)+,(a3)+
-    move.b  (a2)+,(a3)+
-    moveq   #0,d0
-    move.b  (a2),d0
-    beq.s   .render_run
-    cmpi.b  #$81,d0
-    bcc.s   .copy_cjk
-
-.render_run:
-    clr.b   (a3)
-    movea.l sp,a0
+.render_translated:
     move.l  a0,-(sp)
     jsr     $000FD000
     addq.l  #4,sp
-    bra.s   .next_run
-
-.all_runs_done:
-    lea     152(sp),sp
-    movea.l (sp)+,a2
-    movea.l (sp)+,a1
     move.w  (sp)+,($FF99DE).l
     move.w  (sp)+,($FFA77A).l
     move.w  (sp)+,($FF1800).l
