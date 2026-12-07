@@ -29,7 +29,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: aerobiz-supersonic-build
-          path: build/aerobiz.bin
+          path: |
+            build/aerobiz.bin
+            build/zh_font_tiles.bin
+            build/zh_font_index.csv
+            build/zh_text_blob.bin
+            build/zh_translation_manifest.json
           if-no-files-found: error
           retention-days: 90
 
