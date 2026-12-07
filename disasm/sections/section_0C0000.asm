@@ -1,8 +1,8 @@
 ; ===========================================================================
 ; ROM Data: $0C0000-$0CFFFF
-; Chinese font tiles at $0C0000; pointer map begins at $0C8000.
+; 16x16 1bpp Chinese glyphs at $0C2000; 32 bytes per glyph.
 ; ===========================================================================
     org     $0C0000
+    dcb.b   $0C2000-*, $FF
     incbin  "build/zh_font_tiles.bin"
-    dcb.b   $0C8000-*, $FF
-    incbin  "build/zh_pointer_map_part1.bin"
+    dcb.b   $0D0000-*, $FF
