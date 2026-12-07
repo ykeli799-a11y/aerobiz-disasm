@@ -35,16 +35,15 @@ def render_glyph(character: str, font: ImageFont.FreeTypeFont) -> bytes:
     draw.text((x, y), character, font=font, fill=0)
     pixels = image.load()
 
-    # The working ROM stores each 16x16 glyph as four 8x8 1bpp tiles.
-    # Tile order is top-left, top-right, bottom-left, bottom-right.
+    # The reference renderer reads 16 scanlines in order, two bytes per row.
+    # Do not tile-swizzle into four 8x8 blocks: that scrambles every glyph.
     packed = bytearray()
-    for x0, y0 in ((0, 0), (8, 0), (0, 8), (8, 8)):
-        for y8 in range(8):
-            mask = 0
-            for x8 in range(8):
-                if pixels[x0 + x8, y0 + y8] < 160:
-                    mask |= 1 << (7 - x8)
-            packed.append(mask)
+    for y_row in range(16):
+        mask = 0
+        for x_col in range(16):
+            if pixels[x_col, y_row] < 160:
+                mask |= 1 << (15 - x_col)
+        packed.extend(mask.to_bytes(2, "big"))
     return bytes(packed)
 
 
@@ -73,7 +72,7 @@ def main() -> None:
         "w", encoding="utf-8-sig", newline=""
     ) as index_file:
         writer = csv.writer(index_file)
-        writer.writerow(["glyph_id", "unicode", "character", "big5_code", "renderer_code", "tile_offset"])
+        writer.writerow(["glyph_id", "unicode", "character", "big5_code", "renderer_code", "glyph_offset"])
         for glyph_id, character in enumerate(chars):
             encoded = character.encode("big5")
             if len(encoded) != 2:
