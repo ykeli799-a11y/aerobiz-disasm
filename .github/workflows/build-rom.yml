@@ -149,7 +149,6 @@ jobs:
               --do "10201+4 $key" \
               --do "10800 screenshot intro-button-tests/after_$key.png" \
               --do "12000 screenshot intro-button-tests/late_$key.png" \
-              --png-every 120 --out-dir "intro-button-tests/$key" \
               --json "intro-button-tests/run_$key.json"
           done
 
@@ -165,5 +164,6 @@ jobs:
             gameplay-test-output
             scenario-confirm-tests
             scenario-intro-test-output
+            intro-button-tests
           if-no-files-found: warn
           retention-days: 30
