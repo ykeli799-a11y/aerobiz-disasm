@@ -88,6 +88,22 @@ jobs:
               --json "difficulty-confirm-tests/run_$key.json"
           done
 
+      - name: Test single-player scenario confirmation
+        run: |
+          mkdir -p gameplay-test-output
+          ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 10200 \
+            --do "2400+4 start" --do "3000+4 start" --do "3600+4 start" \
+            --do "3901+4 a" --do "4201+4 b" --do "4501+4 c" \
+            --do "4801+4 start" --do "5401+4 a b c start" \
+            --do "6001+4 a" --do "6601+4 start" --do "7801+4 c" \
+            --do "8401+4 start" --do "9001+4 b" \
+            --do "9600 screenshot gameplay-test-output/scenario_before_confirm.png" \
+            --do "9601+4 a" \
+            --do "10200 screenshot gameplay-test-output/scenario_after_a.png" \
+            --png-every 120 --out-dir gameplay-test-output \
+            --hash-log gameplay-test-output/frame-hashes.txt \
+            --json gameplay-test-output/run.json
+
       - name: Upload emulator screenshots and run log
         if: always()
         uses: actions/upload-artifact@v4
@@ -97,5 +113,6 @@ jobs:
             emulator-test-output
             emulator-input-test-output
             difficulty-confirm-tests
+            gameplay-test-output
           if-no-files-found: warn
           retention-days: 30
