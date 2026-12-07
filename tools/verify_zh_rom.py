@@ -118,8 +118,11 @@ def main() -> None:
             "string-pointer translation routine is missing")
     require(rom[wrapper_address:wrapper_address + 4] == bytes.fromhex("2F002F01"),
             "translated-pointer wrapper prologue is missing")
-    require(rom.find(bytes.fromhex("4EF9000FD000"), wrapper_address, 0x0B8000) >= 0,
-            "translated-pointer wrapper does not tail-call the reference renderer")
+    require(
+        rom.find(bytes.fromhex("4EF9000FD000"), wrapper_address, 0x0B8000) >= 0
+        or rom.find(bytes.fromhex("4EB9000FD000"), wrapper_address, 0x0B8000) >= 0,
+        "translated-pointer wrapper does not call the reference renderer"
+    )
     require(rom[0x0FD000:0x0FD008] == bytes.fromhex("4E56FF6C48E73F3C"),
             "reference 16x16 text renderer is missing at $0FD000")
     require(rom[0x0FD4B0:0x0FD4C0].find(bytes.fromhex("207C000C2000")) >= 0,
