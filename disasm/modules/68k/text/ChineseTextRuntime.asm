@@ -47,6 +47,24 @@ TranslateDirectTextPointer:
     jsr     TranslateStringPointer
     movea.l a0,a2
 
+    ; Preserve the caller's original width for blocks that contain no CJK.
+    movea.l a2,a3
+.scan_for_cjk:
+    moveq   #0,d0
+    move.b  (a3)+,d0
+    beq.s   .ascii_only
+    cmpi.b  #$81,d0
+    bcc.s   .next_run
+
+.scan_for_ascii:
+    bra.s   .scan_for_cjk
+
+.ascii_only:
+    move.l  a2,-(sp)
+    jsr     $000FD000
+    addq.l  #4,sp
+    bra.s   .all_runs_done
+
 .next_run:
     moveq   #0,d0
     move.b  (a2),d0
