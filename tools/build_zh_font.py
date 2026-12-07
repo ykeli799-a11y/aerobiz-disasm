@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build Big5 lookup and 8x8 Genesis font tiles from the translated CSV."""
+"""Build a custom 16x16 1bpp font and code map for the Mega Drive renderer."""
 from __future__ import annotations
 
 import argparse
@@ -35,23 +35,14 @@ def render_glyph(character: str, font: ImageFont.FreeTypeFont) -> bytes:
     draw.text((x, y), character, font=font, fill=0)
     pixels = image.load()
 
-    # Reduce a 16x16 CJK glyph to one 8x8 tile, retaining thin strokes.
+    # The working ROM stores each 16x16 glyph as four 8x8 1bpp tiles.
+    # Tile order is top-left, bottom-left, top-right, bottom-right.
     packed = bytearray()
-    for y8 in range(8):
-        colors = []
-        for x8 in range(8):
-            x16 = x8 * 2
-            y16 = y8 * 2
-            block = [
-                pixels[x16 + sx, y16 + sy]
-                for sx in range(2) for sy in range(2)
-            ]
-            colors.append(1 if min(block) < 160 else 0)
-        # Genesis 4bpp planar format: one 8-bit mask per bitplane and row.
-        for plane in range(4):
+    for x0, y0 in ((0, 0), (0, 8), (8, 0), (8, 8)):
+        for y8 in range(8):
             mask = 0
-            for x8, color in enumerate(colors):
-                if color & (1 << plane):
+            for x8 in range(8):
+                if pixels[x0 + x8, y0 + y8] < 160:
                     mask |= 1 << (7 - x8)
             packed.append(mask)
     return bytes(packed)
@@ -82,7 +73,7 @@ def main() -> None:
         "w", encoding="utf-8-sig", newline=""
     ) as index_file:
         writer = csv.writer(index_file)
-        writer.writerow(["glyph_id", "unicode", "character", "big5_code", "tile_offset"])
+        writer.writerow(["glyph_id", "unicode", "character", "big5_code", "renderer_code", "tile_offset"])
         for glyph_id, character in enumerate(chars):
             encoded = character.encode("big5")
             if len(encoded) != 2:
@@ -95,11 +86,11 @@ def main() -> None:
             tile_file.write(render_glyph(character, font))
             writer.writerow([
                 glyph_id, f"U+{ord(character):04X}", character,
-                f"{big5_code:04X}", f"0x{glyph_id * 32:06X}",
+                f"{big5_code:04X}", f"0x{0x8140 + glyph_id:04X}", f"0x{glyph_id * 32:06X}",
             ])
 
     lookup_path.write_bytes(lookup)
-    print(f"Built {len(chars)} glyphs; tiles={tile_path.stat().st_size} bytes; "
+    print(f"Built {len(chars)} 16x16 1bpp glyphs; font={tile_path.stat().st_size} bytes; "
           f"Big5 lookup={len(lookup)} bytes.")
 
 
