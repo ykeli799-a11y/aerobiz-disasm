@@ -28,9 +28,14 @@ def load_glyph_ids(index_path: Path) -> dict[str, int]:
 def encode_visible(value: str, glyph_ids: dict[str, int]) -> bytes:
     output = bytearray()
     i = 0
+    # The stock text engine advances one 8px row per newline. CJK glyphs
+    # are 16px tall, so translated multiline blocks need two row advances.
+    has_cjk = any(ord(ch) > 0x7F for ch in value)
     while i < len(value):
         if value.startswith(r"\n", i):
             output.append(0x0A)
+            if has_cjk:
+                output.append(0x0A)
             i += 2
         elif value.startswith(r"\r", i):
             output.append(0x0D)
