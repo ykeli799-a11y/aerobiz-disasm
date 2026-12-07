@@ -101,6 +101,12 @@ RenderChineseGlyph:
     adda.w  d3,a0
     move.w  d0,(a0)
 
+    bra.s   .upload_glyph
+
+.cache_found:
+    ; Re-upload cache hits as well: game screen transitions can overwrite
+    ; the reserved VRAM tile area while the RAM cache IDs remain valid.
+.upload_glyph:
     ; a0 = ROM glyph tile address ($0C0000 + glyph_id * 32).
     move.w  d4,d3
     ext.l   d3
@@ -108,7 +114,7 @@ RenderChineseGlyph:
     movea.l #$000C0000,a0
     adda.l  d3,a0
 
-    ; d3 = VRAM destination ($0800 + cache_slot * 32).
+    ; d3 = VRAM destination ($6000 + cache_slot * 32).
     move.w  d1,d3
     ext.l   d3
     lsl.l   #5,d3
@@ -127,10 +133,6 @@ RenderChineseGlyph:
     lea     $0018(sp),sp
     move.w  (sp)+,d1
     move.w  (sp)+,d2
-    bra.w   .emit_glyph
-
-.cache_found:
-    ; d1 is the existing cache slot.
 .emit_glyph:
     ; The glyph ID is no longer needed; restore RenderTextBlock's D4 flag.
     move.l  (sp)+,d4
