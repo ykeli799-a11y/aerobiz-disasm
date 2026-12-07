@@ -77,6 +77,7 @@ jobs:
         run: |
           mkdir -p difficulty-confirm-tests
           for key in b c start; do
+            mkdir -p "difficulty-confirm-tests/$key"
             ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 10200 \
               --do "2400+4 start" --do "3000+4 start" --do "3600+4 start" \
               --do "3901+4 a" --do "4201+4 b" --do "4501+4 c" \
