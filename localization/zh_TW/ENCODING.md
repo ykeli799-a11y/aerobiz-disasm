@@ -1,21 +1,23 @@
 # 繁體中文字型與字串格式
 
-- ASCII 與 printf 格式參數維持原樣。
-- 繁體中文字採用 Big5 雙位元組編碼。
-- 68000 文字繪製器辨識 Big5 lead byte，透過 Big5 索引表取得 glyph ID。
-- 每個中文字使用一個 8×8 Mega Drive 4bpp planar tile（32 bytes）。
-- 字形採 64 格循環快取：tile `$0040-$007F`，VRAM 位址 `$0800-$0FFF`。
-- 快取碼位表位於 RAM `$FFB000-$FFB07F`，下一個替換槽位於 `$FFB080`。
-- Big5 索引表只涵蓋合法 Big5 lead/trail 範圍，大小 27,946 bytes。
-- 翻譯字串另存於 ROM 空白區，舊 ROM 位址由 pointer map 轉址；不覆寫原字串池。
+- ASCII、printf 格式參數及明確控制序列維持原樣。
+- 繁體中文字從 Big5 可表示的字元集合中排序，建置時配置連續 glyph ID。Big5 bytes 本身不直接寫入遊戲文字。
+- 遊戲文字使用自訂雙位元組碼 `$8140 + glyph_id`；字型資料與文字編碼必須使用同一份 glyph index。
+- 原版繪製器位於 `$0FD000`，讀取 `$0C2000` 的 16×16、1bpp 字型資料。
+- 每字 32 bytes，依 16 條 scanlines 順序儲存，每列 2 bytes、大端序；不可重排成四個 8×8 tile。
+- 舊字串位址範圍 `$03E1AC-$0463FF` 透過 `$0D0000` pointer map 轉址至 `$0E1000` 的新文字 blob。
+- `$0B7550` 提供指標轉址與原版繪製器包裝；`$0B8000` 放置路線資訊面板寬字型輔助程式。
 
 ## ROM 資料配置
 
-- Big5 查表：`$0B8000`
-- 字形 tile：`$0C0000`
-- 舊字串轉址表：`$0C8000`
-- 重新編碼文字：`$0E0000`
-- 執行時函式：`$0B7550`
+| 位址 | 內容 |
+|---|---|
+| `$0B7550` | 字串指標轉址及繪製器包裝 |
+| `$0B8000` | 路線面板寬字型輔助程式 |
+| `$0C2000` | 16×16 1bpp 字型資料 |
+| `$0D0000` | 舊字串位址轉址表 |
+| `$0E1000` | 重新編碼文字 blob |
+| `$0FD000` | 原版 16×16 中文繪製器 |
 
 ## 建置
 
@@ -26,10 +28,4 @@ sudo apt-get install -y build-essential git python3-pil fonts-arphic-uming
 make all
 ```
 
-若本機字型路徑不同，可指定：
-
-```bash
-make all CJK_FONT=/path/to/uming.ttc
-```
-
-正式發行時需保留字型授權資訊。
+若本機字型路徑不同，可指定 `CJK_FONT=/path/to/uming.ttc`。正式發行時需保留字型授權資訊。
