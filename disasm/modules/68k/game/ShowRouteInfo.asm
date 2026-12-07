@@ -70,11 +70,8 @@ ShowRouteInfo:                                                  ; $00F104
     adda.l  d0,a2
 ; a3 = $FF1804 + $A4 = $FF18A8: secondary data sub-table (char names, route identifiers)
     movea.l a4,a3
-    lea     $00a4(a3),a3
-; d2 += 1: advance to first content row within the panel box (past the border)
-    addq.w  #$1,d2
-; d3 = 0: slot row counter (iterates 0..3 for up to 4 route rows)
-    clr.w   d3
+    jmp     $000b8000
+    nop
 ; --- Phase: Left Panel -- Route Slot Row Loop (4 rows, d3 = 0..3) ---
 .lf186:                                                 ; $00F186
 ; check a2+$01 (route slot hub_city / city_b field): $20 = empty/placeholder city code
@@ -319,10 +316,8 @@ ShowRouteInfo:                                                  ; $00F104
     adda.l  d0,a2
 ; a3 = $FF18A8: secondary char name table (same offset)
     movea.l a4,a3
-    lea     $00a4(a3),a3
-; d2 += 1: first content row inside right panel
-    addq.w  #$1,d2
-    clr.w   d3
+    jmp     $000b8006
+    nop
 ; --- Phase: Right Panel -- Route Slot Row Loop ---
 .lf37e:                                                 ; $00F37E
 ; check a2+$01 (city_b/hub_city): < $20 = valid slot, >= $20 = empty/skip
