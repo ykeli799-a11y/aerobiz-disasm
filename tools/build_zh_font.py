@@ -74,6 +74,9 @@ def main() -> None:
     with tile_path.open("wb") as tile_file, index_path.open(
         "w", encoding="utf-8-sig", newline=""
     ) as index_file:
+        # The reference renderer subtracts $8140 before indexing the font.
+        # Its first usable CJK code is $8147, so reserve seven leading glyph slots.
+        tile_file.write(bytes(7 * 32))
         writer = csv.writer(index_file)
         writer.writerow(["glyph_id", "unicode", "character", "big5_code", "renderer_code", "tile_offset"])
         for glyph_id, character in enumerate(chars):
@@ -88,7 +91,7 @@ def main() -> None:
             tile_file.write(render_glyph(character, font))
             writer.writerow([
                 glyph_id, f"U+{ord(character):04X}", character,
-                f"{big5_code:04X}", f"0x{0x8140 + glyph_id:04X}", f"0x{glyph_id * 32:06X}",
+                f"{big5_code:04X}", f"0x{0x8147 + glyph_id:04X}", f"0x{(glyph_id + 7) * 32:06X}",
             ])
 
     lookup_path.write_bytes(lookup)
