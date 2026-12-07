@@ -40,9 +40,17 @@ TranslateDirectTextPointer:
     move.w  ($FF99DE).l,-(sp)
     movea.l $0012(sp),a0
     jsr     TranslateStringPointer
+    ; Select wide mode only when the first encoded character is CJK.
+    ; ASCII-only labels (aircraft models, codes, numbers) retain their
+    ; original narrow/wide mode and therefore do not waste horizontal space.
+    cmpi.b  #$81,(a0)
+    bcc.s   .cjk_wide
+    bra.s   .render_translated
+.cjk_wide:
     move.w  #1,($FF1800).l
     move.w  #2,($FFA77A).l
     move.w  #2,($FF99DE).l
+.render_translated:
     move.l  a0,-(sp)
     jsr     $000FD000
     addq.l  #4,sp
