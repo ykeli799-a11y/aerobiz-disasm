@@ -17,7 +17,12 @@ PLACEHOLDER = re.compile(r"%(?:[-+ #0]*)(?:\$\$?\d*|\d*)(?:\.\d+)?(?:l|L)?[diuxX
 ESCAPE = re.compile(r"\\x([0-9A-Fa-f]{2})")
 
 
-def decode_visible(value: str) -> bytes:
+def load_glyph_ids(index_path: Path) -> dict[str, int]:
+    with index_path.open(encoding="utf-8-sig", newline="") as handle:
+        return {row["character"]: int(row["glyph_id"]) for row in csv.DictReader(handle)}
+
+
+def decode_visible(value: str, glyph_ids: dict[str, int]) -> bytes:
     output = bytearray()
     i = 0
     while i < len(value):
@@ -40,7 +45,12 @@ def decode_visible(value: str) -> bytes:
                 if ord(ch) <= 0x7F:
                     output.append(ord(ch))
                 else:
-                    output.extend(ch.encode("big5"))
+                    if ch not in glyph_ids:
+                        raise ValueError(f"Missing 16x16 font glyph: {ch}")
+                    code = 0x8140 + glyph_ids[ch]
+                    if code > 0x8FFF:
+                        raise ValueError(f"Custom CJK code is outside renderer range: {ch} {code:04X}")
+                    output.extend(code.to_bytes(2, "big"))
                 i += 1
     return bytes(output)
 
@@ -49,8 +59,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--csv", default="localization/zh_TW/string_catalog.csv")
     parser.add_argument("--output", default="build/encoded_strings.json")
+    parser.add_argument("--index", default="build/zh_font_index.csv")
     args = parser.parse_args()
 
+    glyph_ids = load_glyph_ids(Path(args.index))
     encoded_rows = []
     errors = []
     with Path(args.csv).open(encoding="utf-8-sig", newline="") as handle:
@@ -68,7 +80,7 @@ def main() -> None:
                 )
                 continue
             try:
-                payload = decode_visible(translated)
+                payload = decode_visible(translated, glyph_ids)
             except (UnicodeEncodeError, ValueError) as error:
                 errors.append(f'{row["rom_address"]}: {error}')
                 continue
