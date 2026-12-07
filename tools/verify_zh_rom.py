@@ -105,13 +105,18 @@ def main() -> None:
 
     require(rom[0x100:0x10C].startswith(b"SEGA"),
             "Mega Drive header signature is missing")
-    require(rom[0x03ACDC:0x03ACE2] == bytes.fromhex("4EF9000B7550"),
-            "RenderTextBlock does not branch to the translated-pointer wrapper")
+    require(rom[0x03ACDC:0x03ACDE] == bytes.fromhex("4EF9"),
+            "RenderTextBlock absolute jump hook is missing")
+    wrapper_address = int.from_bytes(rom[0x03ACDE:0x03ACE2], "big")
+    require(0x0B7550 <= wrapper_address < 0x0B8000,
+            f"RenderTextBlock wrapper target is outside runtime area: {wrapper_address:#x}")
     require(rom[0x03AECA:0x03AED0] == bytes.fromhex("00FA4A6EFF70"),
             "obsolete per-byte glyph hook was not restored")
-    require(rom[0x0B7550:0x0B7554] == bytes.fromhex("2F002F01"),
-            "translated-pointer wrapper is missing")
-    require(rom.find(bytes.fromhex("4EF9000FD000"), 0x0B7550, 0x0B8000) >= 0,
+    require(rom[0x0B7550:0x0B7552] == bytes.fromhex("2F09"),
+            "string-pointer translation routine is missing")
+    require(rom[wrapper_address:wrapper_address + 4] == bytes.fromhex("2F002F01"),
+            "translated-pointer wrapper prologue is missing")
+    require(rom.find(bytes.fromhex("4EF9000FD000"), wrapper_address, 0x0B8000) >= 0,
             "translated-pointer wrapper does not tail-call the reference renderer")
     require(rom[0x0FD000:0x0FD008] == bytes.fromhex("4E56FF6C48E73F3C"),
             "reference 16x16 text renderer is missing at $0FD000")
