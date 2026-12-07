@@ -139,17 +139,17 @@ jobs:
         run: |
           mkdir -p intro-button-tests
           for key in a b c start; do
-            ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 13201 \\
-              --do "2400+4 start" --do "3000+4 start" --do "3600+4 start" \\
-              --do "3901+4 a" --do "4201+4 b" --do "4501+4 c" \\
-              --do "4801+4 start" --do "5401+4 a b c start" \\
-              --do "6001+4 a" --do "6601+4 start" --do "7801+4 c" \\
-              --do "8401+4 start" --do "9001+4 b" --do "9601+4 c" \\
-              --do "10200 screenshot intro-button-tests/before_$key.png" \\
-              --do "10201+4 $key" \\
-              --do "10800 screenshot intro-button-tests/after_$key.png" \\
-              --do "12000 screenshot intro-button-tests/late_$key.png" \\
-              --png-every 120 --out-dir "intro-button-tests/$key" \\
+            ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 13201 \
+              --do "2400+4 start" --do "3000+4 start" --do "3600+4 start" \
+              --do "3901+4 a" --do "4201+4 b" --do "4501+4 c" \
+              --do "4801+4 start" --do "5401+4 a b c start" \
+              --do "6001+4 a" --do "6601+4 start" --do "7801+4 c" \
+              --do "8401+4 start" --do "9001+4 b" --do "9601+4 c" \
+              --do "10200 screenshot intro-button-tests/before_$key.png" \
+              --do "10201+4 $key" \
+              --do "10800 screenshot intro-button-tests/after_$key.png" \
+              --do "12000 screenshot intro-button-tests/late_$key.png" \
+              --png-every 120 --out-dir "intro-button-tests/$key" \
               --json "intro-button-tests/run_$key.json"
           done
 
