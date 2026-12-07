@@ -19,12 +19,12 @@ make all
 
 `make all` 會依序：
 
-1. 驗證 1,419 條翻譯文字及 printf 參數。
-2. 產生 Big5 字形索引表與 8×8 Genesis planar 字形 tile。
+1. 驗證翻譯文字及 printf 參數。
+2. 產生 16×16、1bpp 字型；每個字形 32 bytes，依 scanline 順序儲存。
 3. 產生重新定位文字 blob 與舊字串位址指標表。
 4. 建置 VASM 68000 組譯器。
 5. 組譯 1 MiB ROM。
-6. 更新 Mega Drive ROM header checksum。
+6. 更新 Mega Drive ROM header checksum 並執行 ROM 驗證。
 
 預期輸出：`build/aerobiz.bin`
 
