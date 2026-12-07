@@ -371,8 +371,8 @@ RenderTextBlock:                                                  ; $03ACDC
     cmpi.b  #$1b,d3
     ; $1B = ESC: start of an escape sequence
     beq.s   .l3aed0
-    ; Non-ASCII byte: render as a Big5 character.
-    jmp     RenderChineseGlyph
+    ; Restore the original instruction bytes; the replacement parser at $0FD000 handles CJK pairs.
+    dc.w    $00FA,$4A6E,$FF70
 .l3aed0:
 
 ; Check if current line has buffered content that needs flushing before escape
