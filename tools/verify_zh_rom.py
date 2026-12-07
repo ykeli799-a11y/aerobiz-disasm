@@ -62,8 +62,8 @@ def main() -> None:
             "16x16 font exceeds the $0C2000-$0CFFFF region")
     require(len(glyph_rows) + 7 == len(font) // 32,
             "font must contain seven reserved glyph slots before custom glyphs")
-    require(len(glyph_rows) <= 0x8FFF - 0x8140 + 1,
-            "glyph count exceeds the renderer's 0x8140-based code range")
+    require(len(glyph_rows) <= 0x8FFF - 0x8147 + 1,
+            "glyph count exceeds the renderer's 0x8147-based custom code range")
     for expected_id, row in enumerate(glyph_rows):
         glyph_id = int(row["glyph_id"])
         require(glyph_id == expected_id, f"glyph IDs are not contiguous at {expected_id}")
