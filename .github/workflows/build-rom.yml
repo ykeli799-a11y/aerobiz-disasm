@@ -76,7 +76,7 @@ jobs:
       - name: Isolate difficulty menu confirmation inputs
         run: |
           mkdir -p difficulty-confirm-tests
-          for key in b c start; do
+          for key in a b c start; do
             ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 10200 \
               --do "2400+4 start" --do "3000+4 start" --do "3600+4 start" \
               --do "3901+4 a" --do "4201+4 b" --do "4501+4 c" \
@@ -84,8 +84,8 @@ jobs:
               --do "6001+4 a" --do "6601+4 start" --do "7801+4 c" \
               --do "8401+4 start" --do "9001+4 $key" \
               --do "9600 screenshot difficulty_after_$key.png" \
-              --png-every 120 --out-dir "difficulty-confirm-tests/$key" \
-              --json "difficulty-confirm-tests/$key/run.json"
+              --png-every 120 --out-dir difficulty-confirm-tests \
+              --json "difficulty-confirm-tests/run_$key.json"
           done
 
       - name: Upload emulator screenshots and run log
