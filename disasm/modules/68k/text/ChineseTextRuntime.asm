@@ -31,14 +31,27 @@ TranslateStringPointer:
 ; Resolve the pointer, put it back on the caller's stack, and tail-call the
 ; reference renderer so its original LINK frame and return path remain intact.
 TranslateDirectTextPointer:
+    ; Preserve the caller's width mode while rendering this translated block
+    ; with the two-tile (16-pixel) character advance required by CJK glyphs.
     move.l  d0,-(sp)
     move.l  d1,-(sp)
-    movea.l $000C(sp),a0
+    move.w  ($FF1800).l,-(sp)
+    move.w  ($FFA77A).l,-(sp)
+    move.w  ($FF99DE).l,-(sp)
+    movea.l $0012(sp),a0
     jsr     TranslateStringPointer
-    move.l  a0,$000C(sp)
+    move.w  #1,($FF1800).l
+    move.w  #2,($FFA77A).l
+    move.w  #2,($FF99DE).l
+    move.l  a0,-(sp)
+    jsr     $000FD000
+    addq.l  #4,sp
+    move.w  (sp)+,($FF99DE).l
+    move.w  (sp)+,($FFA77A).l
+    move.w  (sp)+,($FF1800).l
     move.l  (sp)+,d1
     move.l  (sp)+,d0
-    jmp     $000FD000
+    rts
 
 
 ; ============================================================================
