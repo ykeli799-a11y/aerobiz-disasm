@@ -74,7 +74,8 @@ Result purchase_aircraft(GameState& state, std::size_t player_index, std::uint16
 FinancialBreakdown calculate_player_finances(const Player& player) noexcept {
     // Mirrors CalcPlayerFinances: expense tables + player quarter expense
     // + route expense; income is player quarter income + route income.
-    std::int64_t expenses = player.finance_inputs.route_expense;
+    std::int64_t expenses = player.current_quarter.expenses +
+                           player.finance_inputs.route_expense;
     for (const std::uint16_t value : player.finance_inputs.expense_table)
         expenses += value;
     for (const std::uint16_t value : player.finance_inputs.ai_expense_table)
