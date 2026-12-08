@@ -1,7 +1,7 @@
 ; ============================================================================
 ; ChineseTextRenderer -- 16x16 1bpp CJK renderer from the supplied working ROM.
 ; Entry $0FD000; font base $0C2000; 32 bytes per glyph.
-; Original 68000 machine-code body, preserved byte-for-byte for compatibility.
+; Original 68000 renderer with an expanded 81-glyph VRAM ring to prevent visible glyph overwrites.
 ; ============================================================================
     org     $0FD000
     dc.w    $4E56,$FF6C,$48E7,$3F3C,$246E,$0008,$267C,$00FF ; $0FD000
@@ -72,11 +72,11 @@
     dc.w    $3CFC,$FF44,$4E5E,$4E75,$4E56,$FF7C,$48E7,$7FFC ; $0FD410
     dc.w    $262E,$0008,$C6BC,$0000,$00FF,$0483,$0000,$0021 ; $0FD420
     dc.w    $0683,$0000,$8405,$2003,$4CDF,$3FFE,$4E5E,$4E75 ; $0FD430
-    dc.w    $207C,$00FF,$FFFA,$0250,$0FFF,$0C50,$0058,$6F00 ; $0FD440
+    dc.w    $207C,$00FF,$FFFA,$0250,$0FFF,$0C50,$00A0,$6F00 ; $0FD440
     dc.w    $0006,$30BC,$0000,$4280,$3010,$4E75,$207C,$00FF ; $0FD450
-    dc.w    $FFFA,$0250,$0FFF,$5250,$0C50,$0058,$6F00,$0006 ; $0FD460
+    dc.w    $FFFA,$0250,$0FFF,$5250,$0C50,$00A0,$6F00,$0006 ; $0FD460
     dc.w    $30BC,$0000,$4E75,$207C,$00FF,$FFFA,$0250,$0FFF ; $0FD470
-    dc.w    $5450,$0C50,$0058,$6F00,$0006,$30BC,$0000,$4E75 ; $0FD480
+    dc.w    $5450,$0C50,$00A0,$6F00,$0006,$30BC,$0000,$4E75 ; $0FD480
     dc.w    $4E56,$FF7C,$48E7,$7FFC,$262E,$0008,$C6BC,$0000 ; $0FD490
     dc.w    $FFFF,$0483,$0000,$8140,$EB8B,$C6BC,$000F,$FFFF ; $0FD4A0
     dc.w    $207C,$000C,$2000,$D1C3,$2648,$42AE,$FFFC,$302E ; $0FD4B0
