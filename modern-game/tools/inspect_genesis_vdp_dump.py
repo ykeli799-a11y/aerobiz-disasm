@@ -35,11 +35,8 @@ def decode_tile(tile_data: bytes) -> list[int]:
     for y in range(8):
         row = y * 4
         for x in range(8):
-            bit = 7 - x
-            value = 0
-            for plane in range(4):
-                value |= ((tile_data[row + plane] >> bit) & 1) << plane
-            pixels[y * 8 + x] = value
+            byte = tile_data[row + x // 2]
+            pixels[y * 8 + x] = (byte & 0x0F) if (x & 1) else (byte >> 4)
     return pixels
 
 
@@ -70,11 +67,11 @@ def build_summary(vram: bytes, cram: list[int], vsram: list[int], regs: list[int
     height = 240 if regs[1] & 0x08 else 224
     plane_width_code = regs[16] & 0x03
     plane_height_code = (regs[16] >> 4) & 0x03
-    plane_dimensions = {0: 32, 1: 64, 2: 128, 3: None}
+    plane_dimensions = {0: 32, 1: 64, 2: 32, 3: 128}
     plane_a = plane_base(regs[2], 0x38, 10)
     plane_b = plane_base(regs[4], 0x07, 13)
-    window = plane_base(regs[3], 0x3E if h40 else 0x3C, 10)
-    sprite = plane_base(regs[5], 0x7F if h40 else 0x7E, 9)
+    window = plane_base(regs[3], 0x3C if h40 else 0x3E, 10)
+    sprite = plane_base(regs[5], 0x7E if h40 else 0x7F, 9)
     hscroll = plane_base(regs[13], 0x3F, 10)
     return {
         "format": "VDP1",
