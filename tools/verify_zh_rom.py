@@ -125,18 +125,17 @@ def main() -> None:
     )
     require(rom[0x0FD000:0x0FD008] == bytes.fromhex("4E56FF6C48E73F3C"),
             "reference 16x16 text renderer is missing at $0FD000")
-    # The CJK renderer must use the dedicated 82-glyph pool between the
-    # game icon strip ($0544-$0549) and portrait background ($0694).
+    # The CJK renderer uses two free VRAM pools around existing game graphics.
     glyph_tile_base = 0x054A
-    glyph_counter_limit = 0x00A2
+    glyph_counter_limit = 0x00A0
     primary_pool_last = 0x054A + (2 * 0x78) + 3
     secondary_pool_last = 0x0700 + (2 * (glyph_counter_limit - 0x7A)) + 3
     require(rom[0x0FD44C:0x0FD44E] == bytes.fromhex("00A0")
             and rom[0x0FD46A:0x0FD46C] == bytes.fromhex("00A0")
             and rom[0x0FD484:0x0FD486] == bytes.fromhex("00A0"),
-            "CJK glyph allocator limit must remain at 82 slots")
+            "CJK glyph allocator limit must remain at 81 slots")
     require(rom[0x0FD532:0x0FD538] == bytes.fromhex("4EB9000FD610"),
-            "CJK glyph tiles must start at VRAM tile $054A")
+            "CJK glyph tile selector call is missing")
     require(glyph_tile_base > 0x0549 and primary_pool_last < 0x0640
             and secondary_pool_last < 0x0750,
             "CJK glyph pools overlap loaded game graphics")
