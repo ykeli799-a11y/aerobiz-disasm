@@ -28,6 +28,16 @@ struct ScenarioMenuSelection {
 [[nodiscard]] std::optional<ScenarioMenuSelection>
 decode_scenario_menu_selection(std::uint16_t packed_word) noexcept;
 
+// RunPlayerTurn ($00D6BE) routes action codes 0-3 through the player-action
+// handler, codes 4+ through the alternate handler, and 0xFF ends the turn.
+enum class TurnActionPath {
+    Interactive,
+    Alternate,
+    Finished
+};
+
+[[nodiscard]] TurnActionPath classify_player_turn_action(std::uint8_t action_code) noexcept;
+
 struct City {
     std::uint16_t id{};
     std::string name;
