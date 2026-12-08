@@ -29,6 +29,8 @@ int main() {
     assert(original_record.origin_index() == 12U);
     assert(original_record.destination_index() == 27U);
     assert(original_record.packed_aircraft_type() == 0x43U);
+    assert(original_record.aircraft_class_a() == 3U);
+    assert(original_record.aircraft_class_b() == 4U);
     assert(original_record.parameter_03() == 8U);
     assert(original_record.suspended());
     assert(original_record.pending_update());
