@@ -5,6 +5,7 @@ on:
     branches: [modern-game]
     paths:
       - "modern-game/engine/**"
+      - "modern-game/web-preview/**"
       - ".github/workflows/modern-game.yml"
   pull_request:
     branches: [modern-game]
@@ -31,3 +32,14 @@ jobs:
       - name: Run data-loading smoke test
         working-directory: modern-game/engine
         run: ./build/aerobiz_game
+      - name: Validate interactive screen JavaScript
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("modern-game/web-preview/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+          assert scripts, "No inline JavaScript found"
+          Path("/tmp/preview.js").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/preview.js
