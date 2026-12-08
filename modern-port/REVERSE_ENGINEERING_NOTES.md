@@ -262,3 +262,15 @@
 - mode 0 使用表 $FFA6C1 的 12-byte 索引結果，mode 1 使用 $FFA6B9；兩者後續倍率分別涉及 $1388 與 $1D4C，並在後段套用傳入 count 及時間倍率。
 - mode 2（及其他非 0/1 模式）會掃描 $FFBA81 相關城市旗標，再依玩家記錄 +$01 對應的描述項目做上限比較。
 - 雖然乘除法原語已確認，但路線記錄查表程序 $006F42、$0074E0 及 mode 2 使用的表格語意尚未完全對上，故仍不能安全寫成正式 CalcRevenue 公式。下一步應先還原這些查表輸入／輸出，而不是猜一個商業收入模型。
+
+
+## GetCharStat exact lookup ($009D92)
+
+The original routine performs a two-stage byte lookup:
+
+1. Read the stat type argument and multiply it by four.
+2. Use that offset into descriptor table $FF1298; the descriptor's first byte is the character-field offset.
+3. Read the player index, multiply by $39 (57 bytes), add the descriptor field offset, and read one byte from $FF05C4.
+4. Return the byte as an unsigned value.
+
+The modern core now exposes this as CharacterStatLookupData and get_character_stat. The data model keeps the 89 descriptor offsets separate from the four 0x39-byte player character records. Invalid player/stat indices and descriptor offsets outside the record return std::nullopt; these are defensive host-side bounds checks, not original-game branches. The disassembly does not justify assigning gameplay names to individual descriptor indices yet.
