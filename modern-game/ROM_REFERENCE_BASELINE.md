@@ -58,3 +58,9 @@ Important: tile bytes alone are not a screenshot. Correct reconstruction also re
 5. Quarter report and end-of-year summary.
 
 The first acceptance criterion is not a new feature count. It is that the first recreated screen has the same information hierarchy, panel placement, menu structure, and interaction purpose as the corresponding original screen.
+
+## Raw-byte verification correction
+
+The older `analysis/ROM_MAP.md` labels the broad `$0B8000-$0EFFFF` area as padding. That label must not be used blindly: direct inspection of the supplied original ROM shows executable-looking 68000 bytes beginning at `$0B8000`, recognizable glyph-like data at `$0C0000`, and further non-padding structures later in the region. The old heatmap/range classification is therefore stale or too coarse and needs a byte-level re-audit before assets are extracted from those offsets.
+
+A reusable Genesis 4bpp tile contact-sheet utility has now been added at `tools/extract_genesis_tiles.py`. It decodes raw 8x8 tile bytes to indexed grayscale and labels tile indices. This is an inspection aid only; it does not reconstruct a full screen because the matching palette, tilemap, sprite attributes, and screen-state setup still need to be identified.
