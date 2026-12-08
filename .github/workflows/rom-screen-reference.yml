@@ -5,17 +5,23 @@ on:
     branches: [modern-game]
     paths:
       - ".github/workflows/rom-screen-reference.yml"
+      - "modern-game/ROM_SCREEN_RECONSTRUCTION/**"
   workflow_dispatch:
 
 permissions:
   contents: read
   actions: read
 
+concurrency:
+  group: rom-screen-reference-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   capture:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - name: Download the verified localized ROM build
+      - name: Download the verified Traditional Chinese ROM build
         uses: actions/download-artifact@v4
         with:
           name: aerobiz-supersonic-build
@@ -23,17 +29,25 @@ jobs:
           run-id: 48126812336
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: rom
+
+      - name: Validate ROM input
+        run: |
+          test -s rom/aerobiz.bin
+          sha256sum rom/aerobiz.bin
+
       - name: Check out PlumSG headless emulator
         uses: actions/checkout@v4
         with:
           repository: cochimbo/plumsg
           ref: v1.2.0
           path: plumsg
+
       - name: Build emulator
         run: |
           cmake -S plumsg -B plumsg-build -DCMAKE_BUILD_TYPE=Release -DPLUMSG_BUILD_FRONTEND=OFF -DPLUMSG_BUILD_TESTS=OFF
           cmake --build plumsg-build --parallel 2 --target plumsg-headless
-      - name: Capture title and post-start screens
+
+      - name: Capture title, NEW GAME, and post-confirmation screens
         run: |
           mkdir -p reference-captures
           ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 18000 \
@@ -44,12 +58,29 @@ jobs:
             --do "9600+4 a" \
             --do "12000 screenshot after-new-game-12000.png" \
             --do "13200+4 start" \
-            --do "15000 screenshot scenario-or-game-15000.png" \
+            --do "15000 screenshot after-confirmation-15000.png" \
             --png-every 600 --out-dir reference-captures \
             --hash-log reference-captures/frame-hashes.txt \
             --json reference-captures/run.json
+
+      - name: Validate native capture dimensions and outputs
+        run: |
           test -s reference-captures/run.json
           test -s reference-captures/frame-hashes.txt
+          test -s reference-captures/main-menu-9000.png
+          test -s reference-captures/after-new-game-12000.png
+          test -s reference-captures/after-confirmation-15000.png
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          result = json.loads(Path("reference-captures/run.json").read_text())
+          assert result.get("width") == 256, result
+          assert result.get("height") == 224, result
+          assert result.get("frames", 0) >= 18000, result
+          assert not result.get("failures"), result
+          print("Validated 256x224 native capture:", result)
+          PY
+
       - name: Upload reference captures
         if: always()
         uses: actions/upload-artifact@v4
