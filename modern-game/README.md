@@ -43,3 +43,9 @@ ctest --test-dir build --output-on-failure
 - [ ] Android landscape controls and APK packaging.
 
 This is a simulation-core milestone, not yet a playable graphical game. The current economic formulas are intentionally new and tunable; they are not claimed to reproduce the original ROM.
+
+## Visual-first prototype
+
+An interactive landscape web-screen prototype is available in [web-preview](web-preview/). It includes a world map, selectable cities, route drawing/creation, top-bar quarter and cash display, and management tabs. It is a visual interaction prototype; its placeholder quarter settlement is not yet connected to the C++ simulation core.
+
+GitHub Actions publishes this folder to GitHub Pages when it is enabled for the repository. Check the **Publish playable web preview** workflow for the deployment URL and status.
