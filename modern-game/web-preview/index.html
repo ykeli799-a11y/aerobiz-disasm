@@ -90,7 +90,7 @@ function loadGame(){
 function money(v){return "$"+Math.round(v).toLocaleString("en-US")}
 function distanceKm(a,b){const rad=v=>v*Math.PI/180;const dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon);const h=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return Math.round(6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h)))}
 function fleetCount(){return fleet["737"]+fleet.dc10}
-function availablePlane(model){const used=routes.filter(r=>r.model===model).length;return fleet[model]-used}
+function availablePlane(model){return fleet[model]-routes.filter(r=>r.model===model).length}
 function toast(s){$("toast").textContent=s;$("toast").style.display="block";window.clearTimeout(toast.timer);toast.timer=window.setTimeout(()=>$("toast").style.display="none",2200)}
 function drawMap(){
  $("citiesLayer").innerHTML=cities.map(c=>'<g class="city '+(c.id===selected?'selected':'')+'" data-id="'+c.id+'"><circle cx="'+c.x+'" cy="'+c.y+'" r="5.5"/><text x="'+(c.x+8)+'" y="'+(c.y-8)+'">'+c.n+'</text></g>').join("");
@@ -116,7 +116,20 @@ function render(){
   setActions('<button id="nextQuarter">結算下一季度 ▶</button>');$("hint").textContent="航線會在每季度產生收入與營運成本。";
  }else if(tab==="fleet"){
   $("sideTitle").textContent="機隊管理";
-  $("info").innerHTML='<div class="rowline"><span>現有機隊</span><strong>'+fleetCount()+' 架</strong></div><div class="item"><strong>波音 737-200</strong><p>短中程客機｜航程 3,500 km｜座位 115｜現有 '+fleet["737"]+' 架｜可用 '+availablePlane("737")+' 架｜購入價格 $4,200,000</p><button id="buy737">購買一架</button></div><div class="item"><strong>DC-10</strong><p>廣體客機｜航程 9,500 km｜座位 250｜現有 '+fleet.dc10+' 架｜可用 '+availablePlane("dc10")+' 架｜購入價格 $12,500,000</p><button id="buyDc">購買一架</button></div>';function createRoute(){
+  $("info").innerHTML='<div class="rowline"><span>現有機隊</span><strong>'+fleetCount()+' 架</strong></div><div class="item"><strong>波音 737-200</strong><p>短中程客機｜航程 3,500 km｜座位 115｜現有 '+fleet["737"]+' 架｜可用 '+availablePlane("737")+' 架｜購入價格 $4,200,000</p><button id="buy737">購買一架</button></div><div class="item"><strong>DC-10</strong><p>廣體客機｜航程 9,500 km｜座位 250｜現有 '+fleet.dc10+' 架｜可用 '+availablePlane("dc10")+' 架｜購入價格 $12,500,000</p><button id="buyDc">購買一架</button></div>';
+    setActions('<button id="nextQuarter">結算下一季度 ▶</button>');$("buy737").onclick=()=>buyPlane("737");$("buyDc").onclick=()=>buyPlane("dc10");$("hint").textContent="購買飛機會立即扣除公司資金。";
+ }else if(tab==="finance"){
+  $("sideTitle").textContent="季度財務報表";
+  $("info").innerHTML='<div class="rowline"><span>最近季度收入</span><strong>'+money(lastRevenue)+'</strong></div><div class="rowline"><span>最近季度成本</span><strong>'+money(lastCost)+'</strong></div><div class="rowline"><span>最近季度損益</span><strong>'+(lastRevenue-lastCost>=0?"+":"")+money(lastRevenue-lastCost)+'</strong></div><div class="rowline"><span>目前公司資金</span><strong>'+money(cash)+'</strong></div><p>收入與成本依目前航線數及機隊規模計算。此階段為可操作原型的示範經濟模型。</p>';
+  setActions('<button id="nextQuarter">結算並進入下一季度 ▶</button>');$("hint").textContent="每次結算將更新收入、支出與公司資金。";
+ }else{
+  $("sideTitle").textContent="競爭情報";
+  $("info").innerHTML='<div class="item"><strong>環球航空</strong><div class="rowline"><span>市場佔有率</span><strong>28%</strong></div><div class="rowline"><span>主要基地</span><strong>倫敦</strong></div><div class="rowline"><span>策略</span><strong>積極擴張</strong></div></div><div class="item"><strong>太平洋航空</strong><div class="rowline"><span>市場佔有率</span><strong>21%</strong></div><div class="rowline"><span>主要基地</span><strong>東京</strong></div><div class="rowline"><span>策略</span><strong>亞洲航線</strong></div></div><p>競爭者資料目前為原型設定。後續將加入對手航線、票價與市場爭奪。</p>';
+  setActions('<button id="nextQuarter">下一季度 ▶</button>');$("hint").textContent="競爭情報將用於評估市場與航線布局。";
+ }
+ const next=$("nextQuarter");if(next)next.onclick=advanceQuarter;
+}
+function createRoute(){
  if(!origin){toast("請先設定航線起點");return}
  if(origin===selected){toast("起點與目的地不能相同");return}
  if(routes.some(r=>(r.from===origin&&r.to===selected)||(r.from===selected&&r.to===origin))){toast("這條航線已經存在");return}
@@ -134,16 +147,17 @@ function buyPlane(model){
 function advanceQuarter(){
  lastRevenue=0;lastCost=0;
  for(const r of routes){
-  const plane=models[r.model],km=distanceKm(city(r.from),city(r.to));
-  const capacity=plane.seats*r.weekly*13;
+  const plane=models[r.model],capacity=plane.seats*r.weekly*13;
   const market=Math.round((city(r.from).market+city(r.to).market)*13*18);
   const passengers=Math.min(capacity,market);
-  const revenue=passengers*r.fare;
-  const flights=r.weekly*13;
-  const cost=flights*plane.flightCost+plane.maintenance;
-  lastRevenue+=revenue;lastCost+=cost;
+  lastRevenue+=passengers*r.fare;
+  lastCost+=r.weekly*13*plane.flightCost+plane.maintenance;
  }
- cash+=lastRevenue-lastCost;
- quarter++;if(quarter>4){quarter=1;year++}
+ cash+=lastRevenue-lastCost;quarter++;if(quarter>4){quarter=1;year++}
  render();toast("季度結算｜收入 "+money(lastRevenue)+"｜成本 "+money(lastCost)+"｜損益 "+money(lastRevenue-lastCost));
-}>
+}
+loadGame();
+document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tab;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("active",x===b));render()}));
+document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+drawMap();render();
+</script></body></html>
