@@ -12,7 +12,7 @@ int main() {
     assert(!decode_scenario_menu_selection(0xFFFEU).has_value());
     assert(!decode_scenario_menu_selection(0x080BU).has_value());
 
-    assert(classify_player_turn_action(0U) == TurnActionPath::Interactive);
+    assert(classify_route_slot_result(0U) == RouteSlotPath::Interactive);
     assert(classify_player_turn_action(3U) == TurnActionPath::Interactive);
     assert(classify_player_turn_action(4U) == TurnActionPath::Alternate);
     assert(classify_player_turn_action(0xFEU) == TurnActionPath::Alternate);
