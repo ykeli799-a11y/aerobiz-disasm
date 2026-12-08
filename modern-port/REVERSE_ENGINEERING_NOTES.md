@@ -206,3 +206,12 @@
 - `apply_profitability_costs(Player&, costs)` 將六項值寫入玩家 `FinanceInputs`，計算六項總和，並直接扣減 `Player::cash`。
 - 這個操作不增加 `QuarterLedger::expenses`；`CalcPlayerFinances` 之後讀取緩衝區產生財務摘要，兩者職責分開。
 - 此次只移植 `AnalyzeRouteProfit` 已確認的最後加總／扣款階段。五個階段中前三階段的資料掃描與第四階段 `CalcRevenue` 仍需完整還原，不能把測試用輸入當成已完成營運模擬。
+
+
+## AnalyzeRouteProfit 第 3 階段：單筆配置項成本貢獻已移植
+
+- 新增 `calculate_route_slot_cost_contribution(descriptor_quality, stat_value)`。
+- 依原組譯：兩個 byte 值相乘，其中統計值先加 1，再除以 4；結果低於 1 時強制為 1。
+- 此階段只處理 `$FF0338` 中 `entry[+1] == 1` 的項目，並把結果加到該 entry 的 +$04 word 及玩家 `$FF0290` 成本緩衝區 +$04。
+- 本次只移植可獨立驗證的單筆數值公式；尚未把整個 4 玩家 × 4 項目掃描、統計資料讀取及緩衝區更新宣稱為完成。
+- 測試涵蓋一般值、最低值、零品質及最大 byte 輸入。
