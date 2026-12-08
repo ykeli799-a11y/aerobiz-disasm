@@ -50,15 +50,17 @@ The map is not a generic SVG world map. It is a ROM-defined background and tile-
 
 Source: [ShowPlayerInfo.asm](../../disasm/modules/68k/game/ShowPlayerInfo.asm)
 
-Confirmed operations:
+Confirmed operations from the actual instructions:
 
-- Loads player-indexed data from ROM table `$076520`.
-- Decompresses player-panel resource at ROM `$04975E` into work RAM `$FF1804`.
-- Uploads the panel tile data through `VRAMBulkLoad`.
-- Draws the panel frame and data block using `GameCommand $1A` and `$1B`.
-- Prints player/company text using format strings `$041158` and `$041152`.
+- Selects the active player's RAM record at `$FF0018 + player_index * $24`.
+- Loads player-indexed display data from ROM table `$076520` and calls `$005092` to apply it.
+- Decompresses the player-panel resource at ROM `$04975E` into work RAM `$FF1804` using `LZ_Decompress`.
+- Uploads the decoded panel data through `VRAMBulkLoad`; the call supplies tile base `$0008` and transfer size `$0328` words.
+- Draws the panel frame/data using `GameCommand $1A` and `$1B`, with layout arguments including `$09`, `$19`, and `$16`.
+- Opens a full-screen text window, positions the cursor at row `$19`, column `$0A`, and prints player/company text through format string `$041158`.
+- Positions the cursor again at row `$19`, column `$13`, and prints the second player value through format string `$041152`.
 
-The exact panel pixel bounds and all displayed fields must be confirmed against a captured original-ROM frame; do not infer them from argument comments alone.
+These are ROM-level coordinates/arguments, not guessed modern UI dimensions. The exact pixel bounds and final displayed values still require the stable in-game reference PNG.
 
 ## Main-menu hierarchy and management destinations
 
@@ -90,3 +92,22 @@ Do not turn these into permanent browser tabs. Recreate the original command ent
 - The compression format at `LZ_Decompress $003FEC` must be validated separately from `DecompressVDPTiles $004342`.
 
 Until those items are resolved, this record is evidence-backed groundwork, not a claim that the screen has been recreated.
+
+
+## Verified emulator capture evidence and input correction
+
+The earlier `aerobiz-emulator-test` artifact from run `48126812336` was downloaded and inspected, not merely inferred from its JSON:
+
+- It contains 4,800 frames at 256×224, with no emulator-reported failures.
+- Its frame sequence shows the SEGA/KOEI boot logos, Chinese legal text, the animated cloud/aircraft title sequence, and the AEROBIZ SUPERSONIC title screen with PUSH START.
+- The previous input script pressed Start at frame `3600+4`, but the title screen does not appear until approximately frame 3,840. That Start press was therefore too early; it did not establish that the title-to-menu transition worked.
+- The old capture's final JSON reports picture hash `aadb354b`, program counter `0000073c`, and 4,800 frames. It never reached the main gameplay screen.
+
+The capture workflow has now been corrected in commit `9030aab`:
+
+- Named screenshots are written explicitly inside `reference-captures/`. PlumSG's `--out-dir` only applies to unnamed periodic screenshots; it does not prefix the filename passed to a scripted `screenshot FILE` command.
+- Each run rebuilds the ROM from the `traditional-chinese-localization` branch rather than downloading a fixed, potentially stale artifact.
+- The first Start input is moved to frame `4800+4`, after the title/PUSH START screen is visible.
+- Four named screenshots are checked for exact 256×224 dimensions before the artifact is accepted.
+
+The input sequence after the first Start is still exploratory. Screenshot filenames intentionally describe the input/frame rather than asserting that a particular screen (NEW GAME, scenario setup, or main game) has been reached. Do not label a capture as the main gameplay screen until its actual pixels and input sequence have been inspected.
