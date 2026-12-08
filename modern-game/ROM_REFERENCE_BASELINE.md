@@ -80,3 +80,14 @@ The original ROM and verified Traditional Chinese ROM were independently materia
 The portrait/digit/palette area `$048970-$0490A3` is **not** byte-identical: 103 bytes differ. Its original-ROM SHA-256 is `526878e966b83436fa0e7ea0e8577d57617893ad321b74167386d0ca5523704a`; its Traditional Chinese ROM SHA-256 is `fe054cf308f46328ec81d53b0d3c6ff583e8ba7751a39f365d944d8c457f1bae`. Therefore, do not describe every nearby portrait/digit/palette asset as unchanged. Use the original ROM for layout/portrait comparisons and the verified Chinese ROM to verify localized text and glyph rendering.
 
 This comparison confirms that the exact player-panel and main-map resource bytes needed for the first in-game screen can be shared between the two ROM references without guessing or translating those graphics.
+
+
+## Pre-game title-menu reference screenshot
+
+The Library contains the original 256×224 title-menu reference image `frame_007800.png` (RGBA; SHA-256 `1d55c99a85bc29702f1a0e343b900251193791fc33b9a47d616007b986cf900f`). It shows the world-map background and the two-option bottom-center menu:
+
+- `NEW GAME` on the first row.
+- `CONTINUE` on the second row.
+- Dark green menu interior with a double gold border, positioned across the lower part of the 256×224 screen.
+
+This is the **pre-game title menu**, not the in-game `RunMainMenu` screen. The title-menu image is the reference for verifying the first Start-button transition and the NEW GAME path. The in-game `RunMainMenu` renderer is reached later, after scenario/player setup, and has its own world-map/player-information composition. Keep these two screens separate in captures, documentation, and implementation.
