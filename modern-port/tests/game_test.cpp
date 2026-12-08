@@ -82,7 +82,8 @@ int main() {
     initialize_quarter(player, true, true);
     assert(player.cash == 250000);
     assert(player.current_quarter.revenue == 0);
-    assert(player.previous_quarter.revenue == 0);
+    assert(player.previous_quarter.revenue == 700);
+    assert(player.previous_quarter.expenses == 80);
     assert(player.approval == 100);
     assert(player.finance_inputs.persistent_ai_parameters[0] == 3);
     assert(player.finance_inputs.transient_ai_parameters[0] == 0);
