@@ -52,7 +52,7 @@ inline constexpr std::size_t kOriginalRoutePlayerStride = 0x320;
 inline constexpr std::size_t kOriginalRouteOriginOffset = 0x00;
 inline constexpr std::size_t kOriginalRouteDestinationOffset = 0x01;
 inline constexpr std::size_t kOriginalRoutePackedAircraftOffset = 0x02;
-inline constexpr std::size_t kOriginalRouteFrequencyOffset = 0x03;
+inline constexpr std::size_t kOriginalRouteParameter03Offset = 0x03;
 inline constexpr std::size_t kOriginalRouteStatusOffset = 0x0A;
 
 struct OriginalRouteRecord {
@@ -70,7 +70,7 @@ struct OriginalRouteRecord {
     // Offset +$03 is used by multiple original routines; its full semantic
     // meaning is not yet settled, so expose it without renaming it frequency.
     [[nodiscard]] std::uint8_t parameter_03() const noexcept {
-        return bytes[kOriginalRouteFrequencyOffset];
+        return bytes[kOriginalRouteParameter03Offset];
     }
     void set_origin_index(std::uint8_t value) noexcept {
         bytes[kOriginalRouteOriginOffset] = value;
@@ -79,7 +79,7 @@ struct OriginalRouteRecord {
         bytes[kOriginalRouteDestinationOffset] = value;
     }
     void set_parameter_03(std::uint8_t value) noexcept {
-        bytes[kOriginalRouteFrequencyOffset] = value;
+        bytes[kOriginalRouteParameter03Offset] = value;
     }
     void set_status_flag(std::uint8_t flag, bool enabled) noexcept {
         if (enabled) {
