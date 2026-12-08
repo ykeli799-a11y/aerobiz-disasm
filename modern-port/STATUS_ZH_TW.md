@@ -64,3 +64,8 @@
 - 詳細算式、表格位置及尚未移植的部分已寫入 `REVERSE_ENGINEERING_NOTES.md`。
 - 尚未把這套五階段邏輯加入 C++，因為仍需把 89 筆統計描述、城市人氣、玩家統計及機型類別資料映射到已驗證的資料表；直接寫入會是假資料。
 
+## 新增查核：角色統計資料與營收輸入
+- `GetCharStat ($009D92)` 已確認：`$FF1298 + stat_type*4` 的描述表首 byte 指定欄位，再從 `$FF05C4 + player*0x39 + field_index` 讀取統計 byte。
+- `CalcRevenue ($0092BC)` 的三個參數及 mode 0／1／其他分支、航線記錄基址、每筆 20-byte 記錄、狀態 bit 與時間倍率已補充到查核筆記。
+- 原版 route 是 40 筆、每筆 $14 bytes；目前 C++ Route 是高階邏輯模型，並非原版記憶體布局。後續需要另建原版相容 RouteRecord，再轉成邏輯 view。
+
