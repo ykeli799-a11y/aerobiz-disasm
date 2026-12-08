@@ -44,6 +44,41 @@ enum class RouteSlotPath { Interactive, Alternate, Finished };
     std::uint8_t descriptor_scale, std::uint8_t stat_value,
     std::int16_t frame_counter) noexcept;
 
+// Inputs for the first three AnalyzeRouteProfit phases, scoped to one player.
+// The arrays mirror the original 89 stat/city rows, seven aircraft slots,
+// and four $FF0338 entries. Inactive entries are skipped exactly as in the loop.
+struct CityProfitabilityEntry {
+    bool enabled{};
+    std::uint8_t descriptor_quality{};
+    std::uint8_t city_popularity{};
+    std::uint8_t stat_value{};
+};
+struct AircraftProfitabilitySlot {
+    bool occupied{};
+    std::uint8_t descriptor_scale{};
+    std::uint8_t stat_value{};
+};
+struct RouteProfitabilityEntry {
+    bool active{};
+    std::uint8_t descriptor_quality{};
+    std::uint8_t stat_value{};
+    std::uint16_t accumulated_value{};
+};
+struct PlayerProfitabilityForecastInputs {
+    std::array<CityProfitabilityEntry, 89> cities{};
+    std::array<AircraftProfitabilitySlot, 7> aircraft_slots{};
+    std::array<RouteProfitabilityEntry, 4> route_entries{};
+};
+struct PlayerProfitabilityForecast {
+    // These are the three $FF0290 words for one player.
+    std::array<std::uint16_t, 3> expense_tab_a{};
+    // Updated +$04 words for the four $FF0338 entries.
+    std::array<std::uint16_t, 4> route_entry_values{};
+};
+[[nodiscard]] PlayerProfitabilityForecast calculate_player_profitability_forecast(
+    const PlayerProfitabilityForecastInputs& inputs,
+    std::int16_t frame_counter) noexcept;
+
 struct City {
     std::uint16_t id{};
     std::string name;
