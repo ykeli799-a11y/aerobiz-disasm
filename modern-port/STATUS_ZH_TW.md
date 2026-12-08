@@ -96,3 +96,10 @@
 - `UpdateRouteRevenue` 與 `CalcRouteProfit` 會直接改變現金及路線資料，屬於營運流程；它們不是季度財務摘要欄位的直接計算器。
 - 本輪只提交已確認的反組譯流程與資料關係，尚未將不完整公式硬寫進 C++。
 
+
+
+## InitQuarterStart 初始化範圍校正
+- 再次逐指令核對 `$027D66`：它清除玩家記錄 +$0A 至 +$1E 的六個 longword 累計欄位，並重設批准度；沒有清除獨立的「上一季度」快照。
+- C++ `initialize_quarter` 已移除對 `previous_quarter` 的清零，並新增測試確認上一季度報表資料保留。
+- `CalcCharValue ($00E08E)` 已確認使用 `$5E31A + character_index*4` 的首 byte 作 500 的縮放輸入，並從 `$FF1298 + stat_type*4 +3` 讀取另一個 stat scaling byte；其完整業務語意仍未完全解碼。
+- `ComputeQuarterResults ($018C80)` 只呼叫 `CountCharPerformance` 並格式化顯示季度角色表現摘要，不是財務結算程序。
