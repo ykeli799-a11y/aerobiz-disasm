@@ -64,3 +64,19 @@ The first acceptance criterion is not a new feature count. It is that the first 
 The older `analysis/ROM_MAP.md` labels the broad `$0B8000-$0EFFFF` area as padding. That label must not be used blindly: direct inspection of the supplied original ROM shows executable-looking 68000 bytes beginning at `$0B8000`, recognizable glyph-like data at `$0C0000`, and further non-padding structures later in the region. The old heatmap/range classification is therefore stale or too coarse and needs a byte-level re-audit before assets are extracted from those offsets.
 
 A reusable Genesis 4bpp tile contact-sheet utility has now been added at `tools/extract_genesis_tiles.py`. It decodes raw 8x8 tile bytes to indexed grayscale and labels tile indices. This is an inspection aid only; it does not reconstruct a full screen because the matching palette, tilemap, sprite attributes, and screen-state setup still need to be identified.
+
+
+## Direct byte-for-byte comparison of the main-game graphics resources
+
+The original ROM and verified Traditional Chinese ROM were independently materialized and compared locally. The following main-game screen resource ranges are byte-identical in both 1 MiB ROMs:
+
+| ROM range (end exclusive) | Length | SHA-256 |
+|---|---:|---|
+| Player panel resource area `$04975E-$04A5B7` | 3,674 bytes | `e180de0097bd7dfc56d1c9c75335608d2e3932b7af7a5cbcfa06e3c6d491edb5` |
+| Main display descriptor `$04A5B8-$04A639` | 130 bytes | `12341c4f82732842a025956ca0e7031f3745cf68f0aaa00bd42a668a9c345b4f` |
+| Main map compressed asset region `$04A63A-$04FFFF` | 29,638 bytes | `9701ba1175ffc21a2610b3dc2de690110e033fc607255ed3793f9e4d6c47986b` |
+| Combined main-screen resource region `$04975E-$04FFFF` | 26,786 bytes | `3d426474a6d2720f7e6d4774c23c2a34e4bd40ea0214429ba5313e5af7f7fa43` |
+
+The portrait/digit/palette area `$048970-$0490A3` is **not** byte-identical: 103 bytes differ. Its original-ROM SHA-256 is `526878e966b83436fa0e7ea0e8577d57617893ad321b74167386d0ca5523704a`; its Traditional Chinese ROM SHA-256 is `fe054cf308f46328ec81d53b0d3c6ff583e8ba7751a39f365d944d8c457f1bae`. Therefore, do not describe every nearby portrait/digit/palette asset as unchanged. Use the original ROM for layout/portrait comparisons and the verified Chinese ROM to verify localized text and glyph rendering.
+
+This comparison confirms that the exact player-panel and main-map resource bytes needed for the first in-game screen can be shared between the two ROM references without guessing or translating those graphics.
