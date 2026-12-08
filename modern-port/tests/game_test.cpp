@@ -25,6 +25,13 @@ int main() {
     character_stats.descriptor_field_offsets[1] = 0x39U;
     assert(!get_character_stat(character_stats, 0U, 1U).has_value());
 
+    // CalcRevenue common tail: /50, flight factor /100, then
+    // (signed frame_counter / 3 + 30) /100.
+    assert(finalize_calc_revenue(5000U, 100U, 0) == 30U);
+    assert(finalize_calc_revenue(5000U, 200U, 300) == 120U);
+    assert(finalize_calc_revenue(4999U, 100U, 0) == 29U);
+    assert(finalize_calc_revenue(0U, 255U, 0) == 0U);
+
     assert(classify_route_slot_result(0U) == RouteSlotPath::Interactive);
     assert(classify_route_slot_result(3U) == RouteSlotPath::Interactive);
     assert(classify_route_slot_result(4U) == RouteSlotPath::Alternate);
