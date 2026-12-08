@@ -176,3 +176,15 @@ GitHub Actions run `48188692681` completed successfully with 18,000 frames, nati
 - The screen remains on NEW GAME / CONTINUE after the Start inputs at frames 9,600 and 13,200. This means the current scripted Start presses have not yet reproduced the NEW GAME transition.
 
 The next test is a controlled button probe after frame 7,800: Up, Down, Left, Right, A, B, C, and Start are sent in separate windows with a screenshot after each. This will reveal whether the title menu requires directional selection, a different confirm button, or a different controller mapping. No screen transition will be claimed until it appears in the capture.
+
+
+## Confirmed title-menu selection controls from the one-button probe
+
+Run `48189264471` sent one control at a time after the exact title menu appeared:
+
+- Up at frame 8,404: no pixel change.
+- Down at frame 9,604: changed 4,221 pixels, confined to bounding box `(40, 160)-(215, 191)`, which is the menu panel. This is the selection-row change.
+- Left, Right, A, and B: no additional visible change.
+- C at frame 15,604: changed the whole screen by opening the save-slot screen. Its two slots display the Traditional Chinese message `沒有已儲存的遊戲` ("No saved game").
+
+This proves the initial highlighted row is NEW GAME, Down moves the highlight to CONTINUE, and C confirms the selected row. The next run therefore presses C at frame 8,404 without first pressing Down. That is the actual NEW GAME path.
