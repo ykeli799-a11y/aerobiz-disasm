@@ -2,35 +2,39 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>航空產業2 — 現代重製畫面測試</title>
+<title>航空產業2｜航空公司經營</title>
 <style>
-:root{--navy:#101f35;--panel:#203653;--line:#66809b;--gold:#e8c77b;--cream:#e9e1c9;--ink:#182b3d;--sea:#9db9bd;--land:#d6d0b2}
-*{box-sizing:border-box}body{margin:0;background:#0b1728;color:var(--cream);font:14px Georgia,"Noto Serif TC",serif;overflow:hidden}
-#game{width:min(100vw,160vh);height:min(100vh,62.5vw);min-height:360px;margin:auto;background:var(--navy);border:3px solid #7c8b91;display:flex;flex-direction:column;box-shadow:0 0 30px #000}
-header{height:54px;flex:none;background:linear-gradient(#314b67,#182c45);border-bottom:2px solid var(--gold);display:flex;align-items:center;justify-content:space-between;padding:5px 14px;gap:8px}
-.brand{font:bold 19px Georgia,serif;letter-spacing:2px;color:#f0d99b;text-shadow:1px 2px #000}.stats{display:flex;gap:15px;font-size:12px;text-align:right}.stats b{display:block;color:#fff1c4;font-size:15px}
-nav{height:38px;display:flex;gap:3px;padding:4px 7px;background:#14263d;border-bottom:1px solid #536c82;flex:none}
-button{font:inherit;color:#f1e8d1;background:linear-gradient(#405b77,#263e59);border:1px solid #8a9a9e;border-radius:2px;padding:5px 13px;cursor:pointer}
-button.active,button:active{background:linear-gradient(#b08b4f,#765a31);color:#fff5d7;border-color:#e8ca83}
-main{display:grid;grid-template-columns:minmax(0,1fr) 255px;gap:7px;padding:7px;min-height:0;flex:1}
-#mapbox{position:relative;min-width:0;background:#a9c3c2;border:2px solid #7f8f8b;overflow:hidden}
-#map{width:100%;height:100%;display:block}
-#map .land{fill:var(--land);stroke:#8b927e;stroke-width:1.5}.gridline{stroke:#75999b;stroke-width:.6;opacity:.45}.route{stroke:#a74a35;stroke-width:2.6;fill:none;stroke-dasharray:6 4;filter:drop-shadow(1px 1px 0 #f6e8c8)}
-.city{cursor:pointer}.city circle{fill:#783c30;stroke:#fff1c8;stroke-width:1.8}.city text{font: bold 11px Georgia,serif;fill:#182b3d;paint-order:stroke;stroke:#e9e1c9;stroke-width:3px;stroke-linejoin:round}.city.selected circle{fill:#e0a83e;stroke:#fff;stroke-width:3}.maplabel{font: bold 15px Georgia,serif;letter-spacing:2px;fill:#547b80;opacity:.75}
-#side{background:linear-gradient(135deg,#29435f,#192d46);border:1px solid #8193a0;padding:10px;overflow:auto}
-h2{font-size:16px;color:#f0d99b;margin:0 0 8px;border-bottom:1px solid #8292a0;padding-bottom:6px}
-.panel{border:1px solid #657c8f;background:#12243a;padding:9px;margin-bottom:9px;box-shadow:inset 0 0 12px #071321}
-.rowline{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dotted #52677a;font-size:12px}.rowline strong{color:#fff0bd}
-#side p{font-size:12px;line-height:1.5;color:#d9dfd6}
-#actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}#actions button{font-size:11px;padding:6px 8px}
-footer{height:26px;flex:none;background:#101f35;border-top:1px solid #62798b;display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#bdc7c2;font-size:11px}
-#toast{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#12243aee;border:1px solid var(--gold);padding:7px 12px;color:#ffe8ae;display:none;white-space:nowrap}
-@media(max-width:650px){body{overflow:auto}#game{width:100vw;height:100dvh;min-height:0;border:0}header{height:60px}.brand{font-size:15px}.stats{gap:7px;font-size:10px}.stats b{font-size:12px}nav{height:auto;flex-wrap:wrap}nav button{flex:1;padding:6px 3px;font-size:11px}main{grid-template-columns:minmax(0,1fr) 145px;padding:4px;gap:4px}#side{padding:6px}.rowline{font-size:10px}h2{font-size:13px}#side p{font-size:10px}#actions button{font-size:10px;padding:5px 4px}.city text{font-size:10px}}
+:root{--navy:#10243b;--blue:#213d5b;--blue2:#2d4c6b;--gold:#d9b76d;--cream:#f0e8d2;--muted:#bdc9ca;--sea:#9dbabd;--land:#d8d2b8}
+*{box-sizing:border-box}body{margin:0;background:#081522;color:var(--cream);font:14px Georgia,"Noto Serif TC",serif}
+#game{width:min(100vw,160vh);height:min(100vh,62.5vw);min-height:440px;margin:auto;background:var(--navy);border:3px solid #738895;display:flex;flex-direction:column;box-shadow:0 0 30px #000}
+header{height:58px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:6px 15px;background:linear-gradient(#365575,#172e49);border-bottom:2px solid var(--gold);gap:8px}
+.brand{font:bold 20px Georgia;letter-spacing:2px;color:#f4dda1;text-shadow:1px 2px #000}.brand small{font-size:10px;color:#d6c79e;letter-spacing:1px}
+.stats{display:flex;gap:18px;text-align:right;font-size:11px;color:#c9d2d0}.stats b{display:block;color:#fff0bf;font-size:15px;margin-top:2px}
+nav{display:flex;gap:4px;padding:5px 8px;background:#142a43;border-bottom:1px solid #637d91;flex:none}
+button{font:inherit;color:#f4ead1;background:linear-gradient(#466481,#263f5c);border:1px solid #91a1a3;border-radius:2px;padding:7px 12px;cursor:pointer}
+button.active,button:active{background:linear-gradient(#c29a54,#795c31);color:#fff6dc;border-color:#f0d28d}
+main{display:grid;grid-template-columns:minmax(0,1fr) 275px;gap:8px;padding:8px;min-height:0;flex:1}
+#mapbox{position:relative;min-width:0;min-height:0;background:var(--sea);border:2px solid #82958f;overflow:hidden}
+#map{width:100%;height:100%;display:block}.land{fill:var(--land);stroke:#89917d;stroke-width:1.5}.gridline{stroke:#6f999d;stroke-width:.65;opacity:.5}.route{stroke:#a04432;stroke-width:2.8;fill:none;stroke-dasharray:7 4;filter:drop-shadow(1px 1px 0 #fff0cf)}
+.city{cursor:pointer}.city circle{fill:#793d31;stroke:#fff0c7;stroke-width:1.8}.city text{font:bold 11px Georgia,serif;fill:#172c40;paint-order:stroke;stroke:#e8e0c9;stroke-width:3px;stroke-linejoin:round}.city.selected circle{fill:#e7b34f;stroke:#fff;stroke-width:3}
+.maplabel{font:bold 14px Georgia;letter-spacing:2px;fill:#537c80;opacity:.75}
+.maplegend{position:absolute;left:10px;bottom:8px;background:#10243bd9;border:1px solid #d9b76d;padding:6px 9px;font-size:10px;color:#eee4c9}
+#side{background:linear-gradient(145deg,#294763,#172d47);border:1px solid #8294a0;padding:11px;overflow:auto}
+h2{font-size:16px;color:#f0d99b;margin:0 0 9px;border-bottom:1px solid #8295a3;padding-bottom:7px}
+.panel{border:1px solid #657e91;background:#12273e;padding:9px;margin-bottom:9px;box-shadow:inset 0 0 12px #071321}
+.rowline{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dotted #526b7f;font-size:12px}.rowline strong{color:#fff0bd;text-align:right}
+#side p{font-size:12px;line-height:1.55;color:#d9dfd6}
+#actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}#actions button{font-size:11px;padding:7px 9px}
+.item{border:1px solid #536f85;background:#10243a;padding:9px;margin:7px 0}.item strong{color:#f4dda1}.item button{margin-top:7px}
+footer{height:27px;flex:none;background:#101f35;border-top:1px solid #62798b;display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#bdc7c2;font-size:10px}
+#toast{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#12243aee;border:1px solid var(--gold);padding:8px 12px;color:#ffe8ae;display:none;white-space:nowrap;z-index:4}
+@media(max-width:650px){#game{width:100vw;height:100dvh;min-height:0;border:0}header{height:58px;padding:5px 8px}.brand{font-size:15px;letter-spacing:1px}.brand small{font-size:8px}.stats{gap:7px;font-size:9px}.stats b{font-size:12px}nav{flex-wrap:wrap;gap:3px;padding:4px}nav button{flex:1;padding:7px 2px;font-size:10px;min-width:18%}main{grid-template-columns:minmax(0,1fr) 145px;gap:4px;padding:4px}#side{padding:6px}h2{font-size:13px}.rowline{font-size:10px;padding:4px 0}#side p{font-size:10px}.panel{padding:6px}.item{padding:6px}.item button,#actions button{font-size:9px;padding:6px 4px}.city text{font-size:10px}.maplegend{font-size:8px;padding:4px}}
+@media(max-height:500px) and (min-width:651px){header{height:45px}nav{padding:3px}main{padding:5px}footer{height:21px}}
 </style>
 </head>
 <body><div id="game">
-<header><div class="brand">✦ AEROBIZ <span style="font-size:11px;color:#d9c99f">AIRLINE TYCOON</span></div><div class="stats"><div>季度<b>1983 · Q1</b></div><div>公司資金<b id="cash">$12,000,000</b></div><div>航空公司<b>玩家航空</b></div></div></header>
-<nav><button class="active" data-tab="world">世界地圖</button><button data-tab="routes">航線管理</button><button data-tab="fleet">機隊管理</button><button data-tab="finance">財務報表</button><button data-tab="rivals">競爭情報</button></nav>
+<header><div class="brand">✦ AEROBIZ <small> AIRLINE MANAGEMENT</small></div><div class="stats"><div>遊戲季度<b id="period">1983 · Q1</b></div><div>公司資金<b id="cash">$12,000,000</b></div><div>航空公司<b>玩家航空</b></div></div></header>
+<nav id="tabs"><button class="active" data-tab="world">世界地圖</button><button data-tab="routes">航線管理</button><button data-tab="fleet">機隊管理</button><button data-tab="finance">財務報表</button><button data-tab="rivals">競爭情報</button></nav>
 <main><section id="mapbox"><svg id="map" viewBox="0 0 900 510" preserveAspectRatio="xMidYMid meet" role="img" aria-label="世界航線地圖">
 <defs><pattern id="ocean" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M0 18 Q9 14 18 18 T36 18" fill="none" stroke="#8baeb0" opacity=".35"/></pattern></defs>
 <rect width="900" height="510" fill="#a9c3c2"/><rect width="900" height="510" fill="url(#ocean)"/>
@@ -43,82 +47,72 @@ footer{height:26px;flex:none;background:#101f35;border-top:1px solid #62798b;dis
 <path d="M514 95L574 65 663 69 738 103 823 129 848 165 809 190 756 177 721 206 673 189 634 211 594 177 548 169Z"/>
 <path d="M704 275L760 260 811 284 824 325 789 355 739 346 708 318Z"/>
 <path d="M821 400L849 391 870 410 856 430 828 426Z"/>
-</g>
-<g class="maplabel"><text x="120" y="285">PACIFIC</text><text x="435" y="48">EUROPE</text><text x="670" y="238">ASIA</text><text x="443" y="470">INDIAN OCEAN</text></g>
-<g id="routesLayer"></g><g id="citiesLayer"></g></svg><div id="toast"></div></section>
-<aside id="side"><h2 id="sideTitle">城市情報</h2><div class="panel" id="info"><div class="rowline"><span>選取城市</span><strong>東京</strong></div><div class="rowline"><span>人口</span><strong>11,800,000</strong></div><div class="rowline"><span>市場需求</span><strong>旺盛</strong></div><p>點選地圖上的城市，查看城市資料並規劃新航線。</p></div><h2>航空公司狀態</h2><div class="panel"><div class="rowline"><span>機隊數量</span><strong>2 架</strong></div><div class="rowline"><span>營運航線</span><strong id="routeCount">1 條</strong></div><div class="rowline"><span>季度聲望</span><strong>62 / 100</strong></div></div><h2>操作</h2><div id="actions"><button id="selectOrigin">設為航線起點</button><button id="makeRoute">建立航線</button><button id="nextQuarter">下一季度 ▶</button></div><p id="hint">提示：先選擇一座城市，再選另一座城市，即可建立航線。</p></aside></main>
-<footer><span>WORLD AIRLINE MANAGEMENT · DEMO BUILD 0.1</span><span>滑鼠／觸控皆可操作</span></footer></div>
+</g><g class="maplabel"><text x="120" y="285">PACIFIC</text><text x="435" y="48">EUROPE</text><text x="670" y="238">ASIA</text><text x="443" y="470">INDIAN OCEAN</text></g>
+<g id="routesLayer"></g><g id="citiesLayer"></g></svg><div class="maplegend">● 城市　　┄┄ 已營運航線</div><div id="toast"></div></section>
+<aside id="side"><h2 id="sideTitle">城市情報 — 東京</h2><div class="panel" id="info"></div><h2>航空公司狀態</h2><div class="panel" id="companyStats"></div><h2>操作</h2><div id="actions"></div><p id="hint">選擇地圖上的城市，查看市場資料並規劃航線。</p></aside></main>
+<footer><span>WORLD AIRLINE MANAGEMENT · PROTOTYPE 0.2</span><span>支援觸控操作</span></footer></div>
 <script>
+"use strict";
 const cities=[
-{id:"NYC",n:"紐約",x:190,y:155,pop:"8,300,000",demand:"極高"},
-{id:"LAX",n:"洛杉磯",x:125,y:180,pop:"3,900,000",demand:"高"},
-{id:"LON",n:"倫敦",x:420,y:112,pop:"7,500,000",demand:"極高"},
-{id:"PAR",n:"巴黎",x:444,y:133,pop:"2,200,000",demand:"極高"},
-{id:"FRA",n:"法蘭克福",x:466,y:116,pop:"650,000",demand:"高"},
-{id:"DXB",n:"杜拜",x:548,y:205,pop:"1,100,000",demand:"高"},
-{id:"TYO",n:"東京",x:755,y:165,pop:"11,800,000",demand:"極高"},
-{id:"HKG",n:"香港",x:715,y:220,pop:"5,300,000",demand:"極高"},
-{id:"SIN",n:"新加坡",x:672,y:305,pop:"2,400,000",demand:"高"},
-{id:"SYD",n:"雪梨",x:792,y:386,pop:"3,200,000",demand:"高"},
-{id:"RIO",n:"里約熱內盧",x:260,y:355,pop:"5,000,000",demand:"中"},
-{id:"CAI",n:"開羅",x:505,y:205,pop:"5,000,000",demand:"高"}];
-let selected="TYO",origin=null,routes=[["TYO","HKG"]],tab="world",cash=12000000,quarter=1,aircraft=2,lastRevenue=0,lastCost=0;
-const $=id=>document.getElementById(id), city=id=>cities.find(c=>c.id===id);
-function draw(){ $("citiesLayer").innerHTML=cities.map(c=>'<g class="city '+(c.id===selected?'selected':'')+'" data-id="'+c.id+'"><circle cx="'+c.x+'" cy="'+c.y+'" r="5.5"/><text x="'+(c.x+8)+'" y="'+(c.y-8)+'">'+c.n+'</text></g>').join("");$("routesLayer").innerHTML=routes.map(r=>{let a=city(r[0]),b=city(r[1]);return '<path class="route" d="M'+a.x+' '+a.y+' Q'+((a.x+b.x)/2)+' '+(Math.min(a.y,b.y)-35)+' '+b.x+' '+b.y+'"/>'}).join("");document.querySelectorAll(".city").forEach(g=>g.addEventListener("click",()=>{selected=g.dataset.id;draw();showCity()}));$("routeCount").textContent=routes.length+" 條";}
-function showCity(){let c=city(selected);$("sideTitle").textContent="城市情報 — "+c.n;$("info").innerHTML='<div class="rowline"><span>城市</span><strong>'+c.n+'</strong></div><div class="rowline"><span>人口</span><strong>'+c.pop+'</strong></div><div class="rowline"><span>市場需求</span><strong>'+c.demand+'</strong></div><div class="rowline"><span>城市代碼</span><strong>'+c.id+'</strong></div><p>可將 '+c.n+' 設為航線起點或目的地。市場需求會影響新航線的客流與收益。</p>';}
-function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2200)}
-function renderTab(){
-const titles={world:"城市情報 — "+city(selected).n,routes:"航線管理",fleet:"機隊管理",finance:"季度財務報表",rivals:"競爭情報"};
-$("sideTitle").textContent=titles[tab];
-const actions=$("actions");
-if(tab==="world"){showCity();actions.innerHTML='<button id="selectOrigin">設為航線起點</button><button id="makeRoute">建立航線</button><button id="nextQuarter">下一季度 ▶</button>';wireActions();return}
-if(tab==="routes"){
-$("info").innerHTML=routes.length?routes.map((r,i)=>'<div class="panel"><div class="rowline"><span>航線 '+(i+1)+'</span><strong>'+city(r[0]).n+' ⇄ '+city(r[1]).n+'</strong></div><div class="rowline"><span>每週班次</span><strong>7 班</strong></div><div class="rowline"><span>票價</span><strong>$320</strong></div><button data-close="'+i+'">停飛此航線</button></div>').join(""):"<p>尚無營運航線。請回到世界地圖選擇城市並建立航線。</p>";
-$("info").querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.close);const r=routes.splice(i,1)[0];draw();renderTab();toast("已停飛 "+city(r[0]).n+" — "+city(r[1]).n)});
-actions.innerHTML='<button id="nextQuarter">下一季度 ▶</button>';wireActions();return}
-if(tab==="fleet"){
-$("info").innerHTML='<div class="rowline"><span>現有機隊</span><strong>'+aircraft+' 架</strong></div><div class="panel"><strong>波音 737-200</strong><p>短中程客機｜航程 3,500 km｜座位 115｜價格 $4,200,000</p><button id="buyAircraft">購買一架 — $4,200,000</button></div><div class="panel"><strong>DC-10</strong><p>廣體客機｜航程 9,500 km｜座位 250｜價格 $12,500,000</p><button id="buyDc">購買一架 — $12,500,000</button></div>';
-actions.innerHTML='<button id="nextQuarter">下一季度 ▶</button>';wireActions();
-$("buyAircraft").onclick=()=>buyPlane(4200000);$("buyDc").onclick=()=>buyPlane(12500000);return}
-if(tab==="finance"){
-$("info").innerHTML='<div class="rowline"><span>期初資金</span><strong>
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");tab=b.dataset.tab;renderTab()});
-draw();renderTab();
-</script></body></html>+(cash-lastRevenue+lastCost).toLocaleString("en-US")+'</strong></div><div class="rowline"><span>營運收入</span><strong>
-$("selectOrigin").onclick=()=>{origin=selected;toast("已選擇 "+city(origin).n+" 作為起點");$("hint").textContent="起點："+city(origin).n+"。請再選擇目的城市。"};
-$("makeRoute").onclick=()=>{if(!origin){toast("請先設定航線起點");return}if(origin===selected){toast("起點與目的地不能相同");return}if(routes.some(r=>(r[0]===origin&&r[1]===selected)||(r[1]===origin&&r[0]===selected))){toast("這條航線已經存在");return}routes.push([origin,selected]);draw();toast("已建立 "+city(origin).n+" — "+city(selected).n+" 航線");origin=null};
-$("nextQuarter").onclick=()=>{quarter++;if(quarter>4)quarter=1;cash+=Math.round(120000+Math.random()*80000);$("cash").textContent="$"+cash.toLocaleString("en-US");document.querySelector("header .stats div").innerHTML="季度<b>1983 · Q"+quarter+"</b>";toast("季度結算完成：模擬營運收入已入帳")};
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");tab=b.dataset.tab;const titles={world:"世界地圖",routes:"航線管理",fleet:"機隊管理",finance:"財務報表",rivals:"競爭情報"};$("sideTitle").textContent=titles[tab];const texts={world:"點選城市查看市場資料。",routes:"目前航線："+routes.map(r=>city(r[0]).n+"—"+city(r[1]).n).join("、"),fleet:"機隊：波音 737-200 × 1、DC-10 × 1。後續加入購買與調度操作。",finance:"本季度預估收入 $1,240,000；營運支出 $860,000；預估利潤 $380,000。",rivals:"目前市場有 3 家競爭航空公司。對手會影響航線需求與票價空間。"};$("info").innerHTML="<p>"+texts[tab]+"</p>";});
-draw();showCity();
-</script></body></html>+lastRevenue.toLocaleString("en-US")+'</strong></div><div class="rowline"><span>營運成本</span><strong>-
-$("selectOrigin").onclick=()=>{origin=selected;toast("已選擇 "+city(origin).n+" 作為起點");$("hint").textContent="起點："+city(origin).n+"。請再選擇目的城市。"};
-$("makeRoute").onclick=()=>{if(!origin){toast("請先設定航線起點");return}if(origin===selected){toast("起點與目的地不能相同");return}if(routes.some(r=>(r[0]===origin&&r[1]===selected)||(r[1]===origin&&r[0]===selected))){toast("這條航線已經存在");return}routes.push([origin,selected]);draw();toast("已建立 "+city(origin).n+" — "+city(selected).n+" 航線");origin=null};
-$("nextQuarter").onclick=()=>{quarter++;if(quarter>4)quarter=1;cash+=Math.round(120000+Math.random()*80000);$("cash").textContent="$"+cash.toLocaleString("en-US");document.querySelector("header .stats div").innerHTML="季度<b>1983 · Q"+quarter+"</b>";toast("季度結算完成：模擬營運收入已入帳")};
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");tab=b.dataset.tab;const titles={world:"世界地圖",routes:"航線管理",fleet:"機隊管理",finance:"財務報表",rivals:"競爭情報"};$("sideTitle").textContent=titles[tab];const texts={world:"點選城市查看市場資料。",routes:"目前航線："+routes.map(r=>city(r[0]).n+"—"+city(r[1]).n).join("、"),fleet:"機隊：波音 737-200 × 1、DC-10 × 1。後續加入購買與調度操作。",finance:"本季度預估收入 $1,240,000；營運支出 $860,000；預估利潤 $380,000。",rivals:"目前市場有 3 家競爭航空公司。對手會影響航線需求與票價空間。"};$("info").innerHTML="<p>"+texts[tab]+"</p>";});
-draw();showCity();
-</script></body></html>+lastCost.toLocaleString("en-US")+'</strong></div><div class="rowline"><span>本季損益</span><strong>
-$("selectOrigin").onclick=()=>{origin=selected;toast("已選擇 "+city(origin).n+" 作為起點");$("hint").textContent="起點："+city(origin).n+"。請再選擇目的城市。"};
-$("makeRoute").onclick=()=>{if(!origin){toast("請先設定航線起點");return}if(origin===selected){toast("起點與目的地不能相同");return}if(routes.some(r=>(r[0]===origin&&r[1]===selected)||(r[1]===origin&&r[0]===selected))){toast("這條航線已經存在");return}routes.push([origin,selected]);draw();toast("已建立 "+city(origin).n+" — "+city(selected).n+" 航線");origin=null};
-$("nextQuarter").onclick=()=>{quarter++;if(quarter>4)quarter=1;cash+=Math.round(120000+Math.random()*80000);$("cash").textContent="$"+cash.toLocaleString("en-US");document.querySelector("header .stats div").innerHTML="季度<b>1983 · Q"+quarter+"</b>";toast("季度結算完成：模擬營運收入已入帳")};
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");tab=b.dataset.tab;const titles={world:"世界地圖",routes:"航線管理",fleet:"機隊管理",finance:"財務報表",rivals:"競爭情報"};$("sideTitle").textContent=titles[tab];const texts={world:"點選城市查看市場資料。",routes:"目前航線："+routes.map(r=>city(r[0]).n+"—"+city(r[1]).n).join("、"),fleet:"機隊：波音 737-200 × 1、DC-10 × 1。後續加入購買與調度操作。",finance:"本季度預估收入 $1,240,000；營運支出 $860,000；預估利潤 $380,000。",rivals:"目前市場有 3 家競爭航空公司。對手會影響航線需求與票價空間。"};$("info").innerHTML="<p>"+texts[tab]+"</p>";});
-draw();showCity();
-</script></body></html>+(lastRevenue-lastCost).toLocaleString("en-US")+'</strong></div><div class="rowline"><span>目前資金</span><strong>
-$("selectOrigin").onclick=()=>{origin=selected;toast("已選擇 "+city(origin).n+" 作為起點");$("hint").textContent="起點："+city(origin).n+"。請再選擇目的城市。"};
-$("makeRoute").onclick=()=>{if(!origin){toast("請先設定航線起點");return}if(origin===selected){toast("起點與目的地不能相同");return}if(routes.some(r=>(r[0]===origin&&r[1]===selected)||(r[1]===origin&&r[0]===selected))){toast("這條航線已經存在");return}routes.push([origin,selected]);draw();toast("已建立 "+city(origin).n+" — "+city(selected).n+" 航線");origin=null};
-$("nextQuarter").onclick=()=>{quarter++;if(quarter>4)quarter=1;cash+=Math.round(120000+Math.random()*80000);$("cash").textContent="$"+cash.toLocaleString("en-US");document.querySelector("header .stats div").innerHTML="季度<b>1983 · Q"+quarter+"</b>";toast("季度結算完成：模擬營運收入已入帳")};
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");tab=b.dataset.tab;const titles={world:"世界地圖",routes:"航線管理",fleet:"機隊管理",finance:"財務報表",rivals:"競爭情報"};$("sideTitle").textContent=titles[tab];const texts={world:"點選城市查看市場資料。",routes:"目前航線："+routes.map(r=>city(r[0]).n+"—"+city(r[1]).n).join("、"),fleet:"機隊：波音 737-200 × 1、DC-10 × 1。後續加入購買與調度操作。",finance:"本季度預估收入 $1,240,000；營運支出 $860,000；預估利潤 $380,000。",rivals:"目前市場有 3 家競爭航空公司。對手會影響航線需求與票價空間。"};$("info").innerHTML="<p>"+texts[tab]+"</p>";});
-draw();showCity();
-</script></body></html>+cash.toLocaleString("en-US")+'</strong></div><p>收入與成本為本原型依航線數量及機隊規模估算的示範值。</p>';
-actions.innerHTML='<button id="nextQuarter">結算並進入下一季度 ▶</button>';wireActions();return}
-$("info").innerHTML='<div class="rowline"><span>主要競爭者</span><strong>環球航空</strong></div><div class="rowline"><span>市場佔有率</span><strong>28%</strong></div><div class="rowline"><span>主要基地</span><strong>倫敦</strong></div><div class="rowline"><span>競爭狀態</span><strong>積極擴張</strong></div><p>其他航空公司將逐步加入航線競爭、票價調整與城市市場爭奪。</p>';
-actions.innerHTML='<button id="nextQuarter">下一季度 ▶</button>';wireActions();
+{id:"NYC",n:"紐約",x:190,y:155,pop:"8,300,000",demand:"極高"},{id:"LAX",n:"洛杉磯",x:125,y:180,pop:"3,900,000",demand:"高"},
+{id:"LON",n:"倫敦",x:420,y:112,pop:"7,500,000",demand:"極高"},{id:"PAR",n:"巴黎",x:444,y:133,pop:"2,200,000",demand:"極高"},
+{id:"FRA",n:"法蘭克福",x:466,y:116,pop:"650,000",demand:"高"},{id:"DXB",n:"杜拜",x:548,y:205,pop:"1,100,000",demand:"高"},
+{id:"TYO",n:"東京",x:755,y:165,pop:"11,800,000",demand:"極高"},{id:"HKG",n:"香港",x:715,y:220,pop:"5,300,000",demand:"極高"},
+{id:"SIN",n:"新加坡",x:672,y:305,pop:"2,400,000",demand:"高"},{id:"SYD",n:"雪梨",x:792,y:386,pop:"3,200,000",demand:"高"},
+{id:"RIO",n:"里約熱內盧",x:260,y:355,pop:"5,000,000",demand:"中"},{id:"CAI",n:"開羅",x:505,y:205,pop:"5,000,000",demand:"高"}];
+const $=id=>document.getElementById(id);const city=id=>cities.find(c=>c.id===id);
+let selected="TYO",origin=null,tab="world",cash=12000000,quarter=1,year=1983,aircraft=2,lastRevenue=0,lastCost=0;
+let routes=[{from:"TYO",to:"HKG",fare:320,weekly:7}];
+function money(v){return "$"+Math.round(v).toLocaleString("en-US")}
+function toast(s){$("toast").textContent=s;$("toast").style.display="block";window.clearTimeout(toast.timer);toast.timer=window.setTimeout(()=>$("toast").style.display="none",2200)}
+function drawMap(){
+ $("citiesLayer").innerHTML=cities.map(c=>'<g class="city '+(c.id===selected?'selected':'')+'" data-id="'+c.id+'"><circle cx="'+c.x+'" cy="'+c.y+'" r="5.5"/><text x="'+(c.x+8)+'" y="'+(c.y-8)+'">'+c.n+'</text></g>').join("");
+ $("routesLayer").innerHTML=routes.map(r=>{const a=city(r.from),b=city(r.to);return '<path class="route" d="M'+a.x+' '+a.y+' Q'+((a.x+b.x)/2)+' '+(Math.min(a.y,b.y)-35)+' '+b.x+' '+b.y+'"/>'}).join("");
+ document.querySelectorAll(".city").forEach(g=>g.addEventListener("click",()=>{selected=g.dataset.id;drawMap();render()}));
 }
-function buyPlane(price){if(cash<price){toast("資金不足，無法購買");return}cash-=price;aircraft++;$("cash").textContent="$"+cash.toLocaleString("en-US");renderTab();toast("購買完成，機隊增加一架");}
-function advanceQuarter(){lastRevenue=routes.length*185000;lastCost=routes.length*92000+aircraft*38000;cash+=lastRevenue-lastCost;quarter++;if(quarter>4)quarter=1;$("cash").textContent="$"+cash.toLocaleString("en-US");document.querySelector("header .stats div").innerHTML="季度<b>1983 · Q"+quarter+"</b>";renderTab();toast("季度結算：收入 $"+lastRevenue.toLocaleString("en-US")+"，支出 $"+lastCost.toLocaleString("en-US"))}
-function wireActions(){const n=$("nextQuarter");if(n)n.onclick=advanceQuarter;const s=$("selectOrigin");if(s)s.onclick=()=>{origin=selected;toast("已選擇 "+city(origin).n+" 作為起點");$("hint").textContent="起點："+city(origin).n+"。請再選擇目的城市。"};const m=$("makeRoute");if(m)m.onclick=()=>{if(!origin){toast("請先設定航線起點");return}if(origin===selected){toast("起點與目的地不能相同");return}if(routes.some(r=>(r[0]===origin&&r[1]===selected)||(r[1]===origin&&r[0]===selected))){toast("這條航線已經存在");return}routes.push([origin,selected]);origin=null;draw();renderTab();toast("已建立新航線")};}
-$("selectOrigin").onclick=()=>{origin=selected;toast("已選擇 "+city(origin).n+" 作為起點");$("hint").textContent="起點："+city(origin).n+"。請再選擇目的城市。"};
-$("makeRoute").onclick=()=>{if(!origin){toast("請先設定航線起點");return}if(origin===selected){toast("起點與目的地不能相同");return}if(routes.some(r=>(r[0]===origin&&r[1]===selected)||(r[1]===origin&&r[0]===selected))){toast("這條航線已經存在");return}routes.push([origin,selected]);draw();toast("已建立 "+city(origin).n+" — "+city(selected).n+" 航線");origin=null};
-$("nextQuarter").onclick=()=>{quarter++;if(quarter>4)quarter=1;cash+=Math.round(120000+Math.random()*80000);$("cash").textContent="$"+cash.toLocaleString("en-US");document.querySelector("header .stats div").innerHTML="季度<b>1983 · Q"+quarter+"</b>";toast("季度結算完成：模擬營運收入已入帳")};
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");tab=b.dataset.tab;const titles={world:"世界地圖",routes:"航線管理",fleet:"機隊管理",finance:"財務報表",rivals:"競爭情報"};$("sideTitle").textContent=titles[tab];const texts={world:"點選城市查看市場資料。",routes:"目前航線："+routes.map(r=>city(r[0]).n+"—"+city(r[1]).n).join("、"),fleet:"機隊：波音 737-200 × 1、DC-10 × 1。後續加入購買與調度操作。",finance:"本季度預估收入 $1,240,000；營運支出 $860,000；預估利潤 $380,000。",rivals:"目前市場有 3 家競爭航空公司。對手會影響航線需求與票價空間。"};$("info").innerHTML="<p>"+texts[tab]+"</p>";});
-draw();showCity();
+function updateHeader(){$("period").textContent=year+" · Q"+quarter;$("cash").textContent=money(cash)}
+function stats(){$("companyStats").innerHTML='<div class="rowline"><span>機隊數量</span><strong>'+aircraft+' 架</strong></div><div class="rowline"><span>營運航線</span><strong>'+routes.length+' 條</strong></div><div class="rowline"><span>季度聲望</span><strong>62 / 100</strong></div>'}
+function setActions(html){$("actions").innerHTML=html}
+function render(){
+ updateHeader();stats();const c=city(selected);let html="";
+ if(tab==="world"){
+  $("sideTitle").textContent="城市情報 — "+c.n;
+  $("info").innerHTML='<div class="rowline"><span>城市</span><strong>'+c.n+'</strong></div><div class="rowline"><span>人口</span><strong>'+c.pop+'</strong></div><div class="rowline"><span>市場需求</span><strong>'+c.demand+'</strong></div><div class="rowline"><span>城市代碼</span><strong>'+c.id+'</strong></div><p>市場需求將影響航線客流與營運收益。選擇另一座城市即可規劃新航線。</p>';
+  setActions('<button id="setOrigin">設為航線起點</button><button id="createRoute">建立航線</button><button id="nextQuarter">下一季度 ▶</button>');
+  $("setOrigin").onclick=()=>{origin=selected;$("hint").textContent="已選起點："+c.n+"。請在地圖選擇目的城市，再按建立航線。";toast("起點已設定："+c.n)};
+  $("createRoute").onclick=()=>createRoute();
+  $("hint").textContent=origin?"目前起點："+city(origin).n+"。選擇目的地後建立航線。":"選擇地圖上的城市，查看市場資料並規劃航線。";
+ }else if(tab==="routes"){
+  $("sideTitle").textContent="航線管理";
+  $("info").innerHTML=routes.length?routes.map((r,i)=>'<div class="item"><strong>航線 '+(i+1)+'｜'+city(r.from).n+' ⇄ '+city(r.to).n+'</strong><div class="rowline"><span>每週班次</span><strong>'+r.weekly+' 班</strong></div><div class="rowline"><span>平均票價</span><strong>'+money(r.fare)+'</strong></div><div class="rowline"><span>航線狀態</span><strong>營運中</strong></div><button data-remove="'+i+'">停止營運</button></div>').join(""):'<p>目前沒有營運航線。請回到世界地圖建立第一條航線。</p>';
+  document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{const r=routes.splice(Number(b.dataset.remove),1)[0];drawMap();render();toast("已停止 "+city(r.from).n+" — "+city(r.to).n+" 航線")});
+  setActions('<button id="nextQuarter">結算下一季度 ▶</button>');$("hint").textContent="航線會在每季度產生收入與營運成本。";
+ }else if(tab==="fleet"){
+  $("sideTitle").textContent="機隊管理";
+  $("info").innerHTML='<div class="rowline"><span>現有機隊</span><strong>'+aircraft+' 架</strong></div><div class="item"><strong>波音 737-200</strong><p>短中程客機｜航程 3,500 km｜座位 115｜購入價格 $4,200,000</p><button id="buy737">購買一架</button></div><div class="item"><strong>DC-10</strong><p>廣體客機｜航程 9,500 km｜座位 250｜購入價格 $12,500,000</p><button id="buyDc">購買一架</button></div>';
+  setActions('<button id="nextQuarter">結算下一季度 ▶</button>');$("buy737").onclick=()=>buyPlane(4200000);$("buyDc").onclick=()=>buyPlane(12500000);$("hint").textContent="購買飛機會立即扣除公司資金。";
+ }else if(tab==="finance"){
+  $("sideTitle").textContent="季度財務報表";
+  $("info").innerHTML='<div class="rowline"><span>最近季度收入</span><strong>'+money(lastRevenue)+'</strong></div><div class="rowline"><span>最近季度成本</span><strong>'+money(lastCost)+'</strong></div><div class="rowline"><span>最近季度損益</span><strong>'+(lastRevenue-lastCost>=0?"+":"")+money(lastRevenue-lastCost)+'</strong></div><div class="rowline"><span>目前公司資金</span><strong>'+money(cash)+'</strong></div><p>收入與成本依目前航線數及機隊規模計算。此階段為可操作原型的示範經濟模型。</p>';
+  setActions('<button id="nextQuarter">結算並進入下一季度 ▶</button>');$("hint").textContent="每次結算將更新收入、支出與公司資金。";
+ }else{
+  $("sideTitle").textContent="競爭情報";
+  $("info").innerHTML='<div class="item"><strong>環球航空</strong><div class="rowline"><span>市場佔有率</span><strong>28%</strong></div><div class="rowline"><span>主要基地</span><strong>倫敦</strong></div><div class="rowline"><span>策略</span><strong>積極擴張</strong></div></div><div class="item"><strong>太平洋航空</strong><div class="rowline"><span>市場佔有率</span><strong>21%</strong></div><div class="rowline"><span>主要基地</span><strong>東京</strong></div><div class="rowline"><span>策略</span><strong>亞洲航線</strong></div></div><p>競爭者資料目前為原型設定。後續將加入對手航線、票價與市場爭奪。</p>';
+  setActions('<button id="nextQuarter">下一季度 ▶</button>');$("hint").textContent="競爭情報將用於評估市場與航線布局。";
+ }
+ const next=$("nextQuarter");if(next)next.onclick=advanceQuarter;
+}
+function createRoute(){
+ if(!origin){toast("請先設定航線起點");return}
+ if(origin===selected){toast("起點與目的地不能相同");return}
+ if(routes.some(r=>(r.from===origin&&r.to===selected)||(r.from===selected&&r.to===origin))){toast("這條航線已經存在");return}
+ routes.push({from:origin,to:selected,fare:320,weekly:7});const a=city(origin),b=city(selected);origin=null;drawMap();render();toast("已建立航線："+a.n+" — "+b.n);
+}
+function buyPlane(price){if(cash<price){toast("資金不足，無法購買");return}cash-=price;aircraft++;render();toast("購買完成，機隊增加一架")}
+function advanceQuarter(){
+ lastRevenue=routes.reduce((sum,r)=>sum+185000,0);lastCost=routes.length*92000+aircraft*38000;cash+=lastRevenue-lastCost;
+ quarter++;if(quarter>4){quarter=1;year++}render();toast("季度結算完成｜收入 "+money(lastRevenue)+"｜成本 "+money(lastCost));
+}
+document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tab;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("active",x===b));render()}));
+drawMap();render();
 </script></body></html>
