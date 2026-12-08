@@ -49,8 +49,16 @@ def patch_headless(path: Path) -> None:
         "                        System game: its 8 KB of RAM)\n",
         "  --dump-ram FILE       the 68000's work RAM (64 KB) after the last frame (a Master\n"
         "                        System game: its 8 KB of RAM)\n"
-        "  FRAMES dump-vdp FILE  Mega Drive VRAM, CRAM, VSRAM and VDP registers at that frame\n",
         "headless usage text",
+    )
+    source = replace_once(
+        source,
+        "  FRAMES dump-ram FILE       work RAM after the frame\n"
+        "  FRAMES hash                print the frame's hash\n",
+        "  FRAMES dump-ram FILE       work RAM after the frame\n"
+        "  FRAMES dump-vdp FILE       Mega Drive VRAM, CRAM, VSRAM and VDP registers\n"
+        "  FRAMES hash                print the frame's hash\n",
+        "script help text",
     )
     source = replace_once(
         source,
