@@ -26,3 +26,7 @@ Run links:
 
 - Original boot test: https://github.com/ykeli799-a11y/aerobiz-disasm/actions/runs/48126812336
 - Follow-up timed capture: https://github.com/ykeli799-a11y/aerobiz-disasm/actions/runs/48184093190
+
+## Extended navigation capture
+
+The next capture run extends to frame 18,000. It confirms the title/menu sequence, then sends A at frame 9,600 to select the highlighted `NEW GAME` option and captures the following state. A later Start press is included as a probe for the scenario/gameplay transition. This is a diagnostic input sequence, not yet a verified scenario-selection walkthrough.
