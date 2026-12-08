@@ -1,7 +1,7 @@
 #include "aerobiz_game/rom_video.hpp"
 
-#include <cassert>
 #include <cstdint>
+#include <stdexcept>
 
 using aerobiz_game::video::Frame;
 using aerobiz_game::video::Rgb;
@@ -9,6 +9,10 @@ using aerobiz_game::video::VdpMemory;
 using aerobiz_game::video::render_vdp;
 
 namespace {
+
+void require(bool condition, const char* message) {
+    if (!condition) throw std::runtime_error(message);
+}
 
 void set_word(VdpMemory& memory, std::uint32_t address, std::uint16_t value) {
     memory.vram[address & 0xFFFF] = static_cast<std::uint8_t>(value >> 8);
@@ -49,10 +53,11 @@ void test_plane_a_renders_packed_4bpp_tiles() {
     fill_tile(memory, 1, 0x11);
     fill_plane(memory, 0xC000, 0x8001);
     const Frame frame = render_vdp(memory);
-    assert(frame.width == 256);
-    assert(frame.height == 224);
-    assert(frame.pixels.size() == 256u * 224u);
-    for (const Rgb& pixel : frame.pixels) assert((pixel == Rgb{255, 0, 0}));
+    require(frame.width == 256, "H32 frame width must be 256");
+    require(frame.height == 224, "224-line mode must be 224 pixels high");
+    require(frame.pixels.size() == 256u * 224u, "framebuffer pixel count is wrong");
+    for (const Rgb& pixel : frame.pixels)
+        require(pixel == Rgb{255, 0, 0}, "plane A tile did not render as red");
 }
 
 void test_transparent_plane_a_reveals_plane_b() {
@@ -62,7 +67,8 @@ void test_transparent_plane_a_reveals_plane_b() {
     fill_plane(memory, 0xC000, 0x8001);
     fill_plane(memory, 0xE000, 0x0002);
     const Frame frame = render_vdp(memory);
-    for (const Rgb& pixel : frame.pixels) assert((pixel == Rgb{0, 255, 0}));
+    for (const Rgb& pixel : frame.pixels)
+        require(pixel == Rgb{0, 255, 0}, "transparent plane A did not reveal plane B");
 }
 
 } // namespace
