@@ -18,6 +18,12 @@ int main() {
     assert(classify_route_slot_result(0xFEU) == RouteSlotPath::Alternate);
     assert(classify_route_slot_result(0xFFU) == RouteSlotPath::Finished);
 
+    // AnalyzeRouteProfit phase 3: quality * (stat + 1) / 4, minimum 1.
+    assert(calculate_route_slot_cost_contribution(40U, 9U) == 100U);
+    assert(calculate_route_slot_cost_contribution(1U, 0U) == 1U);
+    assert(calculate_route_slot_cost_contribution(0U, 255U) == 1U);
+    assert(calculate_route_slot_cost_contribution(255U, 255U) == 16320U);
+
     OriginalRouteRecord original_record{};
     original_record.bytes[0x04] = 0xA5U; // Unmapped byte must survive edits.
     original_record.set_origin_index(12U);
