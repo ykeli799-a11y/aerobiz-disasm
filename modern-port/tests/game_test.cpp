@@ -68,8 +68,7 @@ int main() {
     player.current_quarter.revenue = 800;
     player.finance_inputs.expense_accumulators_ff0290 = {100, 50, 25};
     player.finance_inputs.expense_accumulators_ff03f0 = {10, 20, 30};
-    player.finance_inputs.additional_expenses_ff09a6 = 65;
-    player.finance_inputs.additional_income_ff09a2 = 200;
+    player.finance_inputs.additional_finance_words_ff09a2 = {200, 0x1111, 65, 0x2222};
     const FinancialBreakdown finances = calculate_player_finances(player);
     assert(finances.income == 1000);
     assert(finances.expenses == 300);
@@ -87,7 +86,8 @@ int main() {
     assert(player.approval == 100);
     assert(player.finance_inputs.persistent_ai_parameters[0] == 3);
     assert(player.finance_inputs.transient_ai_parameters[0] == 0);
-    assert(player.finance_inputs.additional_income_ff09a2 == 0);
+    assert(player.finance_inputs.additional_finance_words_ff09a2[0] == 0);
+    assert(player.finance_inputs.additional_finance_words_ff09a2[2] == 0);
 
     player.cash = 0;
     initialize_quarter(player, false, false);
