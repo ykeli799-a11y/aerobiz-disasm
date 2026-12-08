@@ -43,10 +43,7 @@ TranslateDirectTextPointer:
     ; The two long manufacturer notice pages share the 57-glyph tile ring.
     ; Reset only at each page's first string, not between paragraphs.
     cmpa.l  #$000E5B32,a0
-    beq.s   .reset_glyph_ring
-    cmpa.l  #$000E5CB0,a0
     bne.s   .skip_glyph_reset
-.reset_glyph_ring:
     clr.w   ($00FFFFFA).l
 .skip_glyph_reset:
     ; Scan the complete translated string. Mixed labels can begin with
