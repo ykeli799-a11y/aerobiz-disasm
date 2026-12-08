@@ -18,6 +18,16 @@ inline constexpr std::int64_t kQuarterFullStipend = 200000;
 inline constexpr std::int64_t kQuarterStandardStipend = 100000;
 inline constexpr std::int64_t kMinimumCashBalance = 100000;
 
+// Decoded from the packed menu word at $FF0A32 in RunScenarioMenu.
+// Low byte is the character/stat index; high byte is the menu display variant.
+struct ScenarioMenuSelection {
+    std::uint8_t stat_type_index{};
+    std::uint8_t display_variant{};
+};
+
+[[nodiscard]] std::optional<ScenarioMenuSelection>
+decode_scenario_menu_selection(std::uint16_t packed_word) noexcept;
+
 struct City {
     std::uint16_t id{};
     std::string name;
