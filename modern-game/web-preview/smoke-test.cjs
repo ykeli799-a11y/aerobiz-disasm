@@ -12,7 +12,7 @@ const assert = require("node:assert/strict");
 
   await page.locator('.city[data-id="LON"]').click();
   await page.locator("#setOrigin").click();
-  await page.locator('.city[data-id="NYC"]').click();
+  await page.locator('.city[data-id="PAR"]').click();
   await page.locator("#createRoute").click();
   await page.getByRole("button", { name: "航線管理" }).click();
   assert.equal(await page.locator(".item").count(), 2, "新增航線後應有兩條航線");
