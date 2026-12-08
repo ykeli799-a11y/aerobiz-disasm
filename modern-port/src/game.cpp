@@ -19,6 +19,16 @@ bool aircraft_exists(const GameState& state, std::uint16_t id) {
 }
 }
 
+std::optional<ScenarioMenuSelection>
+decode_scenario_menu_selection(std::uint16_t packed_word) noexcept {
+    // $FFFF means the menu has not started; $FFFE means it has just exited.
+    if (packed_word == 0xFFFFU || packed_word == 0xFFFEU) return std::nullopt;
+    const std::uint8_t stat_index = static_cast<std::uint8_t>(packed_word & 0x00FFU);
+    const std::uint8_t variant = static_cast<std::uint8_t>((packed_word >> 8U) & 0x00FFU);
+    if (stat_index > 88U || variant > 7U) return std::nullopt;
+    return ScenarioMenuSelection{stat_index, variant};
+}
+
 bool add_route(GameState& state, std::size_t player_index, const Route& route) {
     return try_add_route(state, player_index, route) == Result::Ok;
 }
