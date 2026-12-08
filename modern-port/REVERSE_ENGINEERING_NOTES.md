@@ -294,3 +294,12 @@ This models only the shared tail. It does not claim to calculate the mode 0/1
 route-table lookups or mode 2 city accumulation, which remain separate inputs
 to this function. The frame counter is represented as an explicit argument so
 the core has no hidden emulated-RAM dependency.
+
+
+## CalcRevenue mode 2 accumulator：城市旗標與描述表上限已移植
+
+- 依 $009490-$00952C 的指令，mode 2 逐一掃描 89 個項目；每項旗標位於 $FFBA81 + stat_index*8 + 4，旗標非零才納入。
+- 每個啟用項目累加其 $FF1298 描述的 +1 byte 與 +3 byte 乘積。
+- 掃描完成後，以玩家記錄 +$01 作為描述索引，取該描述 +1 與 +3 byte 的乘積作為上限；累加值大於上限時回傳上限，否則回傳累加值。
+- 現代核心新增 CalcRevenueMode2Inputs 與 calculate_calc_revenue_mode2_accumulator，並對索引越界回傳 std::nullopt。這裡只實作 mode 2 匯入共用縮放前的 accumulator；仍需把真實 RAM／描述表接入，mode 0/1 的 $006F42 與 $0074E0 路線查表也尚未完成。
+- 測試覆蓋城市啟用旗標、累加、描述上限截斷及無效玩家描述索引。
