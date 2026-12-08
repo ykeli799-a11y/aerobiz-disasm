@@ -43,3 +43,25 @@ jobs:
           Path("/tmp/preview.js").write_text("\\n".join(scripts), encoding="utf-8")
           PY
           node --check /tmp/preview.js
+
+      - name: Install headless browser test
+        run: |
+          mkdir -p /tmp/aerobiz-playwright
+          npm install --prefix /tmp/aerobiz-playwright playwright
+          PLAYWRIGHT_BROWSERS_PATH=/tmp/pw-browsers /tmp/aerobiz-playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: Run browser interaction and mobile layout tests
+        run: |
+          mkdir -p artifacts
+          python3 -m http.server 8000 --directory modern-game/web-preview >/tmp/aerobiz-http.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/ >/dev/null; then break; fi
+            sleep 1
+          done
+          PLAYWRIGHT_BROWSERS_PATH=/tmp/pw-browsers node modern-game/web-preview/smoke-test.cjs
+      - name: Upload real browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aerobiz-browser-screenshots
+          path: artifacts/*.png
+          if-no-files-found: warn
