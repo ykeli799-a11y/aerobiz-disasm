@@ -4,6 +4,14 @@
 
 int main() {
     using namespace aerobiz;
+    const auto menu_selection = decode_scenario_menu_selection(0x050BU);
+    assert(menu_selection.has_value());
+    assert(menu_selection->stat_type_index == 11U);
+    assert(menu_selection->display_variant == 5U);
+    assert(!decode_scenario_menu_selection(0xFFFFU).has_value());
+    assert(!decode_scenario_menu_selection(0xFFFEU).has_value());
+    assert(!decode_scenario_menu_selection(0x080BU).has_value());
+
     GameState state{};
     state.cities = {{1, "A"}, {2, "B"}};
     state.aircraft = {{7, "Test aircraft", 500}};
