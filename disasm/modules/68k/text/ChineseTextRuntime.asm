@@ -39,12 +39,24 @@ TranslateDirectTextPointer:
     move.w  ($FFA77A).l,-(sp)
     move.w  ($FF99DE).l,-(sp)
     movea.l $0012(sp),a0
+    ; Enable stable glyph reuse only for the long manufacturer notice.
+    ; Other game screens keep the original renderer/cache behavior.
+    cmpa.l  #$00045034,a0
+    bcs.s   .glyph_cache_disabled
+    cmpa.l  #$000454F4,a0
+    bhi.s   .glyph_cache_disabled
+    move.w  #1,($00FF17FE).l
+    bra.s   .glyph_cache_mode_ready
+.glyph_cache_disabled:
+    clr.w   ($00FF17FE).l
+.glyph_cache_mode_ready:
     jsr     TranslateStringPointer
-    ; The two long manufacturer notice pages share the 57-glyph tile ring.
-    ; Reset only at each page's first string, not between paragraphs.
+    ; Start a fresh cache once at the first notice paragraph, then retain
+    ; glyph-to-tile mappings across the remaining paragraphs on this page.
     cmpa.l  #$000E5B32,a0
     bne.s   .skip_glyph_reset
     clr.w   ($00FFFFFA).l
+    jsr     $000FD620
 .skip_glyph_reset:
     ; Scan the complete translated string. Mixed labels can begin with
     ; ASCII digits or punctuation before their first CJK character.
@@ -70,6 +82,7 @@ TranslateDirectTextPointer:
     move.l  a0,-(sp)
     jsr     $000FD000
     addq.l  #4,sp
+    clr.w   ($00FF17FE).l
     move.w  (sp)+,($FF99DE).l
     move.w  (sp)+,($FFA77A).l
     move.w  (sp)+,($FF1800).l
