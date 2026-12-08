@@ -14,6 +14,9 @@ inline constexpr std::uint8_t kMaxFlightFrequency = 14;
 inline constexpr std::uint8_t kRouteFlagSuspended = 0x02;
 inline constexpr std::uint8_t kRouteFlagEstablished = 0x04;
 inline constexpr std::uint8_t kRouteFlagPendingUpdate = 0x80;
+inline constexpr std::int64_t kQuarterFullStipend = 200000;
+inline constexpr std::int64_t kQuarterStandardStipend = 100000;
+inline constexpr std::int64_t kMinimumCashBalance = 100000;
 
 struct City {
     std::uint16_t id{};
@@ -51,13 +54,14 @@ struct QuarterLedger {
     std::int64_t other{};
 };
 
-// These three auxiliary arrays mirror the three word-sized expense
-// accumulators read by CalcPlayerFinances in the disassembly.
+// The persistent AI bytes survive quarter initialization; transient bytes do not.
 struct FinanceInputs {
     std::array<std::uint16_t, 3> expense_table{};
     std::array<std::uint16_t, 3> ai_expense_table{};
-    std::uint16_t route_expense{};
+    std::array<std::uint8_t, 3> persistent_ai_parameters{};
+    std::array<std::uint8_t, 3> transient_ai_parameters{};
     std::uint32_t route_income{};
+    std::uint32_t route_expense{};
 };
 
 struct FinancialBreakdown {
@@ -108,6 +112,8 @@ Result purchase_aircraft(GameState& state, std::size_t player_index, std::uint16
 [[nodiscard]] FinancialBreakdown calculate_player_finances(const Player& player) noexcept;
 void record_financials(Player& player, std::int64_t revenue,
                        std::int64_t expenses, std::int64_t other);
+void initialize_quarter(Player& player, bool first_quarter,
+                        bool receives_full_stipend);
 void close_quarter(Player& player);
 void advance_month(GameState& state);
 
