@@ -11,27 +11,40 @@ int main() {
     state.players[0]->active = true;
     state.players[0]->cash = 1000;
 
-    const Route route{1, 2, 7, 4, false};
+    const Route route{1, 2, 7, 4, 250, 700, 0, kRouteFlagEstablished};
     assert(try_add_route(state, 0, route) == Result::Ok);
     assert(state.players[0]->routes.size() == 1U);
     assert(set_route_suspended(state, 0, 0, true) == Result::Ok);
-    assert(state.players[0]->routes[0].suspended);
+    assert(state.players[0]->routes[0].suspended());
     assert(set_route_suspended(state, 0, 0, false) == Result::Ok);
+    assert(!state.players[0]->routes[0].suspended());
     assert(remove_route(state, 0, 0) == Result::Ok);
     assert(state.players[0]->routes.empty());
 
-    assert(try_add_route(state, 0, Route{1, 2, 7, 15, false}) == Result::InvalidFrequency);
-    assert(try_add_route(state, 0, Route{1, 9, 7, 1, false}) == Result::InvalidCity);
-    assert(try_add_route(state, 0, Route{1, 2, 99, 1, false}) == Result::InvalidAircraft);
+    assert(try_add_route(state, 0, Route{1, 2, 7, 15}) == Result::InvalidFrequency);
+    assert(try_add_route(state, 0, Route{1, 9, 7, 1}) == Result::InvalidCity);
+    assert(try_add_route(state, 0, Route{1, 2, 99, 1}) == Result::InvalidAircraft);
     assert(purchase_aircraft(state, 0, 7) == Result::Ok);
     assert(state.players[0]->cash == 500);
     assert(purchase_aircraft(state, 0, 7) == Result::InsufficientFunds);
 
-    record_financials(*state.players[0], 800, 300, 20);
-    close_quarter(*state.players[0]);
-    assert(state.players[0]->previous_quarter.revenue == 800);
-    assert(state.players[0]->previous_quarter.expenses == 300);
-    assert(state.players[0]->current_quarter.revenue == 0);
+    Player& player = *state.players[0];
+    player.current_quarter.revenue = 800;
+    player.finance_inputs.expense_table = {100, 50, 25};
+    player.finance_inputs.ai_expense_table = {10, 20, 30};
+    player.finance_inputs.route_expense = 65;
+    player.finance_inputs.route_income = 200;
+    const FinancialBreakdown finances = calculate_player_finances(player);
+    assert(finances.income == 1000);
+    assert(finances.expenses == 300);
+    assert(finances.profit == 700);
+
+    record_financials(player, 100, 20, 5);
+    close_quarter(player);
+    assert(player.previous_quarter.revenue == 900);
+    assert(player.previous_quarter.expenses == 20);
+    assert(player.current_quarter.revenue == 0);
+    assert(player.approval == 100);
 
     advance_month(state);
     assert(state.month == 1U && state.quarter == 0U);
