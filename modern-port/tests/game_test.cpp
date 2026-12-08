@@ -25,6 +25,15 @@ int main() {
     character_stats.descriptor_field_offsets[1] = 0x39U;
     assert(!get_character_stat(character_stats, 0U, 1U).has_value());
 
+    // CharPairIndex uses upper*(upper-1)/2 + lower after sorting the pair.
+    assert(calculate_char_pair_index(0U, 1U, 32U).value() == 0U);
+    assert(calculate_char_pair_index(3U, 7U, 32U).value() == 24U);
+    assert(calculate_char_pair_index(7U, 3U, 32U).value() == 24U);
+    assert(!calculate_char_pair_index(4U, 4U, 32U).has_value());
+    assert(!calculate_char_pair_index(32U, 1U, 32U).has_value());
+    assert(get_route_revenue_class_index(0xA3U) == 10U);
+    assert(get_route_revenue_class_index(0x0FU) == 0U);
+
     // CalcRevenue mode 2: sum active city descriptor products, then cap by
     // the descriptor selected by the player's +$01 field.
     CalcRevenueMode2Inputs mode2_inputs{};
