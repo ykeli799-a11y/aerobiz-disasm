@@ -1,0 +1,175 @@
+# Instincts generated from https://github.com/ykeli799-a11y/aerobiz-disasm
+# Generated: 2026-12-08T11:26:53.443Z
+# Version: 2.0
+# NOTE: This file supplements (does not replace) any existing curated instincts.
+# High-confidence manually curated instincts should be preserved alongside these.
+
+---
+id: aerobiz-disasm-commit-conventional
+trigger: "when writing a commit message"
+confidence: 0.85
+domain: git
+source: repo-analysis
+source_repo: https://github.com/ykeli799-a11y/aerobiz-disasm
+---
+
+# Aerobiz Disasm Commit Conventional
+
+## Action
+
+Use conventional commit format with prefixes: feat, docs, chore, refactor
+
+## Evidence
+
+- 98 commits analyzed
+- Detected conventional commit pattern
+- Examples: docs: fix module category count (12 -> 13) in README, refactor: recategorize 191 util/ functions into proper categories (B-063)
+
+---
+id: aerobiz-disasm-commit-length
+trigger: "when writing a commit message"
+confidence: 0.6
+domain: git
+source: repo-analysis
+source_repo: https://github.com/ykeli799-a11y/aerobiz-disasm
+---
+
+# Aerobiz Disasm Commit Length
+
+## Action
+
+Write moderate-length commit messages (~61 characters)
+
+## Evidence
+
+- Average commit message length: 61 chars
+- Based on 98 commits
+
+---
+id: aerobiz-disasm-naming-files
+trigger: "when creating a new file"
+confidence: 0.8
+domain: code-style
+source: repo-analysis
+source_repo: https://github.com/ykeli799-a11y/aerobiz-disasm
+---
+
+# Aerobiz Disasm Naming Files
+
+## Action
+
+Use PascalCase naming convention
+
+## Evidence
+
+- Analyzed file naming patterns in repository
+- Dominant pattern: PascalCase
+
+---
+id: aerobiz-disasm-import-relative
+trigger: "when importing modules"
+confidence: 0.75
+domain: code-style
+source: repo-analysis
+source_repo: https://github.com/ykeli799-a11y/aerobiz-disasm
+---
+
+# Aerobiz Disasm Import Relative
+
+## Action
+
+Use relative imports for project files
+
+## Evidence
+
+- Import analysis shows relative import pattern
+- Example: import { x } from '../lib/x'
+
+---
+id: aerobiz-disasm-export-style
+trigger: "when exporting from a module"
+confidence: 0.7
+domain: code-style
+source: repo-analysis
+source_repo: https://github.com/ykeli799-a11y/aerobiz-disasm
+---
+
+# Aerobiz Disasm Export Style
+
+## Action
+
+Prefer named exports
+
+## Evidence
+
+- Export pattern analysis
+- Dominant style: named
+
+---
+id: aerobiz-disasm-test-separate
+trigger: "when writing tests"
+confidence: 0.8
+domain: testing
+source: repo-analysis
+source_repo: https://github.com/ykeli799-a11y/aerobiz-disasm
+---
+
+# Aerobiz Disasm Test Separate
+
+## Action
+
+Place tests in the tests/ or __tests__/ directory, mirroring src structure
+
+## Evidence
+
+- Separate test directory pattern detected
+- Tests live in dedicated test folders
+
+---
+id: aerobiz-disasm-workflow-feature-development
+trigger: "when implementing a new feature"
+confidence: 0.9
+domain: workflow
+source: repo-analysis
+source_repo: https://github.com/ykeli799-a11y/aerobiz-disasm
+---
+
+# Aerobiz Disasm Workflow Feature Development
+
+## Action
+
+Follow the feature-development workflow:
+1. Add feature implementation
+2. Add tests for feature
+3. Update documentation
+
+## Evidence
+
+- Workflow detected from commit patterns
+- Frequency: ~16x per month
+- Files: **/*.test.*, **/api/**
+
+---
+id: aerobiz-disasm-workflow-refactoring
+trigger: "when refactoring code"
+confidence: 0.7
+domain: workflow
+source: repo-analysis
+source_repo: https://github.com/ykeli799-a11y/aerobiz-disasm
+---
+
+# Aerobiz Disasm Workflow Refactoring
+
+## Action
+
+Follow the refactoring workflow:
+1. Ensure tests pass before refactor
+2. Refactor code structure
+3. Verify tests still pass
+
+## Evidence
+
+- Workflow detected from commit patterns
+- Frequency: ~4x per month
+- Files: src/**/*
+
