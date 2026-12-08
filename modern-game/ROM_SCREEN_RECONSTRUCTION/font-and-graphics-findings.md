@@ -19,9 +19,16 @@ The Chinese ROM differs from the original ROM at 142,765 byte positions. The ori
 - End offset (exclusive): `0x0C8CC0`.
 - Length: `27,840` bytes (`0x6CC0`).
 - The match is unique in the supplied Chinese ROM.
-- The provided font file must be preserved as opaque binary data until the text renderer's actual glyph packing, tile order, and character-index mapping are confirmed. A speculative 4bpp contact sheet is not evidence of correct glyph decoding.
+- The existing Chinese text renderer at `$0FD000` confirms the format: **16×16 pixels, 1bpp, 32 bytes per glyph**. Each glyph is stored as four 8×8 blocks in the order top-left, top-right, bottom-left, bottom-right. The renderer calculates a glyph offset from its character code relative to `$8140`, multiplied by 32. A 4bpp Genesis tile decoder is therefore the wrong decoder for this font bank.
 
 ## Reproducible extraction
+
+The renderer and format are documented in `disasm/modules/68k/text/ChineseTextRenderer.asm` and `localization/zh_TW/FONT_AND_RENDERING_ANALYSIS.md`. The glyph sheet utility decodes the confirmed 16×16 1bpp quadrant order:
+
+```bash
+python tools/extract_zh_glyph_sheet.py --font /path/to/original_font.bin --output build/zh_glyphs.png --columns 12 --scale 3
+```
+
 
 Use the new utility:
 
