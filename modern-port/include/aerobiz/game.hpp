@@ -39,6 +39,12 @@ struct CharacterStatLookupData {
     const CharacterStatLookupData& data, std::size_t player_index,
     std::size_t stat_type_index) noexcept;
 
+// CalcRevenue ($0092BC) common tail after its mode-specific accumulator.
+// Reproduces unsigned 32-bit multiply/divide stages and signed frame/3.
+[[nodiscard]] std::uint32_t finalize_calc_revenue(
+    std::uint32_t mode_scaled_accumulator, std::uint16_t flight_parameter,
+    std::int16_t frame_counter) noexcept;
+
 // ManageRouteSlots ($0112EE) returns a selected slot index or 0xFF on cancel.
 // RunPlayerTurn ($00D6BE) routes slots 0-3 to ProcessPlayerTurnAction and
 // slot 4+ to the separate handler at $00E8AA.
