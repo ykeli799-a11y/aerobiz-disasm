@@ -50,3 +50,9 @@ See [ROM_REFERENCE_BASELINE.md](ROM_REFERENCE_BASELINE.md) for verified ROM hash
 
 The first screen reconstruction target is the original main gameplay/menu screen. Its resource pointers, tile dimensions, player-info panel coordinates, five-item menu behavior, and supporting disassembly functions are documented in [main-game-menu.md](ROM_SCREEN_RECONSTRUCTION/main-game-menu.md). This is the implementation checklist; do not design a replacement UI.
 
+
+
+## Verified Chinese font asset
+
+The supplied `original_font.bin` is byte-for-byte present at ROM `$0C2000` in the verified Traditional Chinese reference ROM. Its actual 16×16 1bpp glyph layout and extraction tools are documented in [font-and-graphics-findings.md](ROM_SCREEN_RECONSTRUCTION/font-and-graphics-findings.md). Do not decode this bank as 4bpp Genesis tiles.
+
