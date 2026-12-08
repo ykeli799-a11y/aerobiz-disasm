@@ -274,3 +274,23 @@ The original routine performs a two-stage byte lookup:
 4. Return the byte as an unsigned value.
 
 The modern core now exposes this as CharacterStatLookupData and get_character_stat. The data model keeps the 89 descriptor offsets separate from the four 0x39-byte player character records. Invalid player/stat indices and descriptor offsets outside the record return std::nullopt; these are defensive host-side bounds checks, not original-game branches. The disassembly does not justify assigning gameplay names to individual descriptor indices yet.
+
+
+## CalcRevenue common final scaling ($009530-$00957A)
+
+The three mode branches converge at $009530 with their mode-specific value in
+D4. The common tail is now isolated as `finalize_calc_revenue`:
+
+1. Unsigned divide the mode-scaled accumulator by 50.
+2. Multiply by the third CalcRevenue argument (the caller-supplied flight/count
+   factor), retaining the low 32 bits as `Multiply32` does, then unsigned
+   divide by 100.
+3. Sign-extend global frame counter `$FF0006`, signed-divide by 3 (truncate
+   toward zero), add 30.
+4. Multiply the prior result by that time ramp, retain the low 32 bits, and
+   unsigned-divide by 100.
+
+This models only the shared tail. It does not claim to calculate the mode 0/1
+route-table lookups or mode 2 city accumulation, which remain separate inputs
+to this function. The frame counter is represented as an explicit argument so
+the core has no hidden emulated-RAM dependency.
