@@ -1,6 +1,7 @@
 #include "aerobiz/game.hpp"
 
 #include <algorithm>
+#include <cstddef>
 
 namespace aerobiz {
 namespace {
@@ -42,7 +43,9 @@ Result set_route_suspended(GameState& state, std::size_t player_index,
     Player* player = get_player(state, player_index);
     if (player == nullptr || !player->active) return Result::InactivePlayer;
     if (route_index >= player->routes.size()) return Result::RouteNotFound;
-    player->routes[route_index].suspended = suspended;
+    Route& route = player->routes[route_index];
+    if (suspended) route.status_flags |= kRouteFlagSuspended;
+    else route.status_flags &= static_cast<std::uint8_t>(~kRouteFlagSuspended);
     return Result::Ok;
 }
 
@@ -68,6 +71,20 @@ Result purchase_aircraft(GameState& state, std::size_t player_index, std::uint16
     return Result::Ok;
 }
 
+FinancialBreakdown calculate_player_finances(const Player& player) noexcept {
+    // Mirrors CalcPlayerFinances: expense tables + player quarter expense
+    // + route expense; income is player quarter income + route income.
+    std::int64_t expenses = player.finance_inputs.route_expense;
+    for (const std::uint16_t value : player.finance_inputs.expense_table)
+        expenses += value;
+    for (const std::uint16_t value : player.finance_inputs.ai_expense_table)
+        expenses += value;
+
+    const std::int64_t income =
+        player.current_quarter.revenue + player.finance_inputs.route_income;
+    return {income, expenses, income - expenses};
+}
+
 void record_financials(Player& player, std::int64_t revenue,
                        std::int64_t expenses, std::int64_t other) {
     player.current_quarter.revenue += revenue;
@@ -78,6 +95,8 @@ void record_financials(Player& player, std::int64_t revenue,
 void close_quarter(Player& player) {
     player.previous_quarter = player.current_quarter;
     player.current_quarter = {};
+    player.finance_inputs = {};
+    player.approval = 100;
 }
 
 void advance_month(GameState& state) {
