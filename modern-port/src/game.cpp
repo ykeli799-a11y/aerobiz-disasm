@@ -69,6 +69,46 @@ std::uint16_t calculate_aircraft_slot_forecast(
     return static_cast<std::uint16_t>(forecast);
 }
 
+PlayerProfitabilityForecast calculate_player_profitability_forecast(
+    const PlayerProfitabilityForecastInputs& inputs,
+    std::int16_t frame_counter) noexcept {
+    PlayerProfitabilityForecast result{};
+
+    // Phase 1: 89 stat/city rows; disabled rows and zero-popularity cities skip.
+    for (const CityProfitabilityEntry& city : inputs.cities) {
+        if (!city.enabled || city.city_popularity == 0U) continue;
+        const std::uint16_t contribution = calculate_city_stat_forecast(
+            city.descriptor_quality, city.city_popularity, city.stat_value, frame_counter);
+        result.expense_tab_a[0] = static_cast<std::uint16_t>(
+            result.expense_tab_a[0] + contribution);
+    }
+
+    // Phase 2: up to seven occupied aircraft slots; no minimum clamp in the original.
+    for (const AircraftProfitabilitySlot& slot : inputs.aircraft_slots) {
+        if (!slot.occupied) continue;
+        const std::uint16_t contribution = calculate_aircraft_slot_forecast(
+            slot.descriptor_scale, slot.stat_value, frame_counter);
+        result.expense_tab_a[1] = static_cast<std::uint16_t>(
+            result.expense_tab_a[1] + contribution);
+    }
+
+    // Phase 3: four active $FF0338 entries. Their +$04 word is incremented,
+    // and the same contribution is accumulated in $FF0290[player]+$04.
+    for (std::size_t index = 0; index < inputs.route_entries.size(); ++index) {
+        const RouteProfitabilityEntry& entry = inputs.route_entries[index];
+        result.route_entry_values[index] = entry.accumulated_value;
+        if (!entry.active) continue;
+        const std::uint16_t contribution = calculate_route_slot_cost_contribution(
+            entry.descriptor_quality, entry.stat_value);
+        result.route_entry_values[index] = static_cast<std::uint16_t>(
+            result.route_entry_values[index] + contribution);
+        result.expense_tab_a[2] = static_cast<std::uint16_t>(
+            result.expense_tab_a[2] + contribution);
+    }
+
+    return result;
+}
+
 bool add_route(GameState& state, std::size_t player_index, const Route& route) {
     return try_add_route(state, player_index, route) == Result::Ok;
 }
