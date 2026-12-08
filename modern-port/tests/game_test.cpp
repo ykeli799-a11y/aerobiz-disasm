@@ -29,11 +29,13 @@ int main() {
     assert(calculate_city_stat_forecast(9U, 10U, 8U, 0) == 7U);
     assert(calculate_city_stat_forecast(100U, 0U, 8U, 120) == 0U);
     assert(calculate_city_stat_forecast(100U, 10U, 8U, 300) == 325U);
+    assert(calculate_city_stat_forecast(255U, 255U, 255U, 0) == 4913U);
 
     // AnalyzeRouteProfit phase 2 aircraft-slot forecast.
     assert(calculate_aircraft_slot_forecast(0U, 9U, 0) == 60U);
     assert(calculate_aircraft_slot_forecast(10U, 9U, 0) == 90U);
     assert(calculate_aircraft_slot_forecast(10U, 9U, 300) == 390U);
+    assert(calculate_aircraft_slot_forecast(255U, 255U, 0) == 1459U);
 
     // Combined first three AnalyzeRouteProfit phases for one player.
     PlayerProfitabilityForecastInputs forecast_inputs{};
