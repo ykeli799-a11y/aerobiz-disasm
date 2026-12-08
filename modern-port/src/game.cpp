@@ -29,6 +29,12 @@ decode_scenario_menu_selection(std::uint16_t packed_word) noexcept {
     return ScenarioMenuSelection{stat_index, variant};
 }
 
+TurnActionPath classify_player_turn_action(std::uint8_t action_code) noexcept {
+    if (action_code == 0xFFU) return TurnActionPath::Finished;
+    if (action_code < 4U) return TurnActionPath::Interactive;
+    return TurnActionPath::Alternate;
+}
+
 bool add_route(GameState& state, std::size_t player_index, const Route& route) {
     return try_add_route(state, player_index, route) == Result::Ok;
 }
