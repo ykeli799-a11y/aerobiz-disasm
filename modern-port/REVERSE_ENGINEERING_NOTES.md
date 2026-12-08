@@ -225,3 +225,12 @@
 - 時間倍率為 signed frame_counter / 3 + 30；乘上前述中間值後除以 100，預測值最低為 1。
 - 本次移植的是單一項目的算式，尚未移植 89 項 × 4 玩家掃描、$FF8824 活躍旗標讀取及 $FF0290 累加器寫入。
 - 測試涵蓋一般值、品質因子下限、非活躍城市與時間倍率增長。
+
+
+## AnalyzeRouteProfit 第 2 階段：單一機隊欄位預測公式已移植
+
+- 新增 `calculate_aircraft_slot_forecast`，對應每位玩家最多 7 個機隊欄位中的單筆有效項目。
+- 原組譯讀取 stat descriptor[+$03]，加上 20，再乘以 (GetCharStat + 1)。
+- 套用與第 1 階段相同的時間倍率：signed frame_counter / 3 + 30，最後除以 100。
+- 本次只移植單筆公式；尚未移植 BitFieldSearch、七個欄位掃描及對 $FF0290[player]+$02 的累加。
+- 測試涵蓋 descriptor 基礎值、額外縮放與時間倍率增長。
