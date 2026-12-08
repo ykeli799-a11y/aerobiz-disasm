@@ -149,3 +149,12 @@
 - 目前 C++ `Route` 使用較方便的高階欄位（16-bit 城市 ID、16-bit 機型 ID、票價、收入等），並非原版 RAM record 的逐 byte 對應。
 - 在完成每個 offset 的核對前，不應把 C++ `Route` 宣稱為可直接序列化回原版航線資料；後續需要分離 `RouteRecord`（原版相容資料）與遊戲邏輯用的高階 Route view。
 
+
+
+## 航線記錄 +$03：語意暫不命名
+- `GetRouteSlotDetails ($02037C)` 會讀取航線記錄 +$03，並用它作為隨機選取／數量上限的依據。
+- `CalcRevenue ($0092BC)` 的 mode 0/1 計算也會讀取 route +$03，參與評分乘數。
+- 因此目前只能確認它是重要的 byte 欄位，不能單憑其中一個呼叫點將它命名為「每週班次」或「航班頻率」。
+- C++ 的 `OriginalRouteRecord` 已將存取名稱改為中性的 `parameter_03()`，避免錯誤語意滲入規則層。
+- 原版每玩家 route array stride 為 $320；40 筆 × $14 bytes = $320，已加入編譯期檢查。
+- 記錄中未確認的 bytes 保留原值；修改已確認欄位不會破壞未知資料。
