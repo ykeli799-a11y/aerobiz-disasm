@@ -1,6 +1,6 @@
 ; ============================================================================
-; CalcRevenue -- Accumulate total route revenue for a player scaled by flight frequency, popularity, and ticket price
-; Called: ?? times.
+; CalcRevenue -- Mode-dependent player revenue estimator using route records, city/stat data, and scaling inputs
+; The exact economic meaning of each mode and lookup table is not fully decoded.
 ; 704 bytes | $0092BC-$00957B
 ; ============================================================================
 CalcRevenue:                                                  ; $0092BC
