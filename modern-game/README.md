@@ -44,8 +44,8 @@ ctest --test-dir build --output-on-failure
 
 This is a simulation-core milestone, not yet a playable graphical game. The current economic formulas are intentionally new and tunable; they are not claimed to reproduce the original ROM.
 
-## Visual-first prototype
+## Visual reconstruction status
 
-An interactive landscape web-screen prototype is available in [web-preview](web-preview/). It includes a world map, selectable cities, route drawing/creation, top-bar quarter and cash display, and management tabs. It is a visual interaction prototype; its placeholder quarter settlement is not yet connected to the C++ simulation core.
+The old [web-preview](web-preview/) airline dashboard is a disposable prototype and is **not** the accepted game UI. Do not extend its tabs, layout, or invented map presentation.
 
-GitHub Actions publishes this folder to GitHub Pages when it is enabled for the repository. Check the **Publish playable web preview** workflow for the deployment URL and status.
+The current visual work is driven by the original ROM and the verified Traditional Chinese ROM. The pre-game `NEW GAME / CONTINUE` menu has been captured at native 256×224 and matched pixel-for-pixel against the saved original reference. The next target is the actual NEW GAME confirmation/setup flow, followed by the in-game map/player panel and the separate management command menu. See [ROM_REFERENCE_BASELINE.md](ROM_REFERENCE_BASELINE.md) for verified addresses, capture results, and input tracing.
