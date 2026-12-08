@@ -31,6 +31,10 @@ decode_scenario_menu_selection(std::uint16_t packed_word) noexcept;
 // slot 4+ to the separate handler at $00E8AA.
 enum class RouteSlotPath { Interactive, Alternate, Finished };
 [[nodiscard]] RouteSlotPath classify_route_slot_result(std::uint8_t slot_result) noexcept;
+// AnalyzeRouteProfit phase 3: descriptor[+1] * (stat + 1), divided by four,
+// with a minimum contribution of one.
+[[nodiscard]] std::uint16_t calculate_route_slot_cost_contribution(
+    std::uint8_t descriptor_quality, std::uint8_t stat_value) noexcept;
 
 struct City {
     std::uint16_t id{};
