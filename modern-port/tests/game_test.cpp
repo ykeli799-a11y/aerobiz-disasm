@@ -12,6 +12,12 @@ int main() {
     assert(!decode_scenario_menu_selection(0xFFFEU).has_value());
     assert(!decode_scenario_menu_selection(0x080BU).has_value());
 
+    assert(classify_player_turn_action(0U) == TurnActionPath::Interactive);
+    assert(classify_player_turn_action(3U) == TurnActionPath::Interactive);
+    assert(classify_player_turn_action(4U) == TurnActionPath::Alternate);
+    assert(classify_player_turn_action(0xFEU) == TurnActionPath::Alternate);
+    assert(classify_player_turn_action(0xFFU) == TurnActionPath::Finished);
+
     GameState state{};
     state.cities = {{1, "A"}, {2, "B"}};
     state.aircraft = {{7, "Test aircraft", 500}};
