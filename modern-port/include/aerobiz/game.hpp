@@ -26,6 +26,19 @@ struct ScenarioMenuSelection {
 [[nodiscard]] std::optional<ScenarioMenuSelection>
 decode_scenario_menu_selection(std::uint16_t packed_word) noexcept;
 
+// Exact GetCharStat ($009D92) lookup inputs. Each stat descriptor stores a
+// character-record byte offset; each player record is 0x39 bytes.
+inline constexpr std::size_t kCharacterStatCount = 89;
+inline constexpr std::size_t kCharacterRecordSize = 0x39;
+struct CharacterStatLookupData {
+    std::array<std::uint8_t, kCharacterStatCount> descriptor_field_offsets{};
+    std::array<std::array<std::uint8_t, kCharacterRecordSize>, kPlayerCount>
+        player_character_records{};
+};
+[[nodiscard]] std::optional<std::uint8_t> get_character_stat(
+    const CharacterStatLookupData& data, std::size_t player_index,
+    std::size_t stat_type_index) noexcept;
+
 // ManageRouteSlots ($0112EE) returns a selected slot index or 0xFF on cancel.
 // RunPlayerTurn ($00D6BE) routes slots 0-3 to ProcessPlayerTurnAction and
 // slot 4+ to the separate handler at $00E8AA.
