@@ -111,3 +111,26 @@ The next input is based on the actual disassembly, not guesswork:
 - The capture workflow therefore now sends B at frame `9600+4`, saves frames 10,200 and 12,000, and then tests Start at frame `13200+4` to reveal the next setup state.
 
 The B-button transition has not yet been visually verified. Its next capture must be inspected before naming the resulting screen as scenario setup or the in-game main screen.
+
+
+## Three distinct menu/screen layers — disassembly correction
+
+Do not collapse these three similarly named routines into one screen:
+
+1. **Pre-game title menu — `RenderMainMenu`**, called by `GameSetup2` at `$03CA4E`. This is the world-map backdrop with `NEW GAME` and `CONTINUE`. It is the exact 256×224 screenshot verified above.
+2. **In-game base screen — `RunMainMenu`** at `$01B91A`. It draws the two header/footer tile rows, calls `RenderDisplayBuffer` for the world/route map, and calls `ShowPlayerInfo` for the active company panel.
+3. **In-game management command menu — `RunGameMenu`** at `$016F9E`. It loads its own background descriptor at `$04C976`, menu tile block at `$04C996`, decompresses logo/portrait tiles from `$04D096`, and shows the menu string table at `$047A5E`.
+
+The `RunGameMenu` selection loop has five real destinations, dispatched by its jump table:
+
+| Selection | Destination |
+|---:|---|
+| 0 | Aircraft |
+| 1 | Routes |
+| 2 | Staff / character relations |
+| 3 | Finance |
+| 4 | End turn |
+
+The initial cursor is set to item 4 (End turn). The menu selection is read by `SelectMenuItem` and dispatched through the five-entry table at `$0170E0`. Dedicated screens are not permanent tabs; they are entered from this menu and return to the base game screen.
+
+This establishes the visual reconstruction sequence after NEW GAME: capture the scenario/player setup, then the in-game base screen (`RunMainMenu`), then the management command menu (`RunGameMenu`) and its dedicated destinations. The first screenshot above is only the pre-game title menu.
