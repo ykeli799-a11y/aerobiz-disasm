@@ -69,3 +69,9 @@
 - `CalcRevenue ($0092BC)` 的三個參數及 mode 0／1／其他分支、航線記錄基址、每筆 20-byte 記錄、狀態 bit 與時間倍率已補充到查核筆記。
 - 原版 route 是 40 筆、每筆 $14 bytes；目前 C++ Route 是高階邏輯模型，並非原版記憶體布局。後續需要另建原版相容 RouteRecord，再轉成邏輯 view。
 
+## C++ 核心新增：原版航線記錄相容殼
+- 新增 `OriginalRouteRecord`，固定 0x14 bytes，對應原版每位玩家 40 筆航線記錄。
+- 目前只公開已由組譯碼確認的欄位：起點索引 +0、目的地索引 +1、packed 機型欄位 +2、頻率欄位 +3、狀態 byte +$0A。
+- 增加暫停 bit 與 pending-update bit 的讀取方法，並加入 byte offset 單元測試。
+- 原本的高階 `Route` 尚未移除；兩者目前分開，避免把未核對欄位硬塞入原版記錄。下一步要逐欄確認其餘 offsets，再建立 raw record 到邏輯 Route 的轉換。
+
