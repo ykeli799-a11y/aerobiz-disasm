@@ -54,38 +54,43 @@ footer{height:27px;flex:none;background:#101f35;border-top:1px solid #62798b;dis
 <script>
 "use strict";
 const cities=[
-{id:"NYC",n:"紐約",x:190,y:155,pop:"8,300,000",demand:"極高"},{id:"LAX",n:"洛杉磯",x:125,y:180,pop:"3,900,000",demand:"高"},
-{id:"LON",n:"倫敦",x:420,y:112,pop:"7,500,000",demand:"極高"},{id:"PAR",n:"巴黎",x:444,y:133,pop:"2,200,000",demand:"極高"},
-{id:"FRA",n:"法蘭克福",x:466,y:116,pop:"650,000",demand:"高"},{id:"DXB",n:"杜拜",x:548,y:205,pop:"1,100,000",demand:"高"},
-{id:"TYO",n:"東京",x:755,y:165,pop:"11,800,000",demand:"極高"},{id:"HKG",n:"香港",x:715,y:220,pop:"5,300,000",demand:"極高"},
-{id:"SIN",n:"新加坡",x:672,y:305,pop:"2,400,000",demand:"高"},{id:"SYD",n:"雪梨",x:792,y:386,pop:"3,200,000",demand:"高"},
-{id:"RIO",n:"里約熱內盧",x:260,y:355,pop:"5,000,000",demand:"中"},{id:"CAI",n:"開羅",x:505,y:205,pop:"5,000,000",demand:"高"}];
+{id:"NYC",n:"紐約",x:190,y:155,lat:40.7128,lon:-74.006,market:96,pop:"8,300,000",demand:"極高"},{id:"LAX",n:"洛杉磯",x:125,y:180,lat:34.0522,lon:-118.2437,market:82,pop:"3,900,000",demand:"高"},
+{id:"LON",n:"倫敦",x:420,y:112,lat:51.5072,lon:-0.1276,market:94,pop:"7,500,000",demand:"極高"},{id:"PAR",n:"巴黎",x:444,y:133,lat:48.8566,lon:2.3522,market:90,pop:"2,200,000",demand:"極高"},
+{id:"FRA",n:"法蘭克福",x:466,y:116,lat:50.1109,lon:8.6821,market:84,pop:"650,000",demand:"高"},{id:"DXB",n:"杜拜",x:548,y:205,lat:25.2048,lon:55.2708,market:87,pop:"1,100,000",demand:"高"},
+{id:"TYO",n:"東京",x:755,y:165,lat:35.6762,lon:139.6503,market:99,pop:"11,800,000",demand:"極高"},{id:"HKG",n:"香港",x:715,y:220,lat:22.3193,lon:114.1694,market:93,pop:"5,300,000",demand:"極高"},
+{id:"SIN",n:"新加坡",x:672,y:305,lat:1.3521,lon:103.8198,market:86,pop:"2,400,000",demand:"高"},{id:"SYD",n:"雪梨",x:792,y:386,lat:-33.8688,lon:151.2093,market:81,pop:"3,200,000",demand:"高"},
+{id:"RIO",n:"里約熱內盧",x:260,y:355,lat:-22.9068,lon:-43.1729,market:70,pop:"5,000,000",demand:"中"},{id:"CAI",n:"開羅",x:505,y:205,lat:30.0444,lon:31.2357,market:78,pop:"5,000,000",demand:"高"}];
 const $=id=>document.getElementById(id);const city=id=>cities.find(c=>c.id===id);
-let selected="TYO",origin=null,tab="world",cash=12000000,quarter=1,year=1983,aircraft=2,lastRevenue=0,lastCost=0;
-let routes=[{from:"TYO",to:"HKG",fare:320,weekly:7}];
+let selected="TYO",origin=null,tab="world",cash=12000000,quarter=1,year=1983,lastRevenue=0,lastCost=0;
+const models={737:{name:"波音 737-200",seats:115,range:3500,price:4200000,flightCost:18000,maintenance:90000},dc10:{name:"DC-10",seats:250,range:9500,price:12500000,flightCost:42000,maintenance:180000}};
+let fleet={737:2,dc10:0};
+let routes=[{from:"TYO",to:"HKG",fare:320,weekly:7,model:"737"}];
 const SAVE_KEY="aerobiz-modern-preview-v1";
 function saveGame(){
- try{localStorage.setItem(SAVE_KEY,JSON.stringify({version:1,cash,quarter,year,aircraft,lastRevenue,lastCost,routes,selected,origin,tab}));}
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify({version:2,cash,quarter,year,fleet,lastRevenue,lastCost,routes,selected,origin,tab}));}
  catch(error){console.warn("自動存檔失敗：",error);}
 }
 function loadGame(){
  try{
   const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;
   const data=JSON.parse(raw);
-  if(data.version!==1||!Array.isArray(data.routes))return;
+  if((data.version!==1&&data.version!==2)||!Array.isArray(data.routes))return;
   if(Number.isFinite(data.cash))cash=data.cash;
   if(Number.isInteger(data.quarter)&&data.quarter>=1&&data.quarter<=4)quarter=data.quarter;
   if(Number.isInteger(data.year))year=data.year;
-  if(Number.isInteger(data.aircraft)&&data.aircraft>=0)aircraft=data.aircraft;
+  if(data.version===2&&data.fleet&&Number.isInteger(data.fleet["737"])&&Number.isInteger(data.fleet.dc10)&&data.fleet["737"]>=0&&data.fleet.dc10>=0)fleet=data.fleet;
   if(Number.isFinite(data.lastRevenue))lastRevenue=data.lastRevenue;
   if(Number.isFinite(data.lastCost))lastCost=data.lastCost;
-  routes=data.routes.filter(r=>city(r.from)&&city(r.to)&&r.from!==r.to);
+  routes=data.routes.filter(r=>city(r.from)&&city(r.to)&&r.from!==r.to&&models[r.model]);
   if(city(data.selected))selected=data.selected;
   if(data.origin===null||city(data.origin))origin=data.origin;
   if(["world","routes","fleet","finance","rivals"].includes(data.tab))tab=data.tab;
  }catch(error){console.warn("讀取存檔失敗：",error);}
 }
 function money(v){return "$"+Math.round(v).toLocaleString("en-US")}
+function distanceKm(a,b){const rad=v=>v*Math.PI/180;const dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon);const h=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return Math.round(6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h)))}
+function fleetCount(){return fleet["737"]+fleet.dc10}
+function availablePlane(model){const used=routes.filter(r=>r.model===model).length;return fleet[model]-used}
 function toast(s){$("toast").textContent=s;$("toast").style.display="block";window.clearTimeout(toast.timer);toast.timer=window.setTimeout(()=>$("toast").style.display="none",2200)}
 function drawMap(){
  $("citiesLayer").innerHTML=cities.map(c=>'<g class="city '+(c.id===selected?'selected':'')+'" data-id="'+c.id+'"><circle cx="'+c.x+'" cy="'+c.y+'" r="5.5"/><text x="'+(c.x+8)+'" y="'+(c.y-8)+'">'+c.n+'</text></g>').join("");
@@ -93,7 +98,7 @@ function drawMap(){
  document.querySelectorAll(".city").forEach(g=>g.addEventListener("click",()=>{selected=g.dataset.id;drawMap();render()}));
 }
 function updateHeader(){$("period").textContent=year+" · Q"+quarter;$("cash").textContent=money(cash);saveGame()}
-function stats(){$("companyStats").innerHTML='<div class="rowline"><span>機隊數量</span><strong>'+aircraft+' 架</strong></div><div class="rowline"><span>營運航線</span><strong>'+routes.length+' 條</strong></div><div class="rowline"><span>季度聲望</span><strong>62 / 100</strong></div>'}
+function stats(){$("companyStats").innerHTML='<div class="rowline"><span>機隊數量</span><strong>'+fleetCount()+' 架</strong></div><div class="rowline"><span>可用 737</span><strong>'+availablePlane("737")+' 架</strong></div><div class="rowline"><span>可用 DC-10</span><strong>'+availablePlane("dc10")+' 架</strong></div><div class="rowline"><span>營運航線</span><strong>'+routes.length+' 條</strong></div>'}
 function setActions(html){$("actions").innerHTML=html}
 function render(){
  updateHeader();stats();const c=city(selected);let html="";
@@ -106,37 +111,39 @@ function render(){
   $("hint").textContent=origin?"目前起點："+city(origin).n+"。選擇目的地後建立航線。":"選擇地圖上的城市，查看市場資料並規劃航線。";
  }else if(tab==="routes"){
   $("sideTitle").textContent="航線管理";
-  $("info").innerHTML=routes.length?routes.map((r,i)=>'<div class="item"><strong>航線 '+(i+1)+'｜'+city(r.from).n+' ⇄ '+city(r.to).n+'</strong><div class="rowline"><span>每週班次</span><strong>'+r.weekly+' 班</strong></div><div class="rowline"><span>平均票價</span><strong>'+money(r.fare)+'</strong></div><div class="rowline"><span>航線狀態</span><strong>營運中</strong></div><button data-remove="'+i+'">停止營運</button></div>').join(""):'<p>目前沒有營運航線。請回到世界地圖建立第一條航線。</p>';
+  $("info").innerHTML=routes.length?routes.map((r,i)=>'<div class="item"><strong>航線 '+(i+1)+'｜'+city(r.from).n+' ⇄ '+city(r.to).n+'</strong><div class="rowline"><span>每週班次</span><strong>'+r.weekly+' 班</strong></div><div class="rowline"><span>平均票價</span><strong>'+money(r.fare)+'</strong></div><div class="rowline"><span>飛機／航程</span><strong>'+models[r.model].name+'｜'+distanceKm(city(r.from),city(r.to)).toLocaleString()+' km</strong></div><div class="rowline"><span>航線狀態</span><strong>營運中</strong></div><button data-remove="'+i+'">停止營運</button></div>').join(""):'<p>目前沒有營運航線。請回到世界地圖建立第一條航線。</p>';
   document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{const r=routes.splice(Number(b.dataset.remove),1)[0];drawMap();render();toast("已停止 "+city(r.from).n+" — "+city(r.to).n+" 航線")});
   setActions('<button id="nextQuarter">結算下一季度 ▶</button>');$("hint").textContent="航線會在每季度產生收入與營運成本。";
  }else if(tab==="fleet"){
   $("sideTitle").textContent="機隊管理";
-  $("info").innerHTML='<div class="rowline"><span>現有機隊</span><strong>'+aircraft+' 架</strong></div><div class="item"><strong>波音 737-200</strong><p>短中程客機｜航程 3,500 km｜座位 115｜購入價格 $4,200,000</p><button id="buy737">購買一架</button></div><div class="item"><strong>DC-10</strong><p>廣體客機｜航程 9,500 km｜座位 250｜購入價格 $12,500,000</p><button id="buyDc">購買一架</button></div>';
-  setActions('<button id="nextQuarter">結算下一季度 ▶</button>');$("buy737").onclick=()=>buyPlane(4200000);$("buyDc").onclick=()=>buyPlane(12500000);$("hint").textContent="購買飛機會立即扣除公司資金。";
- }else if(tab==="finance"){
-  $("sideTitle").textContent="季度財務報表";
-  $("info").innerHTML='<div class="rowline"><span>最近季度收入</span><strong>'+money(lastRevenue)+'</strong></div><div class="rowline"><span>最近季度成本</span><strong>'+money(lastCost)+'</strong></div><div class="rowline"><span>最近季度損益</span><strong>'+(lastRevenue-lastCost>=0?"+":"")+money(lastRevenue-lastCost)+'</strong></div><div class="rowline"><span>目前公司資金</span><strong>'+money(cash)+'</strong></div><p>收入與成本依目前航線數及機隊規模計算。此階段為可操作原型的示範經濟模型。</p>';
-  setActions('<button id="nextQuarter">結算並進入下一季度 ▶</button>');$("hint").textContent="每次結算將更新收入、支出與公司資金。";
- }else{
-  $("sideTitle").textContent="競爭情報";
-  $("info").innerHTML='<div class="item"><strong>環球航空</strong><div class="rowline"><span>市場佔有率</span><strong>28%</strong></div><div class="rowline"><span>主要基地</span><strong>倫敦</strong></div><div class="rowline"><span>策略</span><strong>積極擴張</strong></div></div><div class="item"><strong>太平洋航空</strong><div class="rowline"><span>市場佔有率</span><strong>21%</strong></div><div class="rowline"><span>主要基地</span><strong>東京</strong></div><div class="rowline"><span>策略</span><strong>亞洲航線</strong></div></div><p>競爭者資料目前為原型設定。後續將加入對手航線、票價與市場爭奪。</p>';
-  setActions('<button id="nextQuarter">下一季度 ▶</button>');$("hint").textContent="競爭情報將用於評估市場與航線布局。";
- }
- const next=$("nextQuarter");if(next)next.onclick=advanceQuarter;
-}
-function createRoute(){
+  $("info").innerHTML='<div class="rowline"><span>現有機隊</span><strong>'+fleetCount()+' 架</strong></div><div class="item"><strong>波音 737-200</strong><p>短中程客機｜航程 3,500 km｜座位 115｜現有 '+fleet["737"]+' 架｜可用 '+availablePlane("737")+' 架｜購入價格 $4,200,000</p><button id="buy737">購買一架</button></div><div class="item"><strong>DC-10</strong><p>廣體客機｜航程 9,500 km｜座位 250｜現有 '+fleet.dc10+' 架｜可用 '+availablePlane("dc10")+' 架｜購入價格 $12,500,000</p><button id="buyDc">購買一架</button></div>';function createRoute(){
  if(!origin){toast("請先設定航線起點");return}
  if(origin===selected){toast("起點與目的地不能相同");return}
  if(routes.some(r=>(r.from===origin&&r.to===selected)||(r.from===selected&&r.to===origin))){toast("這條航線已經存在");return}
- routes.push({from:origin,to:selected,fare:320,weekly:7});const a=city(origin),b=city(selected);origin=null;drawMap();render();toast("已建立航線："+a.n+" — "+b.n);
+ const km=distanceKm(city(origin),city(selected));
+ const model=availablePlane("737")>0&&km<=models["737"].range?"737":availablePlane("dc10")>0&&km<=models.dc10.range?"dc10":null;
+ if(!model){toast("沒有可用且航程足夠的飛機（距離 "+km.toLocaleString()+" km）");return}
+ routes.push({from:origin,to:selected,fare:Math.max(80,Math.round(km*0.12)),weekly:7,model});
+ const a=city(origin),b=city(selected);origin=null;drawMap();render();toast("航線建立："+a.n+" — "+b.n+"｜"+km.toLocaleString()+" km｜"+models[model].name);
 }
-function buyPlane(price){if(cash<price){toast("資金不足，無法購買");return}cash-=price;aircraft++;render();toast("購買完成，機隊增加一架")}
+function buyPlane(model){
+ const plane=models[model];if(!plane){toast("飛機型號錯誤");return}
+ if(cash<plane.price){toast("資金不足，無法購買");return}
+ cash-=plane.price;fleet[model]++;render();toast("購買完成："+plane.name);
+}
 function advanceQuarter(){
- lastRevenue=routes.reduce((sum,r)=>sum+185000,0);lastCost=routes.length*92000+aircraft*38000;cash+=lastRevenue-lastCost;
- quarter++;if(quarter>4){quarter=1;year++}render();toast("季度結算完成｜收入 "+money(lastRevenue)+"｜成本 "+money(lastCost));
-}
-loadGame();
-document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tab;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("active",x===b));render()}));
-document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
-drawMap();render();
-</script></body></html>
+ lastRevenue=0;lastCost=0;
+ for(const r of routes){
+  const plane=models[r.model],km=distanceKm(city(r.from),city(r.to));
+  const capacity=plane.seats*r.weekly*13;
+  const market=Math.round((city(r.from).market+city(r.to).market)*13*18);
+  const passengers=Math.min(capacity,market);
+  const revenue=passengers*r.fare;
+  const flights=r.weekly*13;
+  const cost=flights*plane.flightCost+plane.maintenance;
+  lastRevenue+=revenue;lastCost+=cost;
+ }
+ cash+=lastRevenue-lastCost;
+ quarter++;if(quarter>4){quarter=1;year++}
+ render();toast("季度結算｜收入 "+money(lastRevenue)+"｜成本 "+money(lastCost)+"｜損益 "+money(lastRevenue-lastCost));
+}>
