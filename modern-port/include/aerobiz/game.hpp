@@ -39,6 +39,19 @@ struct CharacterStatLookupData {
     const CharacterStatLookupData& data, std::size_t player_index,
     std::size_t stat_type_index) noexcept;
 
+// CalcRevenue mode 2: city-flag accumulator and player-descriptor cap.
+struct CalcRevenueDescriptor {
+    std::uint8_t lower_scale{}; // original descriptor byte +1
+    std::uint8_t upper_scale{}; // original descriptor byte +3
+};
+struct CalcRevenueMode2Inputs {
+    std::array<bool, kCharacterStatCount> city_flags{};
+    std::array<CalcRevenueDescriptor, kCharacterStatCount> descriptors{};
+    std::uint8_t player_descriptor_index{};
+};
+[[nodiscard]] std::optional<std::uint32_t> calculate_calc_revenue_mode2_accumulator(
+    const CalcRevenueMode2Inputs& inputs) noexcept;
+
 // CalcRevenue ($0092BC) common tail after its mode-specific accumulator.
 // Reproduces unsigned 32-bit multiply/divide stages and signed frame/3.
 [[nodiscard]] std::uint32_t finalize_calc_revenue(
