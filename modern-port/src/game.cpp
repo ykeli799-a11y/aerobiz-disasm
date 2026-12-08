@@ -52,8 +52,11 @@ std::uint16_t calculate_city_stat_forecast(
     const std::int64_t quality_factor =
         std::max<std::int64_t>(1, static_cast<std::int64_t>(descriptor_quality) / 10);
     const std::int64_t stat_bias = static_cast<std::int64_t>(stat_value) + 2;
-    const std::int64_t scaled_product =
+    const std::int64_t wide_product =
         (quality_factor * static_cast<std::int64_t>(city_popularity) * stat_bias) >> 2;
+    // The original moves the shifted longword into a word register before
+    // Multiply32, so only the low 16 bits participate in the time scaling.
+    const std::uint16_t scaled_product = static_cast<std::uint16_t>(wide_product);
     const std::int64_t time_ramp = static_cast<std::int64_t>(frame_counter) / 3 + 30;
     const std::int64_t forecast = (time_ramp * scaled_product) / 100;
     return static_cast<std::uint16_t>(std::max<std::int64_t>(1, forecast));
@@ -64,8 +67,11 @@ std::uint16_t calculate_aircraft_slot_forecast(
     std::int16_t frame_counter) noexcept {
     const std::int64_t stat_bias = static_cast<std::int64_t>(stat_value) + 1;
     const std::int64_t aircraft_scale = static_cast<std::int64_t>(descriptor_scale) + 20;
+    // The original stores the MULU.W result's low word before Multiply32.
+    const std::uint16_t slot_product = static_cast<std::uint16_t>(
+        stat_bias * aircraft_scale);
     const std::int64_t time_ramp = static_cast<std::int64_t>(frame_counter) / 3 + 30;
-    const std::int64_t forecast = time_ramp * stat_bias * aircraft_scale / 100;
+    const std::int64_t forecast = time_ramp * slot_product / 100;
     return static_cast<std::uint16_t>(forecast);
 }
 
