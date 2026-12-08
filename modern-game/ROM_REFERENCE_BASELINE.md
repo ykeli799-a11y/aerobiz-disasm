@@ -91,3 +91,23 @@ The Library contains the original 256×224 title-menu reference image `frame_007
 - Dark green menu interior with a double gold border, positioned across the lower part of the 256×224 screen.
 
 This is the **pre-game title menu**, not the in-game `RunMainMenu` screen. The title-menu image is the reference for verifying the first Start-button transition and the NEW GAME path. The in-game `RunMainMenu` renderer is reached later, after scenario/player setup, and has its own world-map/player-information composition. Keep these two screens separate in captures, documentation, and implementation.
+
+
+## Confirmed NEW GAME menu capture and next input
+
+The latest successful reference run is GitHub Actions run `48187345957` (18,000 frames, 256×224, `failures=[]`). Its frame `frame_007800.png` is byte-for-byte identical to the saved title-menu reference image:
+
+- SHA-256 for both images: `1d55c99a85bc29702f1a0e343b900251193791fc33b9a47d616007b986cf900f`.
+- Pixel difference bounding box: none; all 57,344 pixels match exactly.
+- Frame 7,200 is still the AEROBIZ SUPERSONIC title / PUSH START screen.
+- Pressing Start at frame 7,204 leads to the NEW GAME / CONTINUE menu visible by frame 7,800.
+- The menu remains unchanged through the rest of the captured run when the test sends A at frame 9,604. A is therefore not the correct confirm input for this title menu.
+
+The next input is based on the actual disassembly, not guesswork:
+
+- `GameSetup2` at `$03CA4E` calls `RenderMainMenu`, then polls `ReadInput` at `$01E1EC`.
+- It tests bit `$80` and waits for that bit to be pressed before continuing.
+- `ExecMenuCommand` identifies bit `$80` as the Mega Drive **B** button; bit `$40` is A.
+- The capture workflow therefore now sends B at frame `9600+4`, saves frames 10,200 and 12,000, and then tests Start at frame `13200+4` to reveal the next setup state.
+
+The B-button transition has not yet been visually verified. Its next capture must be inspected before naming the resulting screen as scenario setup or the in-game main screen.
