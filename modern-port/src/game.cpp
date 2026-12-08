@@ -43,6 +43,22 @@ std::uint16_t calculate_route_slot_cost_contribution(
     return static_cast<std::uint16_t>(contribution < 1U ? 1U : contribution);
 }
 
+std::uint16_t calculate_city_stat_forecast(
+    std::uint8_t descriptor_quality, std::uint8_t city_popularity,
+    std::uint8_t stat_value, std::int16_t frame_counter) noexcept {
+    // The original loop skips inactive cities before calling this formula.
+    if (city_popularity == 0U) return 0U;
+
+    const std::int64_t quality_factor =
+        std::max<std::int64_t>(1, static_cast<std::int64_t>(descriptor_quality) / 10);
+    const std::int64_t stat_bias = static_cast<std::int64_t>(stat_value) + 2;
+    const std::int64_t scaled_product =
+        (quality_factor * static_cast<std::int64_t>(city_popularity) * stat_bias) >> 2;
+    const std::int64_t time_ramp = static_cast<std::int64_t>(frame_counter) / 3 + 30;
+    const std::int64_t forecast = (time_ramp * scaled_product) / 100;
+    return static_cast<std::uint16_t>(std::max<std::int64_t>(1, forecast));
+}
+
 bool add_route(GameState& state, std::size_t player_index, const Route& route) {
     return try_add_route(state, player_index, route) == Result::Ok;
 }
