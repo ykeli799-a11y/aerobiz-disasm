@@ -7,7 +7,7 @@ Status: binary inspection completed; font-bank location verified. Glyph decoding
 | Input | Size | SHA-256 |
 |---|---:|---|
 | Original ROM | 1,048,576 bytes | `144e743cb18319c9f4594ddb5ce41c7f45dccf9b128c1b214e8fe1feccee4964` |
-| Verified Traditional Chinese ROM | 1,048,576 bytes | `93d5cd2cc68bb9030470977eb6542e2` |
+| Verified Traditional Chinese ROM | 1,048,576 bytes | `93d5cd2cc68bb9030470977eb6540aa84b1d948a7a66453e66b0cae14f20a819` |
 | `original_font.bin` | 27,840 bytes | `15cc97ed05023f8dd6b45841719261c344ef2b3e9cf8f0d6fa004a93ae012c1d` |
 
 The Chinese ROM differs from the original ROM at 142,765 byte positions. The original ROM and Chinese ROM are not interchangeable test inputs; use the original for layout/graphics comparison and the verified Chinese ROM for localized glyph/string verification.
