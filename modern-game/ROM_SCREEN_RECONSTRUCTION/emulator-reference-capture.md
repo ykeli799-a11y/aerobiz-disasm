@@ -30,3 +30,9 @@ Run links:
 ## Extended navigation capture
 
 The next capture run extends to frame 18,000. It confirms the title/menu sequence, then sends A at frame 9,600 to select the highlighted `NEW GAME` option and captures the following state. A later Start press is included as a probe for the scenario/gameplay transition. This is a diagnostic input sequence, not yet a verified scenario-selection walkthrough.
+
+## First post-title menu recovered
+
+From the same emulator artifact, `frame_007800.png` is the first confirmed post-title menu state. It shows the original world map as the background and a framed two-row menu with `NEW GAME` and `CONTINUE` near the bottom. The frame is 256 × 224 pixels. This is a genuine ROM-rendered reference image and the first usable menu-screen comparison target; it is not the main in-turn management menu yet.
+
+The follow-up capture run `48184584067` extends the input sequence by pressing A on the highlighted `NEW GAME` entry and capturing the subsequent state. Its result is pending at the time of this note.
