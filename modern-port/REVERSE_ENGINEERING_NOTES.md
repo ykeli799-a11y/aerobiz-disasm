@@ -199,3 +199,10 @@
 - +1、+2、+3 三個 byte 分別作為三個飛機子類別的數量，對應呼叫 `CalcRevenue(player, 0, count)`、`CalcRevenue(player, 1, count)`、`CalcRevenue(player, 2, count)`。
 - +0 byte 在這條流程中未被讀取，現階段不替它命名。
 - 現代版以 `OriginalAircraftAssignmentRecord` 保存完整 4-byte 記錄，只提供三個已確認 count accessor；不把這些數量直接當成飛機實體清單或機隊 bitmask。
+
+
+## 現代核心：AnalyzeRouteProfit 六項扣款階段
+- `ProfitabilityCostInputs` 對應程序產生的兩組三個 word：A 組 `$FF0290`、B 組 `$FF03F0`。
+- `apply_profitability_costs(Player&, costs)` 將六項值寫入玩家 `FinanceInputs`，計算六項總和，並直接扣減 `Player::cash`。
+- 這個操作不增加 `QuarterLedger::expenses`；`CalcPlayerFinances` 之後讀取緩衝區產生財務摘要，兩者職責分開。
+- 此次只移植 `AnalyzeRouteProfit` 已確認的最後加總／扣款階段。五個階段中前三階段的資料掃描與第四階段 `CalcRevenue` 仍需完整還原，不能把測試用輸入當成已完成營運模擬。
