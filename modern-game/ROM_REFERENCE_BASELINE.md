@@ -135,3 +135,19 @@ The `RunGameMenu` selection loop has five real destinations, dispatched by its j
 The initial cursor is set to item 4 (End turn). The menu selection is read by `SelectMenuItem` and dispatched through the five-entry table at `$0170E0`. Dedicated screens are not permanent tabs; they are entered from this menu and return to the base game screen.
 
 This establishes the visual reconstruction sequence after NEW GAME: capture the scenario/player setup, then the in-game base screen (`RunMainMenu`), then the management command menu (`RunGameMenu`) and its dedicated destinations. The first screenshot above is only the pre-game title menu.
+
+
+## Title-menu renderer and ROM graphics source
+
+The pre-game NEW GAME / CONTINUE screen is rendered by `RenderMainMenu` at `$03C942-$03CA4D` (`disasm/modules/68k/graphics/RenderMainMenu.asm`), not by the in-game `RunMainMenu` routine.
+
+Confirmed renderer inputs and calls:
+
+- Loads display descriptors at ROM `$07651E` and `$076FF6`.
+- Reads the compressed title-menu background pointer from RAM table `$00B754C`, decompresses to `$00FF1804`, then places it at tile base `$0400` with `CmdPlaceTile` argument `$01A0`.
+- Draws four additional tile blocks using ROM descriptors `$0760A6`, `$076246`, `$075F8E`, and `$076066` through `GameCommand $1B`.
+- Calls `DelayWithInputCheck` at `$03B994` with delays of 1 and `$80` frames. That routine polls `ReadInput`, tests input bit `$80`, and sets the shared menu/intro flag `$FFA78E` when the bit is seen.
+
+The title menu is therefore a ROM-composed tile screen: a compressed background plus four ROM-defined tile blocks and the original text/tile layout. It should be reconstructed from those resources, not replaced by an invented dashboard or a static screenshot background.
+
+The input bit is deliberately described as **bit $80** here rather than assigned to a physical pad label: `WaitForStartButton` and `DelayWithInputCheck` treat it as Start, while some comments in `ExecMenuCommand` label the same bit as B. The capture workflow is resolving that naming conflict through repeatable emulator input tests.
