@@ -18,8 +18,6 @@ inline constexpr std::int64_t kQuarterFullStipend = 200000;
 inline constexpr std::int64_t kQuarterStandardStipend = 100000;
 inline constexpr std::int64_t kMinimumCashBalance = 100000;
 
-// Decoded from the packed menu word at $FF0A32 in RunScenarioMenu.
-// Low byte is the character/stat index; high byte is the menu display variant.
 struct ScenarioMenuSelection {
     std::uint8_t stat_type_index{};
     std::uint8_t display_variant{};
@@ -29,15 +27,10 @@ struct ScenarioMenuSelection {
 decode_scenario_menu_selection(std::uint16_t packed_word) noexcept;
 
 // ManageRouteSlots ($0112EE) returns a selected slot index or 0xFF on cancel.
-// RunPlayerTurn ($00D6BE) routes slots 0-3 to purchase/action handling and
-// slot 4+ to the alternate slot handler.
-enum class RouteSlotPath {
-    Interactive,
-    Alternate,
-    Finished
-};
-
-[[nodiscard]] RouteSlotPath classify_route_slot_result(std::uint8_t action_code) noexcept;
+// RunPlayerTurn ($00D6BE) routes slots 0-3 to ProcessPlayerTurnAction and
+// slot 4+ to the separate handler at $00E8AA.
+enum class RouteSlotPath { Interactive, Alternate, Finished };
+[[nodiscard]] RouteSlotPath classify_route_slot_result(std::uint8_t slot_result) noexcept;
 
 struct City {
     std::uint16_t id{};
@@ -70,19 +63,23 @@ struct Route {
 };
 
 struct QuarterLedger {
+    // These two longword accumulators correspond to player record offsets
+    // +$0A (income) and +$0E (expenses) used by CalcPlayerFinances.
     std::int64_t revenue{};
     std::int64_t expenses{};
     std::int64_t other{};
 };
 
-// The persistent AI bytes survive quarter initialization; transient bytes do not.
+// CalcPlayerFinances ($0103B0) also reads three words from $FF0290,
+// three words from $FF03F0, and the two words at $FF09A2 / $FF09A6.
+// Names describe the exact inputs without guessing their gameplay origin.
 struct FinanceInputs {
-    std::array<std::uint16_t, 3> expense_table{};
-    std::array<std::uint16_t, 3> ai_expense_table{};
+    std::array<std::uint16_t, 3> expense_accumulators_ff0290{};
+    std::array<std::uint16_t, 3> expense_accumulators_ff03f0{};
     std::array<std::uint8_t, 3> persistent_ai_parameters{};
     std::array<std::uint8_t, 3> transient_ai_parameters{};
-    std::uint32_t route_income{};
-    std::uint32_t route_expense{};
+    std::uint32_t additional_income_ff09a2{};
+    std::uint32_t additional_expenses_ff09a6{};
 };
 
 struct FinancialBreakdown {
@@ -113,15 +110,8 @@ struct GameState {
 };
 
 enum class Result {
-    Ok,
-    InvalidPlayer,
-    InactivePlayer,
-    InvalidCity,
-    InvalidAircraft,
-    InvalidFrequency,
-    RouteLimitReached,
-    InsufficientFunds,
-    RouteNotFound
+    Ok, InvalidPlayer, InactivePlayer, InvalidCity, InvalidAircraft,
+    InvalidFrequency, RouteLimitReached, InsufficientFunds, RouteNotFound
 };
 
 bool add_route(GameState& state, std::size_t player_index, const Route& route);
