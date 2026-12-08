@@ -1,7 +1,7 @@
 ; ============================================================================
 ; ChineseTextRenderer -- 16x16 1bpp CJK renderer from the supplied working ROM.
 ; Entry $0FD000; font base $0C2000; 32 bytes per glyph.
-; Original 68000 renderer with a dedicated VRAM pool for 82 CJK glyphs.
+; Original 68000 renderer with a dedicated VRAM pool $054A-$0691 (82 CJK glyphs).
 ; ============================================================================
     org     $0FD000
     dc.w    $4E56,$FF6C,$48E7,$3F3C,$246E,$0008,$267C,$00FF ; $0FD000
