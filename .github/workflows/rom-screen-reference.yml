@@ -79,7 +79,7 @@ jobs:
           test -s reference-captures/new-game-menu-7800.png
           test -s reference-captures/after-first-menu-start-10200.png
           test -s reference-captures/after-first-menu-start-12000.png
-          test -s reference-captures/after-start-confirm-15000.png
+          test -s reference-captures/after-second-menu-start-15000.png
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -95,9 +95,9 @@ jobs:
           names = [
               "title-screen-7200.png",
               "new-game-menu-7800.png",
-              "after-b-confirm-10200.png",
-              "after-b-confirm-12000.png",
-              "after-start-confirm-15000.png",
+              "after-first-menu-start-10200.png",
+              "after-first-menu-start-12000.png",
+              "after-second-menu-start-15000.png",
           ]
           for name in names:
               with Image.open(root / name) as image:
