@@ -350,3 +350,11 @@ the core has no hidden emulated-RAM dependency.
 6. 兩模式接入共同尾段：除以 50，乘第三參數，除以 100；再乘 `signed(frame_counter)/3 + 30`，最後除以 100。
 
 `Multiply32 ($03E05C)` 是低 32-bit unsigned 乘法；`SignedDiv ($03E08A)` 是 signed 32/32 除法；`UnsignedDivide ($03E0C6)` 是 unsigned 32/32 除法。這些 helper 的實作也已存在 `disasm/modules/68k/math/`。C++ 移植必須保留每個中間步驟的 32-bit 截斷與 signedness，否則結果可能與 68000 不同。
+
+
+## 現代核心已移植的 CalcRevenue 前置 primitive
+
+- `calculate_char_pair_index(code_a, code_b, limit)` 已依 `CharPairIndex ($0071DE)` 實作：拒絕超出 limit 或相同代碼，排序後回傳 `upper*(upper-1)/2 + lower`。這是 CharCodeCompare 低代碼分支的 ROM 表索引，不是完整相容分數。
+- `get_route_revenue_class_index(packed_route_byte)` 已依 `GetByteField4 ($0074E0)` 實作，回傳 route +$02 高 nibble。
+- 兩項 primitive 均有 CTest 覆蓋，包括反向輸入對稱性、相同代碼／越界拒絕，以及 nibble 抽取。
+- `CharCodeCompare` 本身仍需要把 `$5E356`、`$5ECBC` 與 `$5E546-$5E67F` ROM 表，以及 `RangeLookup` 的分類結果完整納入核心資料；目前不以 placeholder 分數代替。
