@@ -6,6 +6,7 @@ PYTHON = python3
 BUILD_DIR = build
 BUILD_TOOLS_DIR = build-tools
 VASM_SOURCE_DIR = $(BUILD_TOOLS_DIR)/vasm
+VASM_SOURCE_COMMIT = 2516daa63ddd61744dfaae72b829002fb22c2cfe
 ASM = $(BUILD_TOOLS_DIR)/vasmm68k_mot
 DISASM_DIR = disasm
 TOOLS_DIR = tools
@@ -35,7 +36,10 @@ assets: localization/zh_TW/string_catalog.csv tools/build_zh_font.py tools/build
 $(ASM):
 	@echo "==> Building VASM Motorola 68000 assembler..."
 	@mkdir -p $(BUILD_TOOLS_DIR)
-	git clone --depth 1 https://github.com/StarWolf3000/vasm-mirror.git $(VASM_SOURCE_DIR)
+	git init $(VASM_SOURCE_DIR)
+	git -C $(VASM_SOURCE_DIR) remote add origin https://github.com/siemens-mobile-hacks/vasm.git
+	git -C $(VASM_SOURCE_DIR) fetch --depth 1 origin $(VASM_SOURCE_COMMIT)
+	git -C $(VASM_SOURCE_DIR) checkout --detach FETCH_HEAD
 	$(MAKE) -C $(VASM_SOURCE_DIR) CPU=m68k SYNTAX=mot
 	cp $(VASM_SOURCE_DIR)/vasmm68k_mot $(ASM)
 	@echo "==> VASM ready: $(ASM)"
