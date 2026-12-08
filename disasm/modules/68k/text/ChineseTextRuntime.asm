@@ -56,7 +56,7 @@ TranslateDirectTextPointer:
     cmpa.l  #$000E5B32,a0
     bne.s   .skip_glyph_reset
     clr.w   ($00FFFFFA).l
-    jsr     $000FD620
+    jsr     $000B8200
 .skip_glyph_reset:
     ; Scan the complete translated string. Mixed labels can begin with
     ; ASCII digits or punctuation before their first CJK character.
@@ -113,3 +113,72 @@ TranslateDirectTextPointer:
     dc.w    $4878,$0040,$4EB9,$0001,$E290,$4FEF,$0008,$C07C
     dc.w    $0020,$67E8,$4878,$0020,$4878,$000E,$4EB8,$0D64
     dc.w    $4FEF,$0008,$609C,$2539,$6420,$2025,$3964,$0000
+
+
+; ---------------------------------------------------------------------------
+; Stable glyph cache helpers, placed in the unused $0B8200 ROM gap.
+; RAM table $FF1584-$FF1743: 112 entries of {renderer code, tile index}.
+; ---------------------------------------------------------------------------
+    org     $0B8200
+GlyphCacheClear:
+    movea.l #$00FF1584,a0
+    moveq   #111,d0
+.glyph_cache_clear_loop:
+    clr.l   (a0)+
+    dbra    d0,.glyph_cache_clear_loop
+    rts
+
+    org     $0B8220
+GlyphCacheRender:
+    link    a6,#$0000
+    movem.l d1-d3/a0-a1,-(sp)
+    tst.w   ($00FF17FE).l
+    beq.s   .glyph_cache_passthrough
+
+    move.l  $0008(a6),d1
+    andi.l  #$0000FFFF,d1
+    move.w  ($00FFFFFA).l,d2
+    lsr.w   #$1,d2
+    beq.s   .glyph_cache_miss
+    movea.l #$00FF1584,a0
+.glyph_cache_search:
+    cmp.w   (a0),d1
+    beq.s   .glyph_cache_hit
+    adda.w  #$0004,a0
+    subq.w  #$1,d2
+    bne.s   .glyph_cache_search
+
+.glyph_cache_miss:
+    ; Clear stale lookup entries whenever the original tile allocator wraps.
+    cmpi.w  #$00E0,($00FFFFFA).l
+    bcs.s   .glyph_cache_load
+    clr.w   ($00FFFFFA).l
+    jsr     GlyphCacheClear
+.glyph_cache_load:
+    move.l  $0008(a6),-(sp)
+    jsr     $000FD490
+    addq.l  #$4,sp
+    move.w  ($00FFFFFA).l,d2
+    subq.w  #$2,d2
+    lsl.w   #$1,d2
+    movea.l #$00FF1584,a0
+    adda.w  d2,a0
+    move.l  $0008(a6),d1
+    move.w  d1,(a0)
+    move.w  d0,$0002(a0)
+    bra.s   .glyph_cache_done
+
+.glyph_cache_hit:
+    moveq   #$0,d0
+    move.w  $0002(a0),d0
+    bra.s   .glyph_cache_done
+
+.glyph_cache_passthrough:
+    move.l  $0008(a6),-(sp)
+    jsr     $000FD490
+    addq.l  #$4,sp
+
+.glyph_cache_done:
+    movem.l (sp)+,d1-d3/a0-a1
+    unlk    a6
+    rts
