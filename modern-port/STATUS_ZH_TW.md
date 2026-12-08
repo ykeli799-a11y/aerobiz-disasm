@@ -103,3 +103,10 @@
 - C++ `initialize_quarter` 已移除對 `previous_quarter` 的清零，並新增測試確認上一季度報表資料保留。
 - `CalcCharValue ($00E08E)` 已確認使用 `$5E31A + character_index*4` 的首 byte 作 500 的縮放輸入，並從 `$FF1298 + stat_type*4 +3` 讀取另一個 stat scaling byte；其完整業務語意仍未完全解碼。
 - `ComputeQuarterResults ($018C80)` 只呼叫 `CountCharPerformance` 並格式化顯示季度角色表現摘要，不是財務結算程序。
+
+
+## 航線機型欄位 +$02：packed nibbles
+- 再核對 `CalcRouteProfit ($012076)` 清除失效航線時的事件統計更新：它將航線 +$02 的高 nibble 與低 nibble 分開取出，分別作為兩個機型類別索引。
+- `OriginalRouteRecord` 新增 `aircraft_class_a()`（低 4 bits）與 `aircraft_class_b()`（高 4 bits）唯讀存取器；原始 byte 仍完整保留，不會拆開後重寫而遺失未知 bit。
+- 新增測試：原始 byte `0x43` 應解讀為 class A = 3、class B = 4。
+- `$FF09A2` 每玩家 8-byte 區塊已按原版初始化程序整塊清除；財務摘要只讀 +0 與 +4 兩個 word，+2、+6 保留為未知用途，不推測其語意。
