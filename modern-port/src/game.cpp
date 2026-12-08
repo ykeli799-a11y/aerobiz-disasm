@@ -21,7 +21,6 @@ bool aircraft_exists(const GameState& state, std::uint16_t id) {
 
 std::optional<ScenarioMenuSelection>
 decode_scenario_menu_selection(std::uint16_t packed_word) noexcept {
-    // $FFFF means the menu has not started; $FFFE means it has just exited.
     if (packed_word == 0xFFFFU || packed_word == 0xFFFEU) return std::nullopt;
     const std::uint8_t stat_index = static_cast<std::uint8_t>(packed_word & 0x00FFU);
     const std::uint8_t variant = static_cast<std::uint8_t>((packed_word >> 8U) & 0x00FFU);
@@ -88,16 +87,19 @@ Result purchase_aircraft(GameState& state, std::size_t player_index, std::uint16
 }
 
 FinancialBreakdown calculate_player_finances(const Player& player) noexcept {
-    // Mirrors the verified CalcPlayerFinances accumulator inputs.
+    // Exact operand layout read by CalcPlayerFinances ($0103B0):
+    // income = player[$0A] + $FF09A2[player * 8]
+    // expenses = player[$0E] + $FF0290[player * 6 + 0..4]
+    //          + $FF03F0[player * 12 + 0..4] + $FF09A6[player * 8].
     std::int64_t expenses = player.current_quarter.expenses +
-                           player.finance_inputs.route_expense;
-    for (const std::uint16_t value : player.finance_inputs.expense_table)
+                            player.finance_inputs.additional_expenses_ff09a6;
+    for (const std::uint16_t value : player.finance_inputs.expense_accumulators_ff0290)
         expenses += value;
-    for (const std::uint16_t value : player.finance_inputs.ai_expense_table)
+    for (const std::uint16_t value : player.finance_inputs.expense_accumulators_ff03f0)
         expenses += value;
 
     const std::int64_t income =
-        player.current_quarter.revenue + player.finance_inputs.route_income;
+        player.current_quarter.revenue + player.finance_inputs.additional_income_ff09a2;
     return {income, expenses, income - expenses};
 }
 
@@ -115,23 +117,19 @@ void initialize_quarter(Player& player, bool first_quarter,
             ? kQuarterFullStipend
             : kQuarterStandardStipend;
     player.cash = std::max(kMinimumCashBalance, player.cash + stipend);
-
-    // InitQuarterStart ($027D66) clears both current and previous accumulators.
     player.current_quarter = {};
     player.previous_quarter = {};
     player.approval = 100;
-
-    player.finance_inputs.expense_table = {};
-    player.finance_inputs.ai_expense_table = {};
+    player.finance_inputs.expense_accumulators_ff0290 = {};
+    player.finance_inputs.expense_accumulators_ff03f0 = {};
     player.finance_inputs.transient_ai_parameters = {};
-    player.finance_inputs.route_income = 0;
-    player.finance_inputs.route_expense = 0;
-    // persistent_ai_parameters deliberately survive this reset.
+    player.finance_inputs.additional_income_ff09a2 = 0;
+    player.finance_inputs.additional_expenses_ff09a6 = 0;
+    // Persistent AI bytes are not cleared by InitQuarterStart.
 }
 
 void close_quarter(Player& player) {
-    // A neutral snapshot helper; the original quarter-start routine is
-    // modeled separately by initialize_quarter().
+    // Generic snapshot helper; not claimed to reproduce the original close routine.
     player.previous_quarter = player.current_quarter;
     player.current_quarter = {};
     player.finance_inputs = {};
