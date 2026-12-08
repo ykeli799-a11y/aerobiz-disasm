@@ -59,6 +59,16 @@ std::uint16_t calculate_city_stat_forecast(
     return static_cast<std::uint16_t>(std::max<std::int64_t>(1, forecast));
 }
 
+std::uint16_t calculate_aircraft_slot_forecast(
+    std::uint8_t descriptor_scale, std::uint8_t stat_value,
+    std::int16_t frame_counter) noexcept {
+    const std::int64_t stat_bias = static_cast<std::int64_t>(stat_value) + 1;
+    const std::int64_t aircraft_scale = static_cast<std::int64_t>(descriptor_scale) + 20;
+    const std::int64_t time_ramp = static_cast<std::int64_t>(frame_counter) / 3 + 30;
+    const std::int64_t forecast = time_ramp * stat_bias * aircraft_scale / 100;
+    return static_cast<std::uint16_t>(forecast);
+}
+
 bool add_route(GameState& state, std::size_t player_index, const Route& route) {
     return try_add_route(state, player_index, route) == Result::Ok;
 }
