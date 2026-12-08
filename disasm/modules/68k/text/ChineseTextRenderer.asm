@@ -39,7 +39,7 @@
     dc.w    $00FF,$FFFC,$6700,$0006,$6000,$000C,$206E,$FF78 ; $0FD200
     dc.w    $54AE,$FF78,$4250,$2055,$5495,$3080,$6092,$0C03 ; $0FD210
     dc.w    $0080,$6D00,$005A,$0C03,$0090,$6C00,$0052,$528A ; $0FD220
-    dc.w    $1012,$E18B,$1600,$2F03,$4EB9,$000F,$D640,$588F ; $0FD230
+    dc.w    $1012,$E18B,$1600,$2F03,$4EB9,$000F,$B822,$588F ; $0FD230
     dc.w    $2400,$5442,$206E,$FF78,$58AE,$FF78,$30C0,$5240 ; $0FD240
     dc.w    $3080,$2055,$5895,$30C2,$5242,$3082,$5253,$526E ; $0FD250
     dc.w    $FF70,$6000,$FF4C,$206E,$FF78,$54AE,$FF78,$3082 ; $0FD260
@@ -102,75 +102,3 @@
     dc.w    $000A,$5288,$6000,$0004,$5242,$5288,$6000,$FF74 ; $0FD5F0
     dc.w    $3002,$241F,$4E75 ; $0FD600
 
-
-; ---------------------------------------------------------------------------
-; Stable glyph cache for the long manufacturer notice.
-; 112 entries: [16-bit renderer code, 16-bit returned tile index].
-; Cache table RAM: $FF1584-$FF1743 (448 bytes).
-; ---------------------------------------------------------------------------
-    org     $0FD620
-GlyphCacheClear:
-    movea.l #$00FF1584,a0
-    moveq   #111,d0
-.glyph_cache_clear_loop:
-    clr.l   (a0)+
-    dbra    d0,.glyph_cache_clear_loop
-    rts
-
-; Entry ABI matches the original $0FD490 glyph loader.
-; When cache mode is off, delegate unchanged to the original loader.
-; When on, reuse the tile index for any glyph already loaded on this page.
-GlyphCacheRender:
-    link    a6,#$0000
-    movem.l d1-d3/a0-a1,-(sp)
-    tst.w   ($00FF17FE).l
-    beq.s   .glyph_cache_passthrough
-
-    move.l  $0008(a6),d1
-    andi.l  #$0000FFFF,d1
-    move.w  ($00FFFFFA).l,d2
-    lsr.w   #$1,d2
-    beq.s   .glyph_cache_miss
-    movea.l #$00FF1584,a0
-.glyph_cache_search:
-    cmp.w   (a0),d1
-    beq.s   .glyph_cache_hit
-    adda.w  #$0004,a0
-    subq.w  #$1,d2
-    bne.s   .glyph_cache_search
-
-.glyph_cache_miss:
-    ; The original allocator wraps at $00E0. Clear our lookup table at
-    ; the same boundary so no entry can point at a tile that was recycled.
-    cmpi.w  #$00E0,($00FFFFFA).l
-    bcs.s   .glyph_cache_load
-    clr.w   ($00FFFFFA).l
-    jsr     GlyphCacheClear
-.glyph_cache_load:
-    move.l  $0008(a6),-(sp)
-    jsr     $000FD490
-    addq.l  #$4,sp
-    move.w  ($00FFFFFA).l,d2
-    subq.w  #$2,d2
-    lsl.w   #$1,d2
-    movea.l #$00FF1584,a0
-    adda.w  d2,a0
-    move.l  $0008(a6),d1
-    move.w  d1,(a0)
-    move.w  d0,$0002(a0)
-    bra.s   .glyph_cache_done
-
-.glyph_cache_hit:
-    moveq   #$0,d0
-    move.w  $0002(a0),d0
-    bra.s   .glyph_cache_done
-
-.glyph_cache_passthrough:
-    move.l  $0008(a6),-(sp)
-    jsr     $000FD490
-    addq.l  #$4,sp
-
-.glyph_cache_done:
-    movem.l (sp)+,d1-d3/a0-a1
-    unlk    a6
-    rts
