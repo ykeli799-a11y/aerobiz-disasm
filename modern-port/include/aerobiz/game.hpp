@@ -39,6 +39,10 @@ enum class RouteSlotPath { Interactive, Alternate, Finished };
 [[nodiscard]] std::uint16_t calculate_city_stat_forecast(
     std::uint8_t descriptor_quality, std::uint8_t city_popularity,
     std::uint8_t stat_value, std::int16_t frame_counter) noexcept;
+// AnalyzeRouteProfit phase 2: one occupied aircraft-slot forecast.
+[[nodiscard]] std::uint16_t calculate_aircraft_slot_forecast(
+    std::uint8_t descriptor_scale, std::uint8_t stat_value,
+    std::int16_t frame_counter) noexcept;
 
 struct City {
     std::uint16_t id{};
