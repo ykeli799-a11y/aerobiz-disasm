@@ -103,14 +103,15 @@ The latest successful reference run is GitHub Actions run `48187345957` (18,000 
 - Pressing Start at frame 7,204 leads to the NEW GAME / CONTINUE menu visible by frame 7,800.
 - The menu remains unchanged through the rest of the captured run when the test sends A at frame 9,604. A is therefore not the correct confirm input for this title menu.
 
-The next input is based on the actual disassembly, not guesswork:
+The next input is based on the actual disassembly, with one important ambiguity kept explicit:
 
-- `GameSetup2` at `$03CA4E` calls `RenderMainMenu`, then polls `ReadInput` at `$01E1EC`.
-- It tests bit `$80` and waits for that bit to be pressed before continuing.
-- `ExecMenuCommand` identifies bit `$80` as the Mega Drive **B** button; bit `$40` is A.
-- The capture workflow therefore now sends B at frame `9600+4`, saves frames 10,200 and 12,000, and then tests Start at frame `13200+4` to reveal the next setup state.
+- `WaitForStartButton` at `$03B940` tests bit `$80` and is called repeatedly by `RunIntroLoop` to skip the intro when Start is pressed.
+- `DelayWithInputCheck` at `$03B994` also tests bit `$80` and is explicitly documented as checking Start.
+- `GameSetup2` at `$03CA4E` polls `ReadInput` at `$01E1EC` and tests the same bit `$80` after `RenderMainMenu`.
+- Some comments in `ExecMenuCommand` label bit `$80` as B, which conflicts with the two Start-wait routines. For the title flow, trust the dedicated Start-wait call sites and verify with captured frames rather than reusing that conflicting comment.
+- The previous run sent B at frame `9600+4` and Start at `13200+4`; neither produced a visible change. The revised run sends Start at both frames `9600+4` and `13200+4`. This tests the possibility that the first press is consumed by the title-menu handler and the second satisfies the outer `GameSetup2` wait.
 
-The B-button transition has not yet been visually verified. Its next capture must be inspected before naming the resulting screen as scenario setup or the in-game main screen.
+Neither Start transition has yet been visually verified after the title menu. Inspect the next artifact before naming the resulting screen as scenario setup or the in-game main screen.
 
 
 ## Three distinct menu/screen layers — disassembly correction
