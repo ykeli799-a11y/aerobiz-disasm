@@ -129,15 +129,19 @@ def main() -> None:
     # game icon strip ($0544-$0549) and portrait background ($0694).
     glyph_tile_base = 0x054A
     glyph_counter_limit = 0x00A2
-    glyph_tile_last = glyph_tile_base + (2 * glyph_counter_limit) + 3
-    require(rom[0x0FD44C:0x0FD44E] == bytes.fromhex("00A2")
-            and rom[0x0FD46A:0x0FD46C] == bytes.fromhex("00A2")
-            and rom[0x0FD484:0x0FD486] == bytes.fromhex("00A2"),
+    primary_pool_last = 0x054A + (2 * 0x78) + 3
+    secondary_pool_last = 0x0700 + (2 * (glyph_counter_limit - 0x7A)) + 3
+    require(rom[0x0FD44C:0x0FD44E] == bytes.fromhex("00A0")
+            and rom[0x0FD46A:0x0FD46C] == bytes.fromhex("00A0")
+            and rom[0x0FD484:0x0FD486] == bytes.fromhex("00A0"),
             "CJK glyph allocator limit must remain at 82 slots")
-    require(rom[0x0FD532:0x0FD538] == bytes.fromhex("06820000054A"),
+    require(rom[0x0FD532:0x0FD538] == bytes.fromhex("4EB9000FD610"),
             "CJK glyph tiles must start at VRAM tile $054A")
-    require(glyph_tile_base > 0x0549 and glyph_tile_last < 0x0694,
-            "CJK glyph pool overlaps game graphics: ${:04X}-${:04X}".format(glyph_tile_base, glyph_tile_last))
+    require(glyph_tile_base > 0x0549 and primary_pool_last < 0x0640
+            and secondary_pool_last < 0x0750,
+            "CJK glyph pools overlap loaded game graphics")
+    require(rom[0x0FD610:0x0FD628] == bytes.fromhex("0C82000000F4650806820000060C4E7506820000054A4E75"),
+            "CJK glyph slot mapping does not use the two reserved VRAM pools")
     require(rom[0x0FD4B0:0x0FD4C0].find(bytes.fromhex("207C000C2000")) >= 0,
             "reference renderer does not read 16x16 glyphs from $0C2000")
     require(rom.find(bytes.fromhex("4EB9000B7550"), 0x03AFF2, 0x03B20C) >= 0,
