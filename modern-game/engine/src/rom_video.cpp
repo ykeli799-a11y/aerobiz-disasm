@@ -346,8 +346,6 @@ Frame render_vdp(const VdpMemory& memory) {
                 color_index = a.color;
             } else if (pick == Pick::PlaneB) {
                 color_index = b.color;
-            } else if (shadow_highlight && !b.priority && !a.priority) {
-                shade = Shade::Shadow;
             }
             frame.pixels[static_cast<std::size_t>(y * width + x)] =
                 color_rgb(memory.cram[color_index], shade);
