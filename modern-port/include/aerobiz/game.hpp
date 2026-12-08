@@ -139,8 +139,9 @@ struct FinanceInputs {
     std::array<std::uint16_t, 3> expense_accumulators_ff03f0{};
     std::array<std::uint8_t, 3> persistent_ai_parameters{};
     std::array<std::uint8_t, 3> transient_ai_parameters{};
-    std::uint16_t additional_income_ff09a2{};
-    std::uint16_t additional_expenses_ff09a6{};
+    // Four words at $FF09A2 + player*8; only words 0 and 2 are
+    // currently consumed by CalcPlayerFinances. Preserve words 1 and 3.
+    std::array<std::uint16_t, 4> additional_finance_words_ff09a2{};
 };
 
 struct FinancialBreakdown {
