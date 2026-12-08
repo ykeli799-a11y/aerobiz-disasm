@@ -29,6 +29,25 @@ std::optional<std::uint8_t> get_character_stat(
     return data.player_character_records[player_index][field_offset];
 }
 
+std::uint32_t finalize_calc_revenue(
+    std::uint32_t mode_scaled_accumulator, std::uint16_t flight_parameter,
+    std::int16_t frame_counter) noexcept {
+    // CalcRevenue common tail at $009530:
+    // d3 = (mode accumulator / 50) * flight_parameter / 100.
+    const std::uint32_t divided_accumulator = mode_scaled_accumulator / 50U;
+    const std::uint32_t flight_product = static_cast<std::uint32_t>(
+        divided_accumulator * static_cast<std::uint32_t>(flight_parameter));
+    const std::uint32_t flight_scaled = flight_product / 100U;
+
+    // The frame counter is sign-extended and divided by 3 with truncation
+    // toward zero, then biased by 30 before the final unsigned multiply/divide.
+    const std::int32_t time_ramp =
+        static_cast<std::int32_t>(frame_counter) / 3 + 30;
+    const std::uint32_t time_product = static_cast<std::uint32_t>(
+        flight_scaled * static_cast<std::uint32_t>(time_ramp));
+    return time_product / 100U;
+}
+
 std::optional<ScenarioMenuSelection>
 decode_scenario_menu_selection(std::uint16_t packed_word) noexcept {
     if (packed_word == 0xFFFFU || packed_word == 0xFFFEU) return std::nullopt;
