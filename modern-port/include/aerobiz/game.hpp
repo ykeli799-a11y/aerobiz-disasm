@@ -35,6 +35,10 @@ enum class RouteSlotPath { Interactive, Alternate, Finished };
 // with a minimum contribution of one.
 [[nodiscard]] std::uint16_t calculate_route_slot_cost_contribution(
     std::uint8_t descriptor_quality, std::uint8_t stat_value) noexcept;
+// AnalyzeRouteProfit phase 1: city/stat forecast for one player and stat.
+[[nodiscard]] std::uint16_t calculate_city_stat_forecast(
+    std::uint8_t descriptor_quality, std::uint8_t city_popularity,
+    std::uint8_t stat_value, std::int16_t frame_counter) noexcept;
 
 struct City {
     std::uint16_t id{};
