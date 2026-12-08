@@ -151,3 +151,17 @@ Confirmed renderer inputs and calls:
 The title menu is therefore a ROM-composed tile screen: a compressed background plus four ROM-defined tile blocks and the original text/tile layout. It should be reconstructed from those resources, not replaced by an invented dashboard or a static screenshot background.
 
 The input bit is deliberately described as **bit $80** here rather than assigned to a physical pad label: `WaitForStartButton` and `DelayWithInputCheck` treat it as Start, while some comments in `ExecMenuCommand` label the same bit as B. The capture workflow is resolving that naming conflict through repeatable emulator input tests.
+
+
+## Title attract-loop behavior
+
+The screen immediately before the NEW GAME / CONTINUE menu is the attract-loop title screen from `GameSetup1` at `$03B428`. Its input path is separate from the title-menu confirmation path:
+
+- It displays the `PUSH START` graphic from ROM `$07394A`.
+- It polls `ReadInput` every frame; any nonzero controller input exits the attract wait.
+- With no input, it auto-restarts the attract sequence after `$01F4` (500) frames.
+- After an input, it fades the screen and issues `GameCommand $1E` before control transfers to `GameSetup2`.
+
+Therefore the first input that changes the PUSH START title screen to the NEW GAME / CONTINUE menu is only an **attract-loop exit**; it does not itself confirm NEW GAME.
+
+After the menu renderer returns, `GameSetup2` has a separate release-then-press loop on bit `$80`. The current capture test uses two separated Start presses after the attract-loop exit to distinguish the menu-handler press from the outer setup confirmation. The next screen must be identified from the actual PNG, not inferred from the button label.
