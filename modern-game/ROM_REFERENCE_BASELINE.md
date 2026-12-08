@@ -165,3 +165,14 @@ The screen immediately before the NEW GAME / CONTINUE menu is the attract-loop t
 Therefore the first input that changes the PUSH START title screen to the NEW GAME / CONTINUE menu is only an **attract-loop exit**; it does not itself confirm NEW GAME.
 
 After the menu renderer returns, `GameSetup2` has a separate release-then-press loop on bit `$80`. The current capture test uses two separated Start presses after the attract-loop exit to distinguish the menu-handler press from the outer setup confirmation. The next screen must be identified from the actual PNG, not inferred from the button label.
+
+
+## Second title-menu input test (run 8)
+
+GitHub Actions run `48188692681` completed successfully with 18,000 frames, native 256×224 output, and no emulator failures. The capture confirms:
+
+- `title-screen-7200.png` is the PUSH START title screen.
+- `new-game-menu-7800.png` is again byte-identical to the saved original menu reference (SHA-256 `1d55c99a85bc29702f1a0e343b900251193791fc33b9a47d616007b986cf900f`).
+- The screen remains on NEW GAME / CONTINUE after the Start inputs at frames 9,600 and 13,200. This means the current scripted Start presses have not yet reproduced the NEW GAME transition.
+
+The next test is a controlled button probe after frame 7,800: Up, Down, Left, Right, A, B, C, and Start are sent in separate windows with a screenshot after each. This will reveal whether the title menu requires directional selection, a different confirm button, or a different controller mapping. No screen transition will be claimed until it appears in the capture.
