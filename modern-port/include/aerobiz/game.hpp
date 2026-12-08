@@ -111,6 +111,28 @@ static_assert(sizeof(OriginalRouteRecord) == kOriginalRouteRecordSize);
 static_assert(kOriginalRouteRecordsPerPlayer * kOriginalRouteRecordSize ==
               kOriginalRoutePlayerStride);
 
+// Raw four-byte aircraft assignment record at $FF0120 + player*4.
+// The first byte is not yet semantically decoded; bytes +1..+3 are the
+// three aircraft-class counts consumed by AnalyzeRouteProfit/CalcRevenue.
+inline constexpr std::size_t kAircraftAssignmentRecordSize = 4;
+inline constexpr std::size_t kAircraftClassACountOffset = 1;
+inline constexpr std::size_t kAircraftClassBCountOffset = 2;
+inline constexpr std::size_t kAircraftClassCCountOffset = 3;
+struct OriginalAircraftAssignmentRecord {
+    std::array<std::uint8_t, kAircraftAssignmentRecordSize> bytes{};
+
+    [[nodiscard]] std::uint8_t aircraft_class_a_count() const noexcept {
+        return bytes[kAircraftClassACountOffset];
+    }
+    [[nodiscard]] std::uint8_t aircraft_class_b_count() const noexcept {
+        return bytes[kAircraftClassBCountOffset];
+    }
+    [[nodiscard]] std::uint8_t aircraft_class_c_count() const noexcept {
+        return bytes[kAircraftClassCCountOffset];
+    }
+};
+static_assert(sizeof(OriginalAircraftAssignmentRecord) == kAircraftAssignmentRecordSize);
+
 struct Route {
     std::uint16_t origin_city_id{};
     std::uint16_t destination_city_id{};
