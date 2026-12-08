@@ -35,6 +35,25 @@ int main() {
     assert(calculate_aircraft_slot_forecast(10U, 9U, 0) == 90U);
     assert(calculate_aircraft_slot_forecast(10U, 9U, 300) == 390U);
 
+    // Combined first three AnalyzeRouteProfit phases for one player.
+    PlayerProfitabilityForecastInputs forecast_inputs{};
+    forecast_inputs.cities[0] = {true, 100U, 10U, 8U};
+    forecast_inputs.cities[1] = {false, 100U, 10U, 8U}; // inactive descriptor
+    forecast_inputs.cities[2] = {true, 100U, 0U, 8U};   // inactive city/player pair
+    forecast_inputs.aircraft_slots[0] = {true, 10U, 9U};
+    forecast_inputs.aircraft_slots[1] = {false, 10U, 9U};
+    forecast_inputs.route_entries[0] = {true, 40U, 9U, 10U};
+    forecast_inputs.route_entries[1] = {false, 40U, 9U, 20U};
+    forecast_inputs.route_entries[2] = {true, 1U, 0U, 0U};
+    const PlayerProfitabilityForecast forecast =
+        calculate_player_profitability_forecast(forecast_inputs, 0);
+    assert(forecast.expense_tab_a[0] == 75U);
+    assert(forecast.expense_tab_a[1] == 90U);
+    assert(forecast.expense_tab_a[2] == 101U);
+    assert(forecast.route_entry_values[0] == 110U);
+    assert(forecast.route_entry_values[1] == 20U);
+    assert(forecast.route_entry_values[2] == 1U);
+
     OriginalRouteRecord original_record{};
     original_record.bytes[0x04] = 0xA5U; // Unmapped byte must survive edits.
     original_record.set_origin_index(12U);
