@@ -39,6 +39,13 @@ struct CharacterStatLookupData {
     const CharacterStatLookupData& data, std::size_t player_index,
     std::size_t stat_type_index) noexcept;
 
+// CharPairIndex ($0071DE): triangular index for two distinct codes below limit.
+[[nodiscard]] std::optional<std::uint16_t> calculate_char_pair_index(
+    std::uint8_t code_a, std::uint8_t code_b, std::uint8_t limit) noexcept;
+// GetByteField4 ($0074E0): high nibble of route record byte +$02.
+[[nodiscard]] std::uint8_t get_route_revenue_class_index(
+    std::uint8_t packed_route_byte) noexcept;
+
 // CalcRevenue mode 2: city-flag accumulator and player-descriptor cap.
 struct CalcRevenueDescriptor {
     std::uint8_t lower_scale{}; // original descriptor byte +1
