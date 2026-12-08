@@ -52,7 +52,7 @@ void test_plane_a_renders_packed_4bpp_tiles() {
     assert(frame.width == 256);
     assert(frame.height == 224);
     assert(frame.pixels.size() == 256u * 224u);
-    for (const Rgb& pixel : frame.pixels) assert(pixel == Rgb{255, 0, 0});
+    for (const Rgb& pixel : frame.pixels) assert((pixel == Rgb{255, 0, 0}));
 }
 
 void test_transparent_plane_a_reveals_plane_b() {
@@ -62,7 +62,7 @@ void test_transparent_plane_a_reveals_plane_b() {
     fill_plane(memory, 0xC000, 0x8001);
     fill_plane(memory, 0xE000, 0x0002);
     const Frame frame = render_vdp(memory);
-    for (const Rgb& pixel : frame.pixels) assert(pixel == Rgb{0, 255, 0});
+    for (const Rgb& pixel : frame.pixels) assert((pixel == Rgb{0, 255, 0}));
 }
 
 } // namespace
