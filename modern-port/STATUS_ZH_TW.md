@@ -117,3 +117,10 @@
 - `AnalyzeRouteProfit ($029580)` 讀取 +1、+2、+3 三個 byte，分別作為三種飛機子類別的數量，並以 mode 0、1、2 呼叫 `CalcRevenue`。
 - C++ 新增 `OriginalAircraftAssignmentRecord`，保留完整 4 bytes，只公開已確認的三個數量欄位；+0 仍維持未解讀狀態。
 - 已加入單元測試，確認三個類別數量讀取正確，且未知的 +0 byte 不受影響。
+
+
+## 新增：每幀六項盈利分析成本的狀態轉移
+- 新增 `ProfitabilityCostInputs`，明確保存 `AnalyzeRouteProfit ($029580)` 產生的兩組三個 word。
+- 新增 `apply_profitability_costs`：將六個值寫入 `$FF0290`／`$FF03F0` 對應的玩家緩衝區，合計後直接從現金扣除。
+- 此函式只移植已確認的「六項加總並扣現金」階段；89 城市統計、最多七個飛機槽、四個配置槽及 `CalcRevenue` 的數值產生公式仍未完整移植，不會以猜測數字代替。
+- 新增測試：六項各為 1 至 6 時，合計扣款 21；現金由 1000 變 979，且不寫入季度費用帳。
