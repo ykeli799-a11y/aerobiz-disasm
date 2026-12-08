@@ -247,6 +247,17 @@ PackSaveState: `pea $0040.w; pea $FF0728.l`. Follows char stat data. TBD.
 
 ---
 
+### `$FF1584–$FF1743`: Chinese Glyph Cache (448 bytes)
+
+| Address | Size | Name | Description |
+|---|---:|---|---|
+| `$FF1584` | 448B | zh_glyph_cache | 112 entries × 4 bytes. Each entry stores the 16-bit renderer character code and its 16-bit VRAM tile index. Used only while rendering the manufacturer trademark notice. |
+| `$FF17FE` | word | zh_glyph_cache_enable | Nonzero enables glyph lookup/reuse in the renderer wrapper; cleared after each translated text block. |
+
+The cache table occupies the gap after `flight_slots` (`$FF153C–$FF1583`) and before `font_mode` (`$FF1800`). It is cleared at the start of the manufacturer notice and when the original tile allocator wraps.
+
+---
+
 ### `$FF1800–$FF1803`: Font / Decompressor Flags
 
 | Address   | Size | Name         | Description                                        |
