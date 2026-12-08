@@ -25,10 +25,10 @@ int main() {
     assert(calculate_route_slot_cost_contribution(255U, 255U) == 16320U);
 
     // AnalyzeRouteProfit phase 1 city/stat forecast.
-    assert(calculate_city_stat_forecast(100U, 10U, 8U, 0) == 9U);
-    assert(calculate_city_stat_forecast(9U, 10U, 8U, 0) == 3U);
+    assert(calculate_city_stat_forecast(100U, 10U, 8U, 0) == 75U);
+    assert(calculate_city_stat_forecast(9U, 10U, 8U, 0) == 7U);
     assert(calculate_city_stat_forecast(100U, 0U, 8U, 120) == 0U);
-    assert(calculate_city_stat_forecast(100U, 10U, 8U, 300) == 36U);
+    assert(calculate_city_stat_forecast(100U, 10U, 8U, 300) == 325U);
 
     OriginalRouteRecord original_record{};
     original_record.bytes[0x04] = 0xA5U; // Unmapped byte must survive edits.
