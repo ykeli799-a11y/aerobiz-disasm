@@ -38,16 +38,11 @@ def render_glyph(character: str, font: ImageFont.FreeTypeFont) -> bytes:
     image = Image.new("L", (16, 16), 255)
     draw = ImageDraw.Draw(image)
     if character == "、":
-        # CJK enumeration comma is naturally tiny in many 16px fonts.
-        # Rasterize larger, then fit it into a clear lower-right punctuation cell.
-        large_font = ImageFont.truetype(font.path, 32)
-        large = Image.new("L", (48, 48), 255)
-        large_draw = ImageDraw.Draw(large)
-        bounds = large_draw.textbbox((0, 0), character, font=large_font)
-        large_draw.text((-bounds[0], -bounds[1]), character, font=large_font, fill=0)
-        ink = large.crop((0, 0, bounds[2] - bounds[0], bounds[3] - bounds[1]))
-        ink.thumbnail((7, 9), Image.Resampling.LANCZOS)
-        image.paste(ink, (8, 6))
+        # Draw a visible ideographic comma in the lower-right punctuation
+        # area. System CJK fonts vary in punctuation metrics; scaling their
+        # glyph produced a tiny dot in the ROM.
+        draw.line((11, 8, 10, 10, 9, 12, 8, 13), fill=0, width=2)
+        draw.point((8, 14), fill=0)
     else:
         # The original ROM uses thin 1bpp strokes. Do not add an outline:
         # a one-pixel stroke expansion more than doubles ink coverage at 16px.
