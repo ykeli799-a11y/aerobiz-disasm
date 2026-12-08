@@ -56,6 +56,17 @@ int main() {
     assert(forecast.route_entry_values[1] == 20U);
     assert(forecast.route_entry_values[2] == 1U);
 
+    PlayerProfitabilityForecastInputs overflow_inputs{};
+    for (CityProfitabilityEntry& city : overflow_inputs.cities)
+        city = {true, 255U, 255U, 255U};
+    overflow_inputs.route_entries[0] = {true, 40U, 9U, 65530U};
+    const PlayerProfitabilityForecast overflow_forecast =
+        calculate_player_profitability_forecast(overflow_inputs, 0);
+    assert(overflow_forecast.expense_tab_a[0] ==
+           static_cast<std::uint16_t>(89U * 4913U));
+    assert(overflow_forecast.route_entry_values[0] == 94U);
+    assert(overflow_forecast.expense_tab_a[2] == 100U);
+
     OriginalRouteRecord original_record{};
     original_record.bytes[0x04] = 0xA5U; // Unmapped byte must survive edits.
     original_record.set_origin_index(12U);
