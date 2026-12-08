@@ -12,10 +12,15 @@ const assert = require("node:assert/strict");
 
   await page.locator('.city[data-id="LON"]').click();
   await page.locator("#setOrigin").click();
+  await page.locator('.city[data-id="NYC"]').click();
+  await page.locator("#createRoute").click();
+  assert.match(await page.locator("#toast").textContent(), /沒有可用且航程足夠的飛機/, "超出現有機隊航程時應拒絕開航線");
   await page.locator('.city[data-id="PAR"]').click();
   await page.locator("#createRoute").click();
   await page.getByRole("button", { name: "航線管理" }).click();
   assert.equal(await page.locator(".item").count(), 2, "新增航線後應有兩條航線");
+  assert.match(await page.locator(".item").nth(1).textContent(), /波音 737-200/, "新航線應指派可用的 737");
+  assert.match(await page.locator(".item").nth(1).textContent(), /km/, "航線應顯示實際距離");
 
   await page.locator("#nextQuarter").click();
   assert.match(await page.locator("#period").textContent(), /Q2/, "季度應前進到 Q2");
