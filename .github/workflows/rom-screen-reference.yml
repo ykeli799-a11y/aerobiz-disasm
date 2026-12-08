@@ -55,18 +55,18 @@ jobs:
           cmake -S plumsg -B plumsg-build -DCMAKE_BUILD_TYPE=Release -DPLUMSG_BUILD_FRONTEND=OFF -DPLUMSG_BUILD_TESTS=OFF
           cmake --build plumsg-build --parallel 2 --target plumsg-headless
 
-      - name: Capture title, NEW GAME selection, and following screens
+      - name: Capture title menu and test the two-stage Start confirmation
         run: |
           mkdir -p reference-captures
           ./plumsg-build/plumsg-headless localization-source/build/aerobiz.bin --frames 18000 \
             --do "7200 screenshot reference-captures/title-screen-7200.png" \
             --do "7200+4 start" \
             --do "7800 screenshot reference-captures/new-game-menu-7800.png" \
-            --do "9600+4 b" \
-            --do "10200 screenshot reference-captures/after-b-confirm-10200.png" \
-            --do "12000 screenshot reference-captures/after-b-confirm-12000.png" \
+            --do "9600+4 start" \
+            --do "10200 screenshot reference-captures/after-first-menu-start-10200.png" \
+            --do "12000 screenshot reference-captures/after-first-menu-start-12000.png" \
             --do "13200+4 start" \
-            --do "15000 screenshot reference-captures/after-start-confirm-15000.png" \
+            --do "15000 screenshot reference-captures/after-second-menu-start-15000.png" \
             --png-every 600 --out-dir reference-captures \
             --hash-log reference-captures/frame-hashes.txt \
             --json reference-captures/run.json
@@ -77,8 +77,8 @@ jobs:
           test -s reference-captures/frame-hashes.txt
           test -s reference-captures/title-screen-7200.png
           test -s reference-captures/new-game-menu-7800.png
-          test -s reference-captures/after-b-confirm-10200.png
-          test -s reference-captures/after-b-confirm-12000.png
+          test -s reference-captures/after-first-menu-start-10200.png
+          test -s reference-captures/after-first-menu-start-12000.png
           test -s reference-captures/after-start-confirm-15000.png
           python3 - <<'PY'
           import json
