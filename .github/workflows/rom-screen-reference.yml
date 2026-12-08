@@ -8,6 +8,7 @@ on:
       - "modern-game/ROM_SCREEN_RECONSTRUCTION/**"
       - "modern-game/tools/patch_plumsg_vdp_dump.py"
       - "modern-game/tools/inspect_genesis_vdp_dump.py"
+      - "modern-game/tools/render_genesis_vdp_dump.py"
   workflow_dispatch:
 
 permissions:
@@ -53,7 +54,7 @@ jobs:
           path: plumsg
 
       - name: Validate VDP tooling syntax
-        run: python3 -m py_compile modern-game-source/modern-game/tools/patch_plumsg_vdp_dump.py modern-game-source/modern-game/tools/inspect_genesis_vdp_dump.py
+        run: python3 -m py_compile modern-game-source/modern-game/tools/patch_plumsg_vdp_dump.py modern-game-source/modern-game/tools/inspect_genesis_vdp_dump.py modern-game-source/modern-game/tools/render_genesis_vdp_dump.py
 
       - name: Add VDP memory dump support to PlumSG
         run: python3 modern-game-source/modern-game/tools/patch_plumsg_vdp_dump.py plumsg
@@ -90,6 +91,20 @@ jobs:
             --dump reference-captures/vdp-after-new-game-9000.bin \
             --out-dir reference-captures/vdp-after-new-game-9000
 
+      - name: Reconstruct screens from VDP memory and compare to emulator output
+        run: |
+          python3 modern-game-source/modern-game/tools/render_genesis_vdp_dump.py \\
+            --dump reference-captures/vdp-new-game-menu-7800.bin \\
+            --out reference-captures/reconstructed-menu-7800.png \\
+            --reference reference-captures/new-game-menu-7800.png \\
+            --json reference-captures/menu-render-comparison.json \\
+            --require-exact
+          python3 modern-game-source/modern-game/tools/render_genesis_vdp_dump.py \\
+            --dump reference-captures/vdp-after-new-game-9000.bin \\
+            --out reference-captures/reconstructed-scenario-9000.png \\
+            --reference reference-captures/after-new-game-confirm-9000.png \\
+            --json reference-captures/scenario-render-comparison.json
+
       - name: Validate native screenshots and VDP dumps
         run: |
           test -s reference-captures/run.json
@@ -99,6 +114,8 @@ jobs:
           test -s reference-captures/vdp-menu-7800/palette.png
           test -s reference-captures/vdp-menu-7800/tiles-palette-0.png
           test -s reference-captures/vdp-after-new-game-9000/palette.png
+          test -s reference-captures/reconstructed-menu-7800.png
+          test -s reference-captures/reconstructed-scenario-9000.png
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -124,7 +141,12 @@ jobs:
                   assert image.size == (256, 224), (name, image.size)
           for name in ["vdp-new-game-menu-7800.bin", "vdp-after-new-game-9000.bin"]:
               assert (root / name).stat().st_size == 65776, name
-          print("Validated 6 native screenshots, 2 VDP dumps, and decoded tile/palette sheets.")
+          menu = json.loads((root / "menu-render-comparison.json").read_text())
+          assert menu.get("changed_pixel_count") == 0, menu
+          assert menu.get("exact_pixel_ratio") == 1.0, menu
+          scenario = json.loads((root / "scenario-render-comparison.json").read_text())
+          print("Validated 6 native screenshots, 2 VDP dumps, tile/palette sheets, and exact title-menu reconstruction.")
+          print("Scenario screen renderer comparison:", json.dumps(scenario, ensure_ascii=False))
           print(json.dumps(result, ensure_ascii=False, indent=2))
           PY
 
