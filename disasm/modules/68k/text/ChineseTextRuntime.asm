@@ -65,9 +65,10 @@ TranslateDirectTextPointer:
     movea.l (sp)+,a1
     bra.s   .render_translated
 .cjk_wide:
-    ; The renderer identifies 0x81-0x8F lead bytes itself. Do not switch
-    ; the entire mixed string to wide mode: that also doubles ASCII spacing.
     movea.l (sp)+,a1
+    move.w  #1,($FF1800).l
+    move.w  #2,($FFA77A).l
+    move.w  #$0208,($FF99DE).l
 .render_translated:
     move.l  a0,-(sp)
     jsr     $000FD000
