@@ -119,7 +119,8 @@ void initialize_quarter(Player& player, bool first_quarter,
             : kQuarterStandardStipend;
     player.cash = std::max(kMinimumCashBalance, player.cash + stipend);
     player.current_quarter = {};
-    player.previous_quarter = {};
+    // InitQuarterStart clears the six current-player accumulators, not the
+    // separately modelled previous-quarter snapshot.
     player.approval = 100;
     player.finance_inputs.expense_accumulators_ff0290 = {};
     player.finance_inputs.expense_accumulators_ff03f0 = {};
