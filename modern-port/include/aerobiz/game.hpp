@@ -132,7 +132,7 @@ struct QuarterLedger {
 };
 
 // CalcPlayerFinances ($0103B0) also reads three words from $FF0290,
-// three words from $FF03F0, and the two words at $FF09A2 / $FF09A6.
+// three words from $FF03F0, and a per-player 8-byte block at $FF09A2.
 // Names describe the exact inputs without guessing their gameplay origin.
 struct FinanceInputs {
     std::array<std::uint16_t, 3> expense_accumulators_ff0290{};
