@@ -83,6 +83,18 @@ int main() {
     assert(finances.expenses == 300);
     assert(finances.profit == 700);
 
+    // AnalyzeRouteProfit's six precomputed word values debit cash immediately.
+    const ProfitabilityCostInputs frame_costs{{1U, 2U, 3U}, {4U, 5U, 6U}};
+    player.cash = 1000;
+    const std::int64_t frame_cost_total = apply_profitability_costs(player, frame_costs);
+    assert(frame_cost_total == 21);
+    assert(player.cash == 979);
+    assert(player.finance_inputs.expense_accumulators_ff0290[0] == 1U);
+    assert(player.finance_inputs.expense_accumulators_ff0290[2] == 3U);
+    assert(player.finance_inputs.expense_accumulators_ff03f0[0] == 4U);
+    assert(player.finance_inputs.expense_accumulators_ff03f0[2] == 6U);
+    assert(player.current_quarter.expenses == 0); // Not a quarterly ledger posting.
+
     player.cash = 50000;
     player.current_quarter = {900, 120, 8};
     player.previous_quarter = {700, 80, 4};
