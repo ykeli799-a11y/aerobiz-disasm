@@ -28,15 +28,16 @@ struct ScenarioMenuSelection {
 [[nodiscard]] std::optional<ScenarioMenuSelection>
 decode_scenario_menu_selection(std::uint16_t packed_word) noexcept;
 
-// RunPlayerTurn ($00D6BE) routes action codes 0-3 through the player-action
-// handler, codes 4+ through the alternate handler, and 0xFF ends the turn.
-enum class TurnActionPath {
+// ManageRouteSlots ($0112EE) returns a selected slot index or 0xFF on cancel.
+// RunPlayerTurn ($00D6BE) routes slots 0-3 to purchase/action handling and
+// slot 4+ to the alternate slot handler.
+enum class RouteSlotPath {
     Interactive,
     Alternate,
     Finished
 };
 
-[[nodiscard]] TurnActionPath classify_player_turn_action(std::uint8_t action_code) noexcept;
+[[nodiscard]] RouteSlotPath classify_route_slot_result(std::uint8_t action_code) noexcept;
 
 struct City {
     std::uint16_t id{};
