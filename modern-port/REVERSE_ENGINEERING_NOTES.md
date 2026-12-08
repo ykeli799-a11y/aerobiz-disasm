@@ -174,3 +174,21 @@
 - 同一程序讀取 `$FF0290 + player*6` 的三個 word、`$FF03F0 + player*12` 的三個 word，以及玩家記錄 +$0E 的 longword，合併成費用總額。
 - 這也表示 C++ FinanceInputs 雖然已有收入、費用兩個明確欄位，但目前沒有保留 $FF09A2 區塊中 +2、+6 的原始 word；後續應改成完整 8-byte raw block，避免遺失未知資料。
 
+## AnalyzeRouteProfit ($029580)：六個現金扣款項目的來源
+- 程序開頭會把 `$FF0290` 的 4 × 6 bytes 全部清零；每位玩家 6 bytes，內含三個 word。
+- 第一組三個 word 分別由三種來源累加：
+  1. `+$00`：89 個城市／stat 項目的城市資料與玩家 stat 預測值。
+  2. `+$02`：每玩家最多 7 個 aircraft assignment slots 的 stat 貢獻。
+  3. `+$04`：每玩家 4 個 `$FF0338` negotiation/route entries 的有效項目貢獻。
+- 第二組 `$FF03F0 + player*12` 的前三個 word，分別由 `CalcRevenue(player, mode 0/1/2, class count)` 填入；其三個數值對應三種 aircraft sub-category。
+- 最後把兩組合計六個 word 相加，直接從玩家記錄 +$06 現金扣除。
+- 因此雖然反組譯註解沿用 expense_tab 名稱，六個欄位的來源並非單純「每月飛機維修費」；其中包含城市、飛機配置、談判槽位與 CalcRevenue 的預測計算。重製版不可把它簡化成固定飛機單價或每架飛機固定維護費。
+- `ComputeMonthlyAircraftCosts ($00BC84)` 是另一條資料準備流程：它根據 hub city、區域 aircraft type ranges、quarter modifier 與隨機分配，更新 `$FFBA80` city_data 與 `$FF8824` 的預算／上限 byte。它本身沒有直接寫入 `$FF0290` 或 `$FF03F0`；後者由 `AnalyzeRouteProfit` 計算。
+- `CalcPlayerFinances ($0103B0)` 只讀取上述兩組緩衝區當下已存在的六個 word，並與玩家記錄 +$0E、`$FF09A2` +0/+4 合併成財務摘要；它不負責產生這些預測值。
+
+## UpdateRouteRevenue ($011F6E) 與 CalcRouteProfit ($012076) 的分工
+- `UpdateRouteRevenue` 走訪每玩家 `$FF0338` 區塊中的 4 個 8-byte entries，只處理狀態 byte +1 等於 3 的項目；會檢查 aircraft availability mask，再呼叫 `CalcRouteValue`，把回傳值加到玩家記錄 +$06 現金。
+- 它也會清理狀態為 6、但已不再符合可用條件的 placeholder entries。
+- `CalcRouteProfit` 則處理另一個資料層：玩家 40 筆 × 20-byte 的 `$FF9A20` 航線記錄，以及 32-bit aircraft slot mask。它把有效 aircraft slot 的 `CalcRouteValue` 加到現金，並清除 pending-update bit 7 的失效航線、調整城市資料、補償關係值、壓縮航線陣列，最後重建 fleet／route availability。
+- 兩者都可能直接改變現金或路線狀態，但不是季度財務摘要的收入／費用欄位本身；不可把它們當成純粹的 `revenue = ticket_price × flights` 計算器。
+
