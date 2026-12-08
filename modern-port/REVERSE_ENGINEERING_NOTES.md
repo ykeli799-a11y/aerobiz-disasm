@@ -192,3 +192,10 @@
 - `CalcRouteProfit` 則處理另一個資料層：玩家 40 筆 × 20-byte 的 `$FF9A20` 航線記錄，以及 32-bit aircraft slot mask。它把有效 aircraft slot 的 `CalcRouteValue` 加到現金，並清除 pending-update bit 7 的失效航線、調整城市資料、補償關係值、壓縮航線陣列，最後重建 fleet／route availability。
 - 兩者都可能直接改變現金或路線狀態，但不是季度財務摘要的收入／費用欄位本身；不可把它們當成純粹的 `revenue = ticket_price × flights` 計算器。
 
+
+
+## `$FF0120` 飛機配置記錄：三個類別數量
+- `AnalyzeRouteProfit ($029580)` 讀取 `$FF0120 + player*4` 的玩家記錄。
+- +1、+2、+3 三個 byte 分別作為三個飛機子類別的數量，對應呼叫 `CalcRevenue(player, 0, count)`、`CalcRevenue(player, 1, count)`、`CalcRevenue(player, 2, count)`。
+- +0 byte 在這條流程中未被讀取，現階段不替它命名。
+- 現代版以 `OriginalAircraftAssignmentRecord` 保存完整 4-byte 記錄，只提供三個已確認 count accessor；不把這些數量直接當成飛機實體清單或機隊 bitmask。
