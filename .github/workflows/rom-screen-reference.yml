@@ -36,11 +36,15 @@ jobs:
       - name: Capture title and post-start screens
         run: |
           mkdir -p reference-captures
-          ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 12000 \
+          ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 18000 \
             --do "4800+4 start" \
             --do "7200 screenshot post-start-7200.png" \
             --do "7200+4 start" \
-            --do "9000 screenshot post-second-start-9000.png" \
+            --do "9000 screenshot main-menu-9000.png" \
+            --do "9600+4 a" \
+            --do "12000 screenshot after-new-game-12000.png" \
+            --do "13200+4 start" \
+            --do "15000 screenshot scenario-or-game-15000.png" \
             --png-every 600 --out-dir reference-captures \
             --hash-log reference-captures/frame-hashes.txt \
             --json reference-captures/run.json
