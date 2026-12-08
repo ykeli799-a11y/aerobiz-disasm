@@ -1,0 +1,5 @@
+id,name,seats,range_km,purchase_price,operating_cost_per_flight,quarterly_maintenance,speed_rating
+1,Regional 90,90,2500,1800000,9000,50000,5
+2,Jetliner 180,180,4500,3000000,18000,90000,7
+3,Widebody 280,280,11000,9000000,42000,180000,9
+4,Longrange 360,360,14000,14500000,61000,260000,9
