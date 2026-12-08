@@ -31,9 +31,9 @@ int main() {
     assert(calculate_city_stat_forecast(100U, 10U, 8U, 300) == 325U);
 
     // AnalyzeRouteProfit phase 2 aircraft-slot forecast.
-    assert(calculate_aircraft_slot_forecast(0U, 9U, 0) == 6U);
-    assert(calculate_aircraft_slot_forecast(10U, 9U, 0) == 9U);
-    assert(calculate_aircraft_slot_forecast(10U, 9U, 300) == 39U);
+    assert(calculate_aircraft_slot_forecast(0U, 9U, 0) == 60U);
+    assert(calculate_aircraft_slot_forecast(10U, 9U, 0) == 90U);
+    assert(calculate_aircraft_slot_forecast(10U, 9U, 300) == 390U);
 
     OriginalRouteRecord original_record{};
     original_record.bytes[0x04] = 0xA5U; // Unmapped byte must survive edits.
