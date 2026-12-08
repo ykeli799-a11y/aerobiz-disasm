@@ -173,6 +173,13 @@ struct FinanceInputs {
     std::array<std::uint16_t, 4> additional_finance_words_ff09a2{};
 };
 
+// The six word-sized values produced by AnalyzeRouteProfit ($029580).
+// These are frame-level cash deductions, distinct from quarterly ledger totals.
+struct ProfitabilityCostInputs {
+    std::array<std::uint16_t, 3> expense_tab_a{};
+    std::array<std::uint16_t, 3> expense_tab_b{};
+};
+
 struct FinancialBreakdown {
     std::int64_t income{};
     std::int64_t expenses{};
@@ -212,6 +219,9 @@ Result set_route_suspended(GameState& state, std::size_t player_index,
 Result remove_route(GameState& state, std::size_t player_index, std::size_t route_index);
 Result purchase_aircraft(GameState& state, std::size_t player_index, std::uint16_t aircraft_id);
 [[nodiscard]] FinancialBreakdown calculate_player_finances(const Player& player) noexcept;
+// Applies the six precomputed AnalyzeRouteProfit values and its direct cash debit.
+[[nodiscard]] std::int64_t apply_profitability_costs(
+    Player& player, const ProfitabilityCostInputs& costs) noexcept;
 void record_financials(Player& player, std::int64_t revenue,
                        std::int64_t expenses, std::int64_t other);
 void initialize_quarter(Player& player, bool first_quarter,
