@@ -31,6 +31,10 @@ const assert = require("node:assert/strict");
   const mapBox = await mobile.locator("#mapbox").boundingBox();
   const sideBox = await mobile.locator("#side").boundingBox();
   assert.ok(mapBox && sideBox && sideBox.y >= mapBox.y + mapBox.height - 2, "手機直向應將操作面板放在地圖下方");
+  const titleBox = await mobile.locator("#sideTitle").boundingBox();
+  const infoBox = await mobile.locator("#info").boundingBox();
+  assert.ok(titleBox && infoBox && titleBox.y < infoBox.y, "手機直向城市情報標題應位於資訊卡上方");
+  assert.ok(await mobile.locator("header").evaluate(el => el.scrollWidth <= el.clientWidth + 1), "手機頁首不可產生水平溢出");
   assert.deepEqual(errors, [], "頁面不可出現 JavaScript 執行錯誤");
 
   await browser.close();
