@@ -78,8 +78,8 @@ struct FinanceInputs {
     std::array<std::uint16_t, 3> expense_accumulators_ff03f0{};
     std::array<std::uint8_t, 3> persistent_ai_parameters{};
     std::array<std::uint8_t, 3> transient_ai_parameters{};
-    std::uint32_t additional_income_ff09a2{};
-    std::uint32_t additional_expenses_ff09a6{};
+    std::uint16_t additional_income_ff09a2{};
+    std::uint16_t additional_expenses_ff09a6{};
 };
 
 struct FinancialBreakdown {
