@@ -315,3 +315,24 @@ the core has no hidden emulated-RAM dependency.
 - 現代版 `CalcRevenueMode2Inputs` 的 `city_flags[stat_index]` 應理解為「已按指定 player_index 抽取的 89 個旗標」，不是完整的 89×4 矩陣；描述索引也必須來自該玩家記錄 +1 byte。
 - mode 0/1 中的 `$006F42`（路線端點／關係查詢）與 `$0074E0`（路線記錄評分）目前尚未取得足以驗證的程序內容。即使兩模式的掃描界限、略過旗標、表格基址、倍率常數及共用尾段已確認，也不能在這兩個 helper 解碼前聲稱 mode 0/1 已完整移植。
 - mode 0 使用表 `$FFA6C1`、除數 50、中間上限 10、固定係數 5000；mode 1 使用表 `$FFA6B9`、除數 20、中間上限 10、固定係數 7500。兩者 route +3 byte 都參與兩次整數乘法；其真正遊戲語意仍未確定。
+
+
+## CalcRevenue mode 0/1：兩個共用 helper 已解碼
+
+### CharCodeCompare ($006F42)
+- 輸入為兩個 route endpoint byte（CalcRevenue 依序傳入 route +0 與 route +1），回傳 16-bit 相容／評分索引；函式先排序兩個代碼，因此端點順序不影響比較。
+- 兩個代碼相同時回傳 0。
+- 若兩者都小於 32，呼叫 `CharPairIndex(limit=32, min_code, max_code)`，以 ROM 表 `$5E356` 取出一個 byte 分數。
+- 若任一代碼大於等於 32，兩者都必須小於 89；再以 `RangeLookup` 比較兩者分類。分類不同、代碼超出範圍，或排序後較小代碼仍大於等於 32，回傳 `$FFFF`。
+- 跨低／高代碼的有效配對，依分類 0–6 選擇 ROM 表 `$5E546`、`$5E5BE`、`$5E5C8`、`$5E5D8`、`$5E61E`、`$5E630`、`$5E670`，以 `$5ECBC + category*4` 的兩個基準 byte 計算表索引。
+- 成功分數最後經遮罩與整數縮放，失敗 `$FFFF` 則直接保留。完整重現仍需把上述 ROM 查表資料納入資料層；不能只用城市距離或相同區域代替。
+
+### GetByteField4 ($0074E0)
+- 輸入為 route record pointer，回傳 `route[2] >> 4 & 0x0F`。
+- 因此 CalcRevenue mode 0/1 以 route +2 的高 nibble 作為 0–15 的分類索引，再乘 12 查詢 `$FFA6C1`（mode 0）或 `$FFA6B9`（mode 1）。
+- route +2 低 nibble 在這個 helper 中不參與計算；不能將整個 byte 當作單一 aircraft ID。
+
+### CalcRevenue mode 0/1 目前已確定的中間資料流
+- 每筆有效 route：先用 route +0/+1 呼叫 `CharCodeCompare`；再以 route +2 高 nibble查表取得該類別的 byte 權重；route +3 參與後續乘法。
+- mode 0 將累加值除以 50，截到最高 10，再套用 5000/10000 的倍率路徑；mode 1 將累加值除以 20，截到最高 10，再套用 7500/10000 的倍率路徑。這裡記錄的是組譯常數與整數步驟，尚不把它們命名成票價、班次或機型維護成本。
+- `CharCodeCompare` 及 `GetByteField4` 的函式本體已存在反組譯專案；尚缺的是完整 ROM 查表資料與 mode 0/1 對應的單元測試資料，故此刻仍不能宣稱 mode 0/1 C++ 移植完成。
