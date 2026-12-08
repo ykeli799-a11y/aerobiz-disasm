@@ -45,14 +45,6 @@ def patch_headless(path: Path) -> None:
     source = path.read_text(encoding="utf-8")
     source = replace_once(
         source,
-        "  --dump-ram FILE       the 68000's work RAM (64 KB) after the last frame (a Master\n"
-        "                        System game: its 8 KB of RAM)\n",
-        "  --dump-ram FILE       the 68000's work RAM (64 KB) after the last frame (a Master\n"
-        "                        System game: its 8 KB of RAM)\n"
-        "headless usage text",
-    )
-    source = replace_once(
-        source,
         "  FRAMES dump-ram FILE       work RAM after the frame\n"
         "  FRAMES hash                print the frame's hash\n",
         "  FRAMES dump-ram FILE       work RAM after the frame\n"
