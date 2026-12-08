@@ -13,10 +13,10 @@ int main() {
     assert(!decode_scenario_menu_selection(0x080BU).has_value());
 
     assert(classify_route_slot_result(0U) == RouteSlotPath::Interactive);
-    assert(classify_player_turn_action(3U) == TurnActionPath::Interactive);
-    assert(classify_player_turn_action(4U) == TurnActionPath::Alternate);
-    assert(classify_player_turn_action(0xFEU) == TurnActionPath::Alternate);
-    assert(classify_player_turn_action(0xFFU) == TurnActionPath::Finished);
+    assert(classify_route_slot_result(3U) == RouteSlotPath::Interactive);
+    assert(classify_route_slot_result(4U) == RouteSlotPath::Alternate);
+    assert(classify_route_slot_result(0xFEU) == RouteSlotPath::Alternate);
+    assert(classify_route_slot_result(0xFFU) == RouteSlotPath::Finished);
 
     GameState state{};
     state.cities = {{1, "A"}, {2, "B"}};
@@ -44,10 +44,10 @@ int main() {
 
     Player& player = *state.players[0];
     player.current_quarter.revenue = 800;
-    player.finance_inputs.expense_table = {100, 50, 25};
-    player.finance_inputs.ai_expense_table = {10, 20, 30};
-    player.finance_inputs.route_expense = 65;
-    player.finance_inputs.route_income = 200;
+    player.finance_inputs.expense_accumulators_ff0290 = {100, 50, 25};
+    player.finance_inputs.expense_accumulators_ff03f0 = {10, 20, 30};
+    player.finance_inputs.additional_expenses_ff09a6 = 65;
+    player.finance_inputs.additional_income_ff09a2 = 200;
     const FinancialBreakdown finances = calculate_player_finances(player);
     assert(finances.income == 1000);
     assert(finances.expenses == 300);
@@ -65,7 +65,7 @@ int main() {
     assert(player.approval == 100);
     assert(player.finance_inputs.persistent_ai_parameters[0] == 3);
     assert(player.finance_inputs.transient_ai_parameters[0] == 0);
-    assert(player.finance_inputs.route_income == 0);
+    assert(player.finance_inputs.additional_income_ff09a2 == 0);
 
     player.cash = 0;
     initialize_quarter(player, false, false);
