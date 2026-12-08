@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>航空產業2 — 現代重製畫面測試</title>
+<style>
+:root{--navy:#101f35;--panel:#203653;--line:#66809b;--gold:#e8c77b;--cream:#e9e1c9;--ink:#182b3d;--sea:#9db9bd;--land:#d6d0b2}
+*{box-sizing:border-box}body{margin:0;background:#0b1728;color:var(--cream);font:14px Georgia,"Noto Serif TC",serif;overflow:hidden}
+#game{width:min(100vw,160vh);height:min(100vh,62.5vw);min-height:360px;margin:auto;background:var(--navy);border:3px solid #7c8b91;display:flex;flex-direction:column;box-shadow:0 0 30px #000}
+header{height:54px;flex:none;background:linear-gradient(#314b67,#182c45);border-bottom:2px solid var(--gold);display:flex;align-items:center;justify-content:space-between;padding:5px 14px;gap:8px}
+.brand{font:bold 19px Georgia,serif;letter-spacing:2px;color:#f0d99b;text-shadow:1px 2px #000}.stats{display:flex;gap:15px;font-size:12px;text-align:right}.stats b{display:block;color:#fff1c4;font-size:15px}
+nav{height:38px;display:flex;gap:3px;padding:4px 7px;background:#14263d;border-bottom:1px solid #536c82;flex:none}
+button{font:inherit;color:#f1e8d1;background:linear-gradient(#405b77,#263e59);border:1px solid #8a9a9e;border-radius:2px;padding:5px 13px;cursor:pointer}
+button.active,button:active{background:linear-gradient(#b08b4f,#765a31);color:#fff5d7;border-color:#e8ca83}
+main{display:grid;grid-template-columns:minmax(0,1fr) 255px;gap:7px;padding:7px;min-height:0;flex:1}
+#mapbox{position:relative;min-width:0;background:#a9c3c2;border:2px solid #7f8f8b;overflow:hidden}
+#map{width:100%;height:100%;display:block}
+#map .land{fill:var(--land);stroke:#8b927e;stroke-width:1.5}.gridline{stroke:#75999b;stroke-width:.6;opacity:.45}.route{stroke:#a74a35;stroke-width:2.6;fill:none;stroke-dasharray:6 4;filter:drop-shadow(1px 1px 0 #f6e8c8)}
+.city{cursor:pointer}.city circle{fill:#783c30;stroke:#fff1c8;stroke-width:1.8}.city text{font: bold 11px Georgia,serif;fill:#182b3d;paint-order:stroke;stroke:#e9e1c9;stroke-width:3px;stroke-linejoin:round}.city.selected circle{fill:#e0a83e;stroke:#fff;stroke-width:3}.maplabel{font: bold 15px Georgia,serif;letter-spacing:2px;fill:#547b80;opacity:.75}
+#side{background:linear-gradient(135deg,#29435f,#192d46);border:1px solid #8193a0;padding:10px;overflow:auto}
+h2{font-size:16px;color:#f0d99b;margin:0 0 8px;border-bottom:1px solid #8292a0;padding-bottom:6px}
+.panel{border:1px solid #657c8f;background:#12243a;padding:9px;margin-bottom:9px;box-shadow:inset 0 0 12px #071321}
+.rowline{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dotted #52677a;font-size:12px}.rowline strong{color:#fff0bd}
+#side p{font-size:12px;line-height:1.5;color:#d9dfd6}
+#actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}#actions button{font-size:11px;padding:6px 8px}
+footer{height:26px;flex:none;background:#101f35;border-top:1px solid #62798b;display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#bdc7c2;font-size:11px}
+#toast{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#12243aee;border:1px solid var(--gold);padding:7px 12px;color:#ffe8ae;display:none;white-space:nowrap}
+@media(max-width:650px){body{overflow:auto}#game{width:100vw;height:100dvh;min-height:0;border:0}header{height:60px}.brand{font-size:15px}.stats{gap:7px;font-size:10px}.stats b{font-size:12px}nav{height:auto;flex-wrap:wrap}nav button{flex:1;padding:6px 3px;font-size:11px}main{grid-template-columns:minmax(0,1fr) 145px;padding:4px;gap:4px}#side{padding:6px}.rowline{font-size:10px}h2{font-size:13px}#side p{font-size:10px}#actions button{font-size:10px;padding:5px 4px}.city text{font-size:10px}}
+</style>
+</head>
+<body><div id="game">
+<header><div class="brand">✦ AEROBIZ <span style="font-size:11px;color:#d9c99f">AIRLINE TYCOON</span></div><div class="stats"><div>季度<b>1983 · Q1</b></div><div>公司資金<b id="cash">$12,000,000</b></div><div>航空公司<b>玩家航空</b></div></div></header>
+<nav><button class="active" data-tab="world">世界地圖</button><button data-tab="routes">航線管理</button><button data-tab="fleet">機隊管理</button><button data-tab="finance">財務報表</button><button data-tab="rivals">競爭情報</button></nav>
+<main><section id="mapbox"><svg id="map" viewBox="0 0 900 510" preserveAspectRatio="xMidYMid meet" role="img" aria-label="世界航線地圖">
+<defs><pattern id="ocean" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M0 18 Q9 14 18 18 T36 18" fill="none" stroke="#8baeb0" opacity=".35"/></pattern></defs>
+<rect width="900" height="510" fill="#a9c3c2"/><rect width="900" height="510" fill="url(#ocean)"/>
+<g class="gridline"><path d="M0 100H900M0 200H900M0 300H900M0 400H900M150 0V510M300 0V510M450 0V510M600 0V510M750 0V510"/></g>
+<g class="land">
+<path d="M52 90L100 52 170 43 213 69 258 70 293 110 280 145 245 156 225 194 192 205 166 251 127 247 110 208 75 180 55 140Z"/>
+<path d="M205 255L242 260 267 294 255 342 237 394 212 450 190 422 181 372 165 329 177 286Z"/>
+<path d="M350 93L397 70 451 76 485 96 527 89 565 113 550 144 510 152 488 180 448 171 420 146 383 151 354 129Z"/>
+<path d="M424 179L466 167 502 191 513 240 491 293 470 345 438 329 419 278 405 224Z"/>
+<path d="M514 95L574 65 663 69 738 103 823 129 848 165 809 190 756 177 721 206 673 189 634 211 594 177 548 169Z"/>
+<path d="M704 275L760 260 811 284 824 325 789 355 739 346 708 318Z"/>
+<path d="M821 400L849 391 870 410 856 430 828 426Z"/>
+</g>
+<g class="maplabel"><text x="120" y="285">PACIFIC</text><text x="435" y="48">EUROPE</text><text x="670" y="238">ASIA</text><text x="443" y="470">INDIAN OCEAN</text></g>
+<g id="routesLayer"></g><g id="citiesLayer"></g></svg><div id="toast"></div></section>
+<aside id="side"><h2 id="sideTitle">城市情報</h2><div class="panel" id="info"><div class="rowline"><span>選取城市</span><strong>東京</strong></div><div class="rowline"><span>人口</span><strong>11,800,000</strong></div><div class="rowline"><span>市場需求</span><strong>旺盛</strong></div><p>點選地圖上的城市，查看城市資料並規劃新航線。</p></div><h2>航空公司狀態</h2><div class="panel"><div class="rowline"><span>機隊數量</span><strong>2 架</strong></div><div class="rowline"><span>營運航線</span><strong id="routeCount">1 條</strong></div><div class="rowline"><span>季度聲望</span><strong>62 / 100</strong></div></div><h2>操作</h2><div id="actions"><button id="selectOrigin">設為航線起點</button><button id="makeRoute">建立航線</button><button id="nextQuarter">下一季度 ▶</button></div><p id="hint">提示：先選擇一座城市，再選另一座城市，即可建立航線。</p></aside></main>
+<footer><span>WORLD AIRLINE MANAGEMENT · DEMO BUILD 0.1</span><span>滑鼠／觸控皆可操作</span></footer></div>
+<script>
+const cities=[
+{id:"NYC",n:"紐約",x:190,y:155,pop:"8,300,000",demand:"極高"},
+{id:"LAX",n:"洛杉磯",x:125,y:180,pop:"3,900,000",demand:"高"},
+{id:"LON",n:"倫敦",x:420,y:112,pop:"7,500,000",demand:"極高"},
+{id:"PAR",n:"巴黎",x:444,y:133,pop:"2,200,000",demand:"極高"},
+{id:"FRA",n:"法蘭克福",x:466,y:116,pop:"650,000",demand:"高"},
+{id:"DXB",n:"杜拜",x:548,y:205,pop:"1,100,000",demand:"高"},
+{id:"TYO",n:"東京",x:755,y:165,pop:"11,800,000",demand:"極高"},
+{id:"HKG",n:"香港",x:715,y:220,pop:"5,300,000",demand:"極高"},
+{id:"SIN",n:"新加坡",x:672,y:305,pop:"2,400,000",demand:"高"},
+{id:"SYD",n:"雪梨",x:792,y:386,pop:"3,200,000",demand:"高"},
+{id:"RIO",n:"里約熱內盧",x:260,y:355,pop:"5,000,000",demand:"中"},
+{id:"CAI",n:"開羅",x:505,y:205,pop:"5,000,000",demand:"高"}];
+let selected="TYO",origin=null,routes=[["TYO","HKG"]],tab="world",cash=12000000,quarter=1;
+const $=id=>document.getElementById(id), city=id=>cities.find(c=>c.id===id);
+function draw(){ $("citiesLayer").innerHTML=cities.map(c=>'<g class="city '+(c.id===selected?'selected':'')+'" data-id="'+c.id+'"><circle cx="'+c.x+'" cy="'+c.y+'" r="5.5"/><text x="'+(c.x+8)+'" y="'+(c.y-8)+'">'+c.n+'</text></g>').join("");$("routesLayer").innerHTML=routes.map(r=>{let a=city(r[0]),b=city(r[1]);return '<path class="route" d="M'+a.x+' '+a.y+' Q'+((a.x+b.x)/2)+' '+(Math.min(a.y,b.y)-35)+' '+b.x+' '+b.y+'"/>'}).join("");document.querySelectorAll(".city").forEach(g=>g.addEventListener("click",()=>{selected=g.dataset.id;draw();showCity()}));$("routeCount").textContent=routes.length+" 條";}
+function showCity(){let c=city(selected);$("sideTitle").textContent="城市情報 — "+c.n;$("info").innerHTML='<div class="rowline"><span>城市</span><strong>'+c.n+'</strong></div><div class="rowline"><span>人口</span><strong>'+c.pop+'</strong></div><div class="rowline"><span>市場需求</span><strong>'+c.demand+'</strong></div><div class="rowline"><span>城市代碼</span><strong>'+c.id+'</strong></div><p>可將 '+c.n+' 設為航線起點或目的地。市場需求會影響新航線的客流與收益。</p>';}
+function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2200)}
+$("selectOrigin").onclick=()=>{origin=selected;toast("已選擇 "+city(origin).n+" 作為起點");$("hint").textContent="起點："+city(origin).n+"。請再選擇目的城市。"};
+$("makeRoute").onclick=()=>{if(!origin){toast("請先設定航線起點");return}if(origin===selected){toast("起點與目的地不能相同");return}if(routes.some(r=>(r[0]===origin&&r[1]===selected)||(r[1]===origin&&r[0]===selected))){toast("這條航線已經存在");return}routes.push([origin,selected]);draw();toast("已建立 "+city(origin).n+" — "+city(selected).n+" 航線");origin=null};
+$("nextQuarter").onclick=()=>{quarter++;if(quarter>4)quarter=1;cash+=Math.round(120000+Math.random()*80000);$("cash").textContent="$"+cash.toLocaleString("en-US");document.querySelector("header .stats div").innerHTML="季度<b>1983 · Q"+quarter+"</b>";toast("季度結算完成：模擬營運收入已入帳")};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");tab=b.dataset.tab;const titles={world:"世界地圖",routes:"航線管理",fleet:"機隊管理",finance:"財務報表",rivals:"競爭情報"};$("sideTitle").textContent=titles[tab];const texts={world:"點選城市查看市場資料。",routes:"目前航線："+routes.map(r=>city(r[0]).n+"—"+city(r[1]).n).join("、"),fleet:"機隊：波音 737-200 × 1、DC-10 × 1。後續加入購買與調度操作。",finance:"本季度預估收入 $1,240,000；營運支出 $860,000；預估利潤 $380,000。",rivals:"目前市場有 3 家競爭航空公司。對手會影響航線需求與票價空間。"};$("info").innerHTML="<p>"+texts[tab]+"</p>";});
+draw();showCity();
+</script></body></html>
