@@ -303,3 +303,15 @@ the core has no hidden emulated-RAM dependency.
 - 掃描完成後，以玩家記錄 +$01 作為描述索引，取該描述 +1 與 +3 byte 的乘積作為上限；累加值大於上限時回傳上限，否則回傳累加值。
 - 現代核心新增 CalcRevenueMode2Inputs 與 calculate_calc_revenue_mode2_accumulator，並對索引越界回傳 std::nullopt。這裡只實作 mode 2 匯入共用縮放前的 accumulator；仍需把真實 RAM／描述表接入，mode 0/1 的 $006F42 與 $0074E0 路線查表也尚未完成。
 - 測試覆蓋城市啟用旗標、累加、描述上限截斷及無效玩家描述索引。
+
+
+## CalcRevenue ($0092BC)：mode 2 的逐指令查核
+
+- mode 0 與 mode 1 分別在 $0092BC 的分支 $009302、$0093D4 掃描航線記錄；任何非 0、非 1 的 mode 都進入 $009490 的城市／統計分支。
+- mode 2 的城市旗標位址計算為 `$FFBA81 + stat_index*8 + player_index*2`。每個 stat 項目只檢查該玩家對應的旗標 byte；旗標為 0 就跳過。
+- 啟用項目讀取統計描述表 `$FF1298 + stat_index*4` 的 +1 與 +3 byte，呼叫 `Multiply32` 相乘後加到 32-bit 累加器。
+- 玩家記錄 `$FF0018 + player_index*$24` 的 +1 byte 是描述索引。該索引乘 4 後，從統計描述表讀取 +1 與 +3 byte，再相乘形成上限；城市累加值與上限比較，取較小者。
+- mode 2 後續共用 CalcRevenue 尾段：先除以 50，再乘第三參數並除以 100；再乘 `signed(frame_counter)/3 + 30`，最後除以 100。除法呼叫使用原版整數除法程序，非浮點運算。
+- 現代版 `CalcRevenueMode2Inputs` 的 `city_flags[stat_index]` 應理解為「已按指定 player_index 抽取的 89 個旗標」，不是完整的 89×4 矩陣；描述索引也必須來自該玩家記錄 +1 byte。
+- mode 0/1 中的 `$006F42`（路線端點／關係查詢）與 `$0074E0`（路線記錄評分）目前尚未取得足以驗證的程序內容。即使兩模式的掃描界限、略過旗標、表格基址、倍率常數及共用尾段已確認，也不能在這兩個 helper 解碼前聲稱 mode 0/1 已完整移植。
+- mode 0 使用表 `$FFA6C1`、除數 50、中間上限 10、固定係數 5000；mode 1 使用表 `$FFA6B9`、除數 20、中間上限 10、固定係數 7500。兩者 route +3 byte 都參與兩次整數乘法；其真正遊戲語意仍未確定。
