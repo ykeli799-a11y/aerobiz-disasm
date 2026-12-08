@@ -89,3 +89,10 @@
 - 已補上測試，確認未解讀的 +2、+6 word 可保留，且初始化時會清零。
 - `ShowQuarterSummary` 的流程也已查明：它是季度摘要中的航線項目檢視與確認購買流程，不等同季度收入結算。
 
+## 本輪營運計算查核
+- 已釐清 `AnalyzeRouteProfit` 的六個扣款來源：城市／stat 預測、最多 7 個 aircraft assignment slots、4 個談判／route entries，以及 `CalcRevenue` 的三種 aircraft 子類別計算。
+- `AnalyzeRouteProfit` 最後會把六個 word 合計，直接從玩家現金扣除；不能把這些值誤認成單純固定維修費。
+- `ComputeMonthlyAircraftCosts` 主要更新城市資料與 aircraft 類別預算表，不直接寫入財務緩衝區；`AnalyzeRouteProfit` 才負責生成並扣除這些六項預測值。
+- `UpdateRouteRevenue` 與 `CalcRouteProfit` 會直接改變現金及路線資料，屬於營運流程；它們不是季度財務摘要欄位的直接計算器。
+- 本輪只提交已確認的反組譯流程與資料關係，尚未將不完整公式硬寫進 C++。
+
