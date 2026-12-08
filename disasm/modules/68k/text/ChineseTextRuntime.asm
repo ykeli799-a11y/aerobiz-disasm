@@ -40,7 +40,7 @@ TranslateDirectTextPointer:
     move.w  ($FF99DE).l,-(sp)
     movea.l $0012(sp),a0
     jsr     TranslateStringPointer
-    ; The two long manufacturer notice pages share the 45-glyph tile ring.
+    ; The two long manufacturer notice pages share the 57-glyph tile ring.
     ; Reset only at each page's first string, not between paragraphs.
     cmpa.l  #$000E5B32,a0
     beq.s   .reset_glyph_ring
