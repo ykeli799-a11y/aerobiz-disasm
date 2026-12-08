@@ -22,7 +22,7 @@
 ## 財務公式：已按組譯讀取位置修正
 `CalcPlayerFinances ($0103B0)` 的實際運算：
 - 收入 = 玩家記錄 +$0A 的 longword + $FF09A2 區塊的 word。
-- 費用 = 玩家記錄 +$0E 的 longword + $FF0290 區塊三個 word + $FF03F0 區塊三個 word + $FF09A6 的 word。
+- 費用 = 玩家記錄 +$0E 的 longword + $FF0290 區塊三個 word + $FF03F0 區塊三個 word + `$FF09A2 + player*8 +4` 的 word。
 - 盈餘 = 收入 - 費用。
 - 現代版資料欄位現在以 RAM 位置命名，不再把這些輸入臆測成「航線收入／航線費用」。
 - 測試已改為覆蓋上述各項輸入的合計。
@@ -110,3 +110,10 @@
 - `OriginalRouteRecord` 新增 `aircraft_class_a()`（低 4 bits）與 `aircraft_class_b()`（高 4 bits）唯讀存取器；原始 byte 仍完整保留，不會拆開後重寫而遺失未知 bit。
 - 新增測試：原始 byte `0x43` 應解讀為 class A = 3、class B = 4。
 - `$FF09A2` 每玩家 8-byte 區塊已按原版初始化程序整塊清除；財務摘要只讀 +0 與 +4 兩個 word，+2、+6 保留為未知用途，不推測其語意。
+
+
+## 新增：原版飛機類別數量欄位
+- `$FF0120 + player*4` 是每位玩家 4 bytes 的飛機配置資料。
+- `AnalyzeRouteProfit ($029580)` 讀取 +1、+2、+3 三個 byte，分別作為三種飛機子類別的數量，並以 mode 0、1、2 呼叫 `CalcRevenue`。
+- C++ 新增 `OriginalAircraftAssignmentRecord`，保留完整 4 bytes，只公開已確認的三個數量欄位；+0 仍維持未解讀狀態。
+- 已加入單元測試，確認三個類別數量讀取正確，且未知的 +0 byte 不受影響。
