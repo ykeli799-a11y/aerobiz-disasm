@@ -78,10 +78,10 @@ function loadGame(){
   if(Number.isFinite(data.cash))cash=data.cash;
   if(Number.isInteger(data.quarter)&&data.quarter>=1&&data.quarter<=4)quarter=data.quarter;
   if(Number.isInteger(data.year))year=data.year;
-  if(data.version===2&&data.fleet&&Number.isInteger(data.fleet["737"])&&Number.isInteger(data.fleet.dc10)&&data.fleet["737"]>=0&&data.fleet.dc10>=0)fleet=data.fleet;
+  if(data.version===2&&data.fleet&&Number.isInteger(data.fleet["737"])&&Number.isInteger(data.fleet.dc10)&&data.fleet["737"]>=0&&data.fleet.dc10>=0)fleet=data.fleet;else if(data.version===1&&Number.isInteger(data.aircraft)&&data.aircraft>=0)fleet["737"]=data.aircraft;
   if(Number.isFinite(data.lastRevenue))lastRevenue=data.lastRevenue;
   if(Number.isFinite(data.lastCost))lastCost=data.lastCost;
-  routes=data.routes.filter(r=>city(r.from)&&city(r.to)&&r.from!==r.to&&models[r.model]);
+  routes=data.routes.filter(r=>city(r.from)&&city(r.to)&&r.from!==r.to).map(r=>({...r,model:models[r.model]?r.model:"737"}));
   if(city(data.selected))selected=data.selected;
   if(data.origin===null||city(data.origin))origin=data.origin;
   if(["world","routes","fleet","finance","rivals"].includes(data.tab))tab=data.tab;
