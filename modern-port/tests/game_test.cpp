@@ -25,6 +25,22 @@ int main() {
     character_stats.descriptor_field_offsets[1] = 0x39U;
     assert(!get_character_stat(character_stats, 0U, 1U).has_value());
 
+    // CalcRevenue mode 2: sum active city descriptor products, then cap by
+    // the descriptor selected by the player's +$01 field.
+    CalcRevenueMode2Inputs mode2_inputs{};
+    mode2_inputs.player_descriptor_index = 2U;
+    mode2_inputs.city_flags[0] = true;
+    mode2_inputs.city_flags[1] = true;
+    mode2_inputs.city_flags[2] = false;
+    mode2_inputs.descriptors[0] = {2U, 3U};
+    mode2_inputs.descriptors[1] = {4U, 5U};
+    mode2_inputs.descriptors[2] = {8U, 9U};
+    assert(calculate_calc_revenue_mode2_accumulator(mode2_inputs).value() == 26U);
+    mode2_inputs.descriptors[2] = {3U, 4U};
+    assert(calculate_calc_revenue_mode2_accumulator(mode2_inputs).value() == 12U);
+    mode2_inputs.player_descriptor_index = 89U;
+    assert(!calculate_calc_revenue_mode2_accumulator(mode2_inputs).has_value());
+
     // CalcRevenue common tail: /50, flight factor /100, then
     // (signed frame_counter / 3 + 30) /100.
     assert(finalize_calc_revenue(5000U, 100U, 0) == 30U);
