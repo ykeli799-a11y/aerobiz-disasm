@@ -12,6 +12,19 @@ int main() {
     assert(!decode_scenario_menu_selection(0xFFFEU).has_value());
     assert(!decode_scenario_menu_selection(0x080BU).has_value());
 
+    // GetCharStat: descriptor byte selects a field in the player's 0x39-byte record.
+    CharacterStatLookupData character_stats{};
+    character_stats.descriptor_field_offsets[0] = 0x12U;
+    character_stats.descriptor_field_offsets[88] = 0x38U;
+    character_stats.player_character_records[0][0x12] = 73U;
+    character_stats.player_character_records[3][0x38] = 91U;
+    assert(get_character_stat(character_stats, 0U, 0U).value() == 73U);
+    assert(get_character_stat(character_stats, 3U, 88U).value() == 91U);
+    assert(!get_character_stat(character_stats, 4U, 0U).has_value());
+    assert(!get_character_stat(character_stats, 0U, 89U).has_value());
+    character_stats.descriptor_field_offsets[1] = 0x39U;
+    assert(!get_character_stat(character_stats, 0U, 1U).has_value());
+
     assert(classify_route_slot_result(0U) == RouteSlotPath::Interactive);
     assert(classify_route_slot_result(3U) == RouteSlotPath::Interactive);
     assert(classify_route_slot_result(4U) == RouteSlotPath::Alternate);
