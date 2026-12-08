@@ -6,6 +6,8 @@ on:
     paths:
       - ".github/workflows/rom-screen-reference.yml"
       - "modern-game/ROM_SCREEN_RECONSTRUCTION/**"
+      - "modern-game/tools/patch_plumsg_vdp_dump.py"
+      - "modern-game/tools/inspect_genesis_vdp_dump.py"
   workflow_dispatch:
 
 permissions:
@@ -49,6 +51,9 @@ jobs:
           repository: cochimbo/plumsg
           ref: v1.2.0
           path: plumsg
+
+      - name: Validate VDP tooling syntax
+        run: python3 -m py_compile modern-game-source/modern-game/tools/patch_plumsg_vdp_dump.py modern-game-source/modern-game/tools/inspect_genesis_vdp_dump.py
 
       - name: Add VDP memory dump support to PlumSG
         run: python3 modern-game-source/modern-game/tools/patch_plumsg_vdp_dump.py plumsg
