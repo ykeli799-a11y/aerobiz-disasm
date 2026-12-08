@@ -19,6 +19,16 @@ bool aircraft_exists(const GameState& state, std::uint16_t id) {
 }
 }
 
+std::optional<std::uint8_t> get_character_stat(
+    const CharacterStatLookupData& data, std::size_t player_index,
+    std::size_t stat_type_index) noexcept {
+    if (player_index >= kPlayerCount || stat_type_index >= kCharacterStatCount)
+        return std::nullopt;
+    const std::uint8_t field_offset = data.descriptor_field_offsets[stat_type_index];
+    if (field_offset >= kCharacterRecordSize) return std::nullopt;
+    return data.player_character_records[player_index][field_offset];
+}
+
 std::optional<ScenarioMenuSelection>
 decode_scenario_menu_selection(std::uint16_t packed_word) noexcept {
     if (packed_word == 0xFFFFU || packed_word == 0xFFFEU) return std::nullopt;
