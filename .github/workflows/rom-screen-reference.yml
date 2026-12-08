@@ -9,6 +9,8 @@ on:
       - "modern-game/tools/patch_plumsg_vdp_dump.py"
       - "modern-game/tools/inspect_genesis_vdp_dump.py"
       - "modern-game/tools/render_genesis_vdp_dump.py"
+      - "modern-game/tools/compare_rom_screens.py"
+      - "modern-game/engine/**"
   workflow_dispatch:
 
 permissions:
@@ -54,7 +56,7 @@ jobs:
           path: plumsg
 
       - name: Validate VDP tooling syntax
-        run: python3 -m py_compile modern-game-source/modern-game/tools/patch_plumsg_vdp_dump.py modern-game-source/modern-game/tools/inspect_genesis_vdp_dump.py modern-game-source/modern-game/tools/render_genesis_vdp_dump.py
+        run: python3 -m py_compile modern-game-source/modern-game/tools/patch_plumsg_vdp_dump.py modern-game-source/modern-game/tools/inspect_genesis_vdp_dump.py modern-game-source/modern-game/tools/render_genesis_vdp_dump.py modern-game-source/modern-game/tools/compare_rom_screens.py
 
       - name: Add VDP memory dump support to PlumSG
         run: python3 modern-game-source/modern-game/tools/patch_plumsg_vdp_dump.py plumsg
@@ -105,6 +107,21 @@ jobs:
             --reference reference-captures/after-new-game-confirm-9000.png \\
             --json reference-captures/scenario-render-comparison.json
 
+      - name: Build and test the modern-game VDP renderer
+        run: |
+          cmake -S modern-game-source/modern-game/engine -B engine-build -DCMAKE_BUILD_TYPE=Release
+          cmake --build engine-build --parallel 2
+          ctest --test-dir engine-build --output-on-failure
+          ./engine-build/aerobiz_vdp_render \\
+            --dump reference-captures/vdp-new-game-menu-7800.bin \\
+            --out reference-captures/cpp-reconstructed-menu-7800.ppm
+          python3 modern-game-source/modern-game/tools/compare_rom_screens.py \\
+            --reference reference-captures/new-game-menu-7800.png \\
+            --candidate reference-captures/cpp-reconstructed-menu-7800.ppm \\
+            --diff reference-captures/cpp-menu-diff.png \\
+            --json reference-captures/cpp-menu-comparison.json \\
+            --tolerance 0 --minimum-similarity 1.0
+
       - name: Validate native screenshots and VDP dumps
         run: |
           test -s reference-captures/run.json
@@ -116,6 +133,8 @@ jobs:
           test -s reference-captures/vdp-after-new-game-9000/palette.png
           test -s reference-captures/reconstructed-menu-7800.png
           test -s reference-captures/reconstructed-scenario-9000.png
+          test -s reference-captures/cpp-reconstructed-menu-7800.ppm
+          test -s reference-captures/cpp-menu-diff.png
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -145,7 +164,10 @@ jobs:
           assert menu.get("changed_pixel_count") == 0, menu
           assert menu.get("exact_pixel_ratio") == 1.0, menu
           scenario = json.loads((root / "scenario-render-comparison.json").read_text())
-          print("Validated 6 native screenshots, 2 VDP dumps, tile/palette sheets, and exact title-menu reconstruction.")
+          cpp_menu = json.loads((root / "cpp-menu-comparison.json").read_text())
+          assert cpp_menu.get("changed_pixel_count") == 0, cpp_menu
+          assert cpp_menu.get("similar_pixel_ratio") == 1.0, cpp_menu
+          print("Validated 6 native screenshots, 2 VDP dumps, tile/palette sheets, Python reconstruction, and C++ pixel-exact title menu.")
           print("Scenario screen renderer comparison:", json.dumps(scenario, ensure_ascii=False))
           print(json.dumps(result, ensure_ascii=False, indent=2))
           PY
