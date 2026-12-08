@@ -43,6 +43,43 @@ struct Aircraft {
     std::uint32_t purchase_price{};
 };
 
+// Byte-exact shell for the original Mega Drive route record. Only offsets
+// verified in the disassembly are exposed; unknown bytes remain untouched.
+// Original storage: 40 records/player, 0x14 bytes per record.
+inline constexpr std::size_t kOriginalRouteRecordSize = 0x14;
+inline constexpr std::size_t kOriginalRouteOriginOffset = 0x00;
+inline constexpr std::size_t kOriginalRouteDestinationOffset = 0x01;
+inline constexpr std::size_t kOriginalRoutePackedAircraftOffset = 0x02;
+inline constexpr std::size_t kOriginalRouteFrequencyOffset = 0x03;
+inline constexpr std::size_t kOriginalRouteStatusOffset = 0x0A;
+
+struct OriginalRouteRecord {
+    std::array<std::uint8_t, kOriginalRouteRecordSize> bytes{};
+
+    [[nodiscard]] std::uint8_t origin_index() const noexcept {
+        return bytes[kOriginalRouteOriginOffset];
+    }
+    [[nodiscard]] std::uint8_t destination_index() const noexcept {
+        return bytes[kOriginalRouteDestinationOffset];
+    }
+    [[nodiscard]] std::uint8_t packed_aircraft_type() const noexcept {
+        return bytes[kOriginalRoutePackedAircraftOffset];
+    }
+    [[nodiscard]] std::uint8_t frequency_code() const noexcept {
+        return bytes[kOriginalRouteFrequencyOffset];
+    }
+    [[nodiscard]] std::uint8_t status_flags() const noexcept {
+        return bytes[kOriginalRouteStatusOffset];
+    }
+    [[nodiscard]] bool suspended() const noexcept {
+        return (status_flags() & kRouteFlagSuspended) != 0U;
+    }
+    [[nodiscard]] bool pending_update() const noexcept {
+        return (status_flags() & kRouteFlagPendingUpdate) != 0U;
+    }
+};
+static_assert(sizeof(OriginalRouteRecord) == kOriginalRouteRecordSize);
+
 struct Route {
     std::uint16_t origin_city_id{};
     std::uint16_t destination_city_id{};
