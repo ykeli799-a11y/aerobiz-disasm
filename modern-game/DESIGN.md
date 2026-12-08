@@ -43,12 +43,14 @@ See [ROM_REFERENCE_BASELINE.md](ROM_REFERENCE_BASELINE.md) for verified ROM hash
 - Original ROMs and a verified Traditional Chinese ROM are available in the user's project library; see the baseline document for hashes.
 - Existing reverse-engineering documentation contains real function addresses for scenario setup, main menu dispatch, aircraft purchase, route management, turn processing, and quarterly reports.
 - The old browser prototype is not an accepted visual implementation.
-- No ROM-faithful reconstructed screen has yet been verified. The next deliverable must be the first evidence-backed original screen, not another generic management demo.
+- The pre-game NEW GAME / CONTINUE title menu is verified at 100% pixel equality against the saved original 256×224 reference. The NEW GAME confirmation path is still being traced. No in-game base or management screen has yet been reconstructed.
 
 
 ## First concrete screen target
 
-The first screen reconstruction target is the original main gameplay/menu screen. Its resource pointers, tile dimensions, player-info panel coordinates, five-item menu behavior, and supporting disassembly functions are documented in [main-game-menu.md](ROM_SCREEN_RECONSTRUCTION/main-game-menu.md). This is the implementation checklist; do not design a replacement UI.
+The first screen reconstruction target is the **pre-game title menu** showing `NEW GAME` and `CONTINUE`. The exact native 256×224 screenshot is pixel-identical to the PlumSG capture at frame 7,800. Its renderer is `RenderMainMenu` at ROM `$03C942`, with the title background and four tile blocks identified in [ROM_REFERENCE_BASELINE.md](ROM_REFERENCE_BASELINE.md).
+
+The next capture target is the screen reached by confirming `NEW GAME`. After scenario/player setup, rebuild the in-game base screen (`RunMainMenu` at `$01B91A`), then the separate five-item management command menu (`RunGameMenu` at `$016F9E`). The evidence checklist for the in-game map/player panel is [main-game-menu.md](ROM_SCREEN_RECONSTRUCTION/main-game-menu.md). Keep the three screens distinct; do not design a replacement UI.
 
 
 
