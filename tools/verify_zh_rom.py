@@ -125,6 +125,19 @@ def main() -> None:
     )
     require(rom[0x0FD000:0x0FD008] == bytes.fromhex("4E56FF6C48E73F3C"),
             "reference 16x16 text renderer is missing at $0FD000")
+    # The CJK renderer must use the dedicated 82-glyph pool between the
+    # game icon strip ($0544-$0549) and portrait background ($0694).
+    glyph_tile_base = 0x054A
+    glyph_counter_limit = 0x00A2
+    glyph_tile_last = glyph_tile_base + (2 * glyph_counter_limit) + 3
+    require(rom[0x0FD44C:0x0FD44E] == bytes.fromhex("00A2")
+            and rom[0x0FD46A:0x0FD46C] == bytes.fromhex("00A2")
+            and rom[0x0FD484:0x0FD486] == bytes.fromhex("00A2"),
+            "CJK glyph allocator limit must remain at 82 slots")
+    require(rom[0x0FD532:0x0FD538] == bytes.fromhex("06820000054A"),
+            "CJK glyph tiles must start at VRAM tile $054A")
+    require(glyph_tile_base > 0x0549 and glyph_tile_last < 0x0694,
+            "CJK glyph pool overlaps game graphics: ${:04X}-${:04X}".format(glyph_tile_base, glyph_tile_last))
     require(rom[0x0FD4B0:0x0FD4C0].find(bytes.fromhex("207C000C2000")) >= 0,
             "reference renderer does not read 16x16 glyphs from $0C2000")
     require(rom.find(bytes.fromhex("4EB9000B7550"), 0x03AFF2, 0x03B20C) >= 0,
