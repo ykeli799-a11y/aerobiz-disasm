@@ -336,3 +336,17 @@ the core has no hidden emulated-RAM dependency.
 - 每筆有效 route：先用 route +0/+1 呼叫 `CharCodeCompare`；再以 route +2 高 nibble查表取得該類別的 byte 權重；route +3 參與後續乘法。
 - mode 0 將累加值除以 50，截到最高 10，再套用 5000/10000 的倍率路徑；mode 1 將累加值除以 20，截到最高 10，再套用 7500/10000 的倍率路徑。這裡記錄的是組譯常數與整數步驟，尚不把它們命名成票價、班次或機型維護成本。
 - `CharCodeCompare` 及 `GetByteField4` 的函式本體已存在反組譯專案；尚缺的是完整 ROM 查表資料與 mode 0/1 對應的單元測試資料，故此刻仍不能宣稱 mode 0/1 C++ 移植完成。
+
+
+## CalcRevenue mode 0/1：乘除順序逐指令確認（修訂）
+
+以下是可直接由 `CalcRevenue.asm` 與 math helper 的指令確認的資料流；不對 route +3 的遊戲語意作猜測：
+
+1. 對未設 route status bit 1 的記錄，呼叫 `CharCodeCompare(route[0], route[1])`，結果暫存於 D2。
+2. 呼叫 `GetByteField4(route)`，得到 `(route[2] >> 4) & 0x0F`；乘 12 後作為 `$FFA6C1`（mode 0）或 `$FFA6B9`（mode 1）的 byte 查表索引。
+3. 以 D2 除以十進位 800（`SignedDiv`），再加 4；結果乘 route[3]，再乘上述查表 byte，累加到 32-bit D4。此順序是「除 800、加 4、乘 route[3]、乘表權重」，不能改寫成先乘後除。
+4. mode 0：D4 以 `SignedDiv` 除以 50；結果上限 10；乘 5000，再乘 3，最後以 `UnsignedDivide` 除以 10000。
+5. mode 1：D4 以 `UnsignedDivide` 除以 20；結果上限 10；乘 7500，再乘 3，最後以 `UnsignedDivide` 除以 10000。
+6. 兩模式接入共同尾段：除以 50，乘第三參數，除以 100；再乘 `signed(frame_counter)/3 + 30`，最後除以 100。
+
+`Multiply32 ($03E05C)` 是低 32-bit unsigned 乘法；`SignedDiv ($03E08A)` 是 signed 32/32 除法；`UnsignedDivide ($03E0C6)` 是 unsigned 32/32 除法。這些 helper 的實作也已存在 `disasm/modules/68k/math/`。C++ 移植必須保留每個中間步驟的 32-bit 截斷與 signedness，否則結果可能與 68000 不同。
