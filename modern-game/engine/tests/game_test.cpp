@@ -38,6 +38,19 @@ int main() {
     assert(game.airlines[0].last_quarter_profit == first.profit);
     assert(game.year == 1990 && game.quarter == 2);
 
+    // A competing airline on the same city pair reduces the estimated market.
+    Game solo_market = game;
+    Game contested_market = game;
+    contested_market.airlines.push_back({2, "競爭航空", 12000000, {}, {}, 0, 0, 0});
+    assert(purchase_aircraft(contested_market, 2, 10) == Result::Ok);
+    assert(open_route(contested_market, 2,
+                      Route{22, 1, 2, 10, 7, 800, 2, true}) == Result::Ok);
+    const QuarterReport solo_report = settle_quarter(solo_market, 1);
+    const QuarterReport contested_report = settle_quarter(contested_market, 1);
+    assert(solo_report.routes.size() == 1U);
+    assert(contested_report.routes.size() == 1U);
+    assert(contested_report.routes[0].passengers < solo_report.routes[0].passengers);
+
     assert(close_route(game, 1, 1) == Result::Ok);
     assert(close_route(game, 1, 1) == Result::RouteNotFound);
     const QuarterReport second = settle_quarter(game, 1);
