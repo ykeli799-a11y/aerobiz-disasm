@@ -72,6 +72,13 @@ struct OriginalRouteRecord {
     [[nodiscard]] std::uint8_t parameter_03() const noexcept {
         return bytes[kOriginalRouteParameter03Offset];
     }
+    // Offset +$02 stores two 4-bit aircraft-class indices.
+    [[nodiscard]] std::uint8_t aircraft_class_a() const noexcept {
+        return static_cast<std::uint8_t>(packed_aircraft_type() & 0x0FU);
+    }
+    [[nodiscard]] std::uint8_t aircraft_class_b() const noexcept {
+        return static_cast<std::uint8_t>((packed_aircraft_type() >> 4U) & 0x0FU);
+    }
     void set_origin_index(std::uint8_t value) noexcept {
         bytes[kOriginalRouteOriginOffset] = value;
     }
