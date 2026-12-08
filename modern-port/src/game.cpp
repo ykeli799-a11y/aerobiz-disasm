@@ -88,18 +88,19 @@ Result purchase_aircraft(GameState& state, std::size_t player_index, std::uint16
 
 FinancialBreakdown calculate_player_finances(const Player& player) noexcept {
     // Exact operand layout read by CalcPlayerFinances ($0103B0):
-    // income = player[$0A] + $FF09A2[player * 8]
+    // income = player[$0A] + $FF09A2[player * 8 + 0]
     // expenses = player[$0E] + $FF0290[player * 6 + 0..4]
-    //          + $FF03F0[player * 12 + 0..4] + $FF09A6[player * 8].
+    //          + $FF03F0[player * 12 + 0..4] + $FF09A2[player * 8 + 4].
     std::int64_t expenses = player.current_quarter.expenses +
-                            player.finance_inputs.additional_expenses_ff09a6;
+                            player.finance_inputs.additional_finance_words_ff09a2[2];
     for (const std::uint16_t value : player.finance_inputs.expense_accumulators_ff0290)
         expenses += value;
     for (const std::uint16_t value : player.finance_inputs.expense_accumulators_ff03f0)
         expenses += value;
 
     const std::int64_t income =
-        player.current_quarter.revenue + player.finance_inputs.additional_income_ff09a2;
+        player.current_quarter.revenue +
+        player.finance_inputs.additional_finance_words_ff09a2[0];
     return {income, expenses, income - expenses};
 }
 
@@ -123,8 +124,7 @@ void initialize_quarter(Player& player, bool first_quarter,
     player.finance_inputs.expense_accumulators_ff0290 = {};
     player.finance_inputs.expense_accumulators_ff03f0 = {};
     player.finance_inputs.transient_ai_parameters = {};
-    player.finance_inputs.additional_income_ff09a2 = 0;
-    player.finance_inputs.additional_expenses_ff09a6 = 0;
+    player.finance_inputs.additional_finance_words_ff09a2 = {};
     // Persistent AI bytes are not cleared by InitQuarterStart.
 }
 
