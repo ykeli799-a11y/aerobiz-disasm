@@ -42,6 +42,13 @@ int main() {
     assert(kOriginalRouteRecordsPerPlayer == 40U);
     assert(kOriginalRoutePlayerStride == 0x320U);
 
+    OriginalAircraftAssignmentRecord aircraft_assignment{};
+    aircraft_assignment.bytes = {0xA5U, 2U, 5U, 7U};
+    assert(aircraft_assignment.aircraft_class_a_count() == 2U);
+    assert(aircraft_assignment.aircraft_class_b_count() == 5U);
+    assert(aircraft_assignment.aircraft_class_c_count() == 7U);
+    assert(aircraft_assignment.bytes[0] == 0xA5U); // Unknown byte is preserved.
+
     GameState state{};
     state.cities = {{1, "A"}, {2, "B"}};
     state.aircraft = {{7, "Test aircraft", 500}};
