@@ -29,6 +29,26 @@ std::optional<std::uint8_t> get_character_stat(
     return data.player_character_records[player_index][field_offset];
 }
 
+std::optional<std::uint32_t> calculate_calc_revenue_mode2_accumulator(
+    const CalcRevenueMode2Inputs& inputs) noexcept {
+    if (inputs.player_descriptor_index >= kCharacterStatCount) return std::nullopt;
+
+    std::uint32_t city_total = 0U;
+    for (std::size_t index = 0; index < inputs.city_flags.size(); ++index) {
+        if (!inputs.city_flags[index]) continue;
+        const CalcRevenueDescriptor& descriptor = inputs.descriptors[index];
+        city_total += static_cast<std::uint32_t>(descriptor.lower_scale) *
+                      static_cast<std::uint32_t>(descriptor.upper_scale);
+    }
+
+    const CalcRevenueDescriptor& player_limit =
+        inputs.descriptors[inputs.player_descriptor_index];
+    const std::uint32_t descriptor_limit =
+        static_cast<std::uint32_t>(player_limit.lower_scale) *
+        static_cast<std::uint32_t>(player_limit.upper_scale);
+    return std::min(city_total, descriptor_limit);
+}
+
 std::uint32_t finalize_calc_revenue(
     std::uint32_t mode_scaled_accumulator, std::uint16_t flight_parameter,
     std::int16_t frame_counter) noexcept {
