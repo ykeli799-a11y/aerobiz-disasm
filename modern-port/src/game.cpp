@@ -72,8 +72,7 @@ Result purchase_aircraft(GameState& state, std::size_t player_index, std::uint16
 }
 
 FinancialBreakdown calculate_player_finances(const Player& player) noexcept {
-    // Mirrors CalcPlayerFinances: expense tables + player quarter expense
-    // + route expense; income is player quarter income + route income.
+    // Mirrors the verified CalcPlayerFinances accumulator inputs.
     std::int64_t expenses = player.current_quarter.expenses +
                            player.finance_inputs.route_expense;
     for (const std::uint16_t value : player.finance_inputs.expense_table)
@@ -93,7 +92,30 @@ void record_financials(Player& player, std::int64_t revenue,
     player.current_quarter.other += other;
 }
 
+void initialize_quarter(Player& player, bool first_quarter,
+                        bool receives_full_stipend) {
+    const std::int64_t stipend =
+        first_quarter && receives_full_stipend
+            ? kQuarterFullStipend
+            : kQuarterStandardStipend;
+    player.cash = std::max(kMinimumCashBalance, player.cash + stipend);
+
+    // InitQuarterStart ($027D66) clears both current and previous accumulators.
+    player.current_quarter = {};
+    player.previous_quarter = {};
+    player.approval = 100;
+
+    player.finance_inputs.expense_table = {};
+    player.finance_inputs.ai_expense_table = {};
+    player.finance_inputs.transient_ai_parameters = {};
+    player.finance_inputs.route_income = 0;
+    player.finance_inputs.route_expense = 0;
+    // persistent_ai_parameters deliberately survive this reset.
+}
+
 void close_quarter(Player& player) {
+    // A neutral snapshot helper; the original quarter-start routine is
+    // modeled separately by initialize_quarter().
     player.previous_quarter = player.current_quarter;
     player.current_quarter = {};
     player.finance_inputs = {};
