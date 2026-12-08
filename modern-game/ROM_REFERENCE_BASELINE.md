@@ -188,3 +188,32 @@ Run `48189264471` sent one control at a time after the exact title menu appeared
 - C at frame 15,604: changed the whole screen by opening the save-slot screen. Its two slots display the Traditional Chinese message `沒有已儲存的遊戲` ("No saved game").
 
 This proves the initial highlighted row is NEW GAME, Down moves the highlight to CONTINUE, and C confirms the selected row. The next run therefore presses C at frame 8,404 without first pressing Down. That is the actual NEW GAME path.
+
+
+## Pixel-exact VDP reconstruction — title menu and NEW GAME scenario screen
+
+The PlumSG `dump-vdp` action now exports the actual Mega Drive VDP state at a selected frame: 64 KB VRAM, 64 CRAM words, 40 VSRAM words, and all 24 VDP registers. The format is documented by `modern-game/tools/patch_plumsg_vdp_dump.py`.
+
+The captured screens use these native VDP settings:
+
+- Resolution: 256×224, H32 mode.
+- Plane A base: `$C000`.
+- Plane B base: `$E000`.
+- Window base: `$F800`.
+- Sprite table base: `$F800`.
+- Horizontal-scroll table: `$FC00`.
+- Plane dimensions from register 16: 32×128 tiles.
+- Horizontal scroll mode: full-screen; VSRAM is zero for these two captures.
+
+The actual renderer uses packed 4bpp Genesis tile bytes (two 4-bit pixels per byte), CRAM's 3-bit RGB components, plane priority, transparency, VSRAM/HScroll, window placement, and linked sprite-table entries. It does not use a screenshot as a background.
+
+Two independent screen reconstructions have been checked locally against the original emulator captures:
+
+| Screen | Source frame | Reconstructed image | Changed pixels | Mean RGB error |
+|---|---:|---|---:|---:|
+| NEW GAME / CONTINUE menu | 7,800 | Plane A + Plane B | 0 | 0 |
+| NEW GAME scenario selection | 9,000 | Plane A + Plane B + visible sprite | 0 | 0 |
+
+Both comparisons are exact at native 256×224 resolution. The scenario screen includes the Chinese scenario list and the character portrait/cursor sprite. The Python reference renderer is `modern-game/tools/render_genesis_vdp_dump.py`; the C++ engine implementation is `modern-game/engine/src/rom_video.cpp`, exposed through `aerobiz_vdp_render`.
+
+The C++ engine has compiled and passed its framebuffer unit tests. The ROM capture workflow is now also checking the C++ renderer against the native title-menu screenshot. The screen renderer is a reusable implementation path for the upcoming player setup, in-game map, and management menu captures.
