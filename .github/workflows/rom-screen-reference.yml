@@ -95,16 +95,16 @@ jobs:
 
       - name: Reconstruct screens from VDP memory and compare to emulator output
         run: |
-          python3 modern-game-source/modern-game/tools/render_genesis_vdp_dump.py \\
-            --dump reference-captures/vdp-new-game-menu-7800.bin \\
-            --out reference-captures/reconstructed-menu-7800.png \\
-            --reference reference-captures/new-game-menu-7800.png \\
-            --json reference-captures/menu-render-comparison.json \\
+          python3 modern-game-source/modern-game/tools/render_genesis_vdp_dump.py \
+            --dump reference-captures/vdp-new-game-menu-7800.bin \
+            --out reference-captures/reconstructed-menu-7800.png \
+            --reference reference-captures/new-game-menu-7800.png \
+            --json reference-captures/menu-render-comparison.json \
             --require-exact
-          python3 modern-game-source/modern-game/tools/render_genesis_vdp_dump.py \\
-            --dump reference-captures/vdp-after-new-game-9000.bin \\
-            --out reference-captures/reconstructed-scenario-9000.png \\
-            --reference reference-captures/after-new-game-confirm-9000.png \\
+          python3 modern-game-source/modern-game/tools/render_genesis_vdp_dump.py \
+            --dump reference-captures/vdp-after-new-game-9000.bin \
+            --out reference-captures/reconstructed-scenario-9000.png \
+            --reference reference-captures/after-new-game-confirm-9000.png \
             --json reference-captures/scenario-render-comparison.json
 
       - name: Build and test the modern-game VDP renderer
@@ -112,14 +112,14 @@ jobs:
           cmake -S modern-game-source/modern-game/engine -B engine-build -DCMAKE_BUILD_TYPE=Release
           cmake --build engine-build --parallel 2
           ctest --test-dir engine-build --output-on-failure
-          ./engine-build/aerobiz_vdp_render \\
-            --dump reference-captures/vdp-new-game-menu-7800.bin \\
+          ./engine-build/aerobiz_vdp_render \
+            --dump reference-captures/vdp-new-game-menu-7800.bin \
             --out reference-captures/cpp-reconstructed-menu-7800.ppm
-          python3 modern-game-source/modern-game/tools/compare_rom_screens.py \\
-            --reference reference-captures/new-game-menu-7800.png \\
-            --candidate reference-captures/cpp-reconstructed-menu-7800.ppm \\
-            --diff reference-captures/cpp-menu-diff.png \\
-            --json reference-captures/cpp-menu-comparison.json \\
+          python3 modern-game-source/modern-game/tools/compare_rom_screens.py \
+            --reference reference-captures/new-game-menu-7800.png \
+            --candidate reference-captures/cpp-reconstructed-menu-7800.ppm \
+            --diff reference-captures/cpp-menu-diff.png \
+            --json reference-captures/cpp-menu-comparison.json \
             --tolerance 0 --minimum-similarity 1.0
 
       - name: Validate native screenshots and VDP dumps
