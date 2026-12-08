@@ -34,6 +34,15 @@ RouteSlotPath classify_route_slot_result(std::uint8_t slot_result) noexcept {
     return RouteSlotPath::Alternate;
 }
 
+std::uint16_t calculate_route_slot_cost_contribution(
+    std::uint8_t descriptor_quality, std::uint8_t stat_value) noexcept {
+    const std::uint32_t product =
+        static_cast<std::uint32_t>(descriptor_quality) *
+        (static_cast<std::uint32_t>(stat_value) + 1U);
+    const std::uint32_t contribution = product / 4U;
+    return static_cast<std::uint16_t>(contribution < 1U ? 1U : contribution);
+}
+
 bool add_route(GameState& state, std::size_t player_index, const Route& route) {
     return try_add_route(state, player_index, route) == Result::Ok;
 }
