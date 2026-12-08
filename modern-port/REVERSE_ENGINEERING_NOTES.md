@@ -234,3 +234,12 @@
 - 套用與第 1 階段相同的時間倍率：signed frame_counter / 3 + 30，最後除以 100。
 - 本次只移植單筆公式；尚未移植 BitFieldSearch、七個欄位掃描及對 $FF0290[player]+$02 的累加。
 - 測試涵蓋 descriptor 基礎值、額外縮放與時間倍率增長。
+
+
+## 現代核心新增：前三階段盈利預測掃描
+
+- 新增 `PlayerProfitabilityForecastInputs`，以單一玩家為範圍，保留原版掃描尺寸：89 個城市／stat 項目、7 個機隊槽、4 個配置項目。
+- 新增 `calculate_player_profitability_forecast`，依原流程分別累加至 `$FF0290` 對應的三個 word：城市預測、機隊槽預測、配置項目貢獻。
+- 城市階段會跳過未啟用描述項目及人氣為 0 的玩家／城市資料；機隊階段只計算 occupied slot；配置階段只計算 active entry，並把增量寫回該 entry 的 +$04 word。
+- 累加及 entry +$04 更新採用 16-bit unsigned wrap，對應原組譯的 `add.w`。單筆公式仍由先前獨立測試的 helper 共用。
+- 這次已將前三階段的資料掃描與累加串接起來；尚未從原始 RAM／資料表讀取輸入，也尚未接上 BitFieldSearch、GetCharStat、第四階段 CalcRevenue。因此它是可測試的核心計算層，不代表完整遊戲每幀流程已接通。
