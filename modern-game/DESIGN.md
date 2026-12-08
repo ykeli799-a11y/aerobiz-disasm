@@ -44,3 +44,9 @@ See [ROM_REFERENCE_BASELINE.md](ROM_REFERENCE_BASELINE.md) for verified ROM hash
 - Existing reverse-engineering documentation contains real function addresses for scenario setup, main menu dispatch, aircraft purchase, route management, turn processing, and quarterly reports.
 - The old browser prototype is not an accepted visual implementation.
 - No ROM-faithful reconstructed screen has yet been verified. The next deliverable must be the first evidence-backed original screen, not another generic management demo.
+
+
+## First concrete screen target
+
+The first screen reconstruction target is the original main gameplay/menu screen. Its resource pointers, tile dimensions, player-info panel coordinates, five-item menu behavior, and supporting disassembly functions are documented in [main-game-menu.md](ROM_SCREEN_RECONSTRUCTION/main-game-menu.md). This is the implementation checklist; do not design a replacement UI.
+
