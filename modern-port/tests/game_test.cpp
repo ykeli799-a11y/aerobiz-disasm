@@ -28,7 +28,7 @@ int main() {
     // CalcRevenue common tail: /50, flight factor /100, then
     // (signed frame_counter / 3 + 30) /100.
     assert(finalize_calc_revenue(5000U, 100U, 0) == 30U);
-    assert(finalize_calc_revenue(5000U, 200U, 300) == 120U);
+    assert(finalize_calc_revenue(5000U, 200U, 300) == 260U);
     assert(finalize_calc_revenue(4999U, 100U, 0) == 29U);
     assert(finalize_calc_revenue(0U, 255U, 0) == 0U);
 
