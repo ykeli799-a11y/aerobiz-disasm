@@ -86,6 +86,21 @@ Result purchase_aircraft(GameState& state, std::size_t player_index, std::uint16
     return Result::Ok;
 }
 
+std::int64_t apply_profitability_costs(
+    Player& player, const ProfitabilityCostInputs& costs) noexcept {
+    player.finance_inputs.expense_accumulators_ff0290 = costs.expense_tab_a;
+    player.finance_inputs.expense_accumulators_ff03f0 = costs.expense_tab_b;
+
+    std::int64_t total_cost = 0;
+    for (const std::uint16_t value : costs.expense_tab_a) total_cost += value;
+    for (const std::uint16_t value : costs.expense_tab_b) total_cost += value;
+
+    // AnalyzeRouteProfit subtracts the combined six-word total directly from
+    // player record +$06 (cash); it does not write this amount to quarter ledger.
+    player.cash -= total_cost;
+    return total_cost;
+}
+
 FinancialBreakdown calculate_player_finances(const Player& player) noexcept {
     // Exact operand layout read by CalcPlayerFinances ($0103B0):
     // income = player[$0A] + $FF09A2[player * 8 + 0]
