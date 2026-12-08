@@ -39,9 +39,27 @@ int main() {
     assert(finances.expenses == 300);
     assert(finances.profit == 700);
 
+    player.cash = 50000;
+    player.current_quarter = {900, 120, 8};
+    player.previous_quarter = {700, 80, 4};
+    player.finance_inputs.persistent_ai_parameters = {3, 4, 5};
+    player.finance_inputs.transient_ai_parameters = {6, 7, 8};
+    initialize_quarter(player, true, true);
+    assert(player.cash == 250000);
+    assert(player.current_quarter.revenue == 0);
+    assert(player.previous_quarter.revenue == 0);
+    assert(player.approval == 100);
+    assert(player.finance_inputs.persistent_ai_parameters[0] == 3);
+    assert(player.finance_inputs.transient_ai_parameters[0] == 0);
+    assert(player.finance_inputs.route_income == 0);
+
+    player.cash = 0;
+    initialize_quarter(player, false, false);
+    assert(player.cash == kMinimumCashBalance);
+
     record_financials(player, 100, 20, 5);
     close_quarter(player);
-    assert(player.previous_quarter.revenue == 900);
+    assert(player.previous_quarter.revenue == 100);
     assert(player.previous_quarter.expenses == 20);
     assert(player.current_quarter.revenue == 0);
     assert(player.approval == 100);
