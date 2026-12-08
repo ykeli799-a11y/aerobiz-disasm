@@ -47,6 +47,8 @@ struct Aircraft {
 // verified in the disassembly are exposed; unknown bytes remain untouched.
 // Original storage: 40 records/player, 0x14 bytes per record.
 inline constexpr std::size_t kOriginalRouteRecordSize = 0x14;
+inline constexpr std::size_t kOriginalRouteRecordsPerPlayer = 40;
+inline constexpr std::size_t kOriginalRoutePlayerStride = 0x320;
 inline constexpr std::size_t kOriginalRouteOriginOffset = 0x00;
 inline constexpr std::size_t kOriginalRouteDestinationOffset = 0x01;
 inline constexpr std::size_t kOriginalRoutePackedAircraftOffset = 0x02;
@@ -65,8 +67,28 @@ struct OriginalRouteRecord {
     [[nodiscard]] std::uint8_t packed_aircraft_type() const noexcept {
         return bytes[kOriginalRoutePackedAircraftOffset];
     }
-    [[nodiscard]] std::uint8_t frequency_code() const noexcept {
+    // Offset +$03 is used by multiple original routines; its full semantic
+    // meaning is not yet settled, so expose it without renaming it frequency.
+    [[nodiscard]] std::uint8_t parameter_03() const noexcept {
         return bytes[kOriginalRouteFrequencyOffset];
+    }
+    void set_origin_index(std::uint8_t value) noexcept {
+        bytes[kOriginalRouteOriginOffset] = value;
+    }
+    void set_destination_index(std::uint8_t value) noexcept {
+        bytes[kOriginalRouteDestinationOffset] = value;
+    }
+    void set_parameter_03(std::uint8_t value) noexcept {
+        bytes[kOriginalRouteFrequencyOffset] = value;
+    }
+    void set_status_flag(std::uint8_t flag, bool enabled) noexcept {
+        if (enabled) {
+            bytes[kOriginalRouteStatusOffset] = static_cast<std::uint8_t>(
+                bytes[kOriginalRouteStatusOffset] | flag);
+        } else {
+            bytes[kOriginalRouteStatusOffset] = static_cast<std::uint8_t>(
+                bytes[kOriginalRouteStatusOffset] & static_cast<std::uint8_t>(~flag));
+        }
     }
     [[nodiscard]] std::uint8_t status_flags() const noexcept {
         return bytes[kOriginalRouteStatusOffset];
@@ -79,6 +101,8 @@ struct OriginalRouteRecord {
     }
 };
 static_assert(sizeof(OriginalRouteRecord) == kOriginalRouteRecordSize);
+static_assert(kOriginalRouteRecordsPerPlayer * kOriginalRouteRecordSize ==
+              kOriginalRoutePlayerStride);
 
 struct Route {
     std::uint16_t origin_city_id{};
