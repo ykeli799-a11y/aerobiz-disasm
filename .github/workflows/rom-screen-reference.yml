@@ -55,18 +55,29 @@ jobs:
           cmake -S plumsg -B plumsg-build -DCMAKE_BUILD_TYPE=Release -DPLUMSG_BUILD_FRONTEND=OFF -DPLUMSG_BUILD_TESTS=OFF
           cmake --build plumsg-build --parallel 2 --target plumsg-headless
 
-      - name: Capture title menu and test the two-stage Start confirmation
+      - name: Probe title-menu controls one at a time
         run: |
           mkdir -p reference-captures
           ./plumsg-build/plumsg-headless localization-source/build/aerobiz.bin --frames 18000 \
             --do "7200 screenshot reference-captures/title-screen-7200.png" \
             --do "7200+4 start" \
             --do "7800 screenshot reference-captures/new-game-menu-7800.png" \
-            --do "9600+4 start" \
-            --do "10200 screenshot reference-captures/after-first-menu-start-10200.png" \
-            --do "12000 screenshot reference-captures/after-first-menu-start-12000.png" \
-            --do "13200+4 start" \
-            --do "15000 screenshot reference-captures/after-second-menu-start-15000.png" \
+            --do "8400+4 up" \
+            --do "9000 screenshot reference-captures/after-up-9000.png" \
+            --do "9600+4 down" \
+            --do "10200 screenshot reference-captures/after-down-10200.png" \
+            --do "10800+4 left" \
+            --do "11400 screenshot reference-captures/after-left-11400.png" \
+            --do "12000+4 right" \
+            --do "12600 screenshot reference-captures/after-right-12600.png" \
+            --do "13200+4 a" \
+            --do "13800 screenshot reference-captures/after-a-13800.png" \
+            --do "14400+4 b" \
+            --do "15000 screenshot reference-captures/after-b-15000.png" \
+            --do "15600+4 c" \
+            --do "16200 screenshot reference-captures/after-c-16200.png" \
+            --do "16800+4 start" \
+            --do "17400 screenshot reference-captures/after-start-17400.png" \
             --png-every 600 --out-dir reference-captures \
             --hash-log reference-captures/frame-hashes.txt \
             --json reference-captures/run.json
@@ -75,11 +86,6 @@ jobs:
         run: |
           test -s reference-captures/run.json
           test -s reference-captures/frame-hashes.txt
-          test -s reference-captures/title-screen-7200.png
-          test -s reference-captures/new-game-menu-7800.png
-          test -s reference-captures/after-first-menu-start-10200.png
-          test -s reference-captures/after-first-menu-start-12000.png
-          test -s reference-captures/after-second-menu-start-15000.png
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -95,14 +101,19 @@ jobs:
           names = [
               "title-screen-7200.png",
               "new-game-menu-7800.png",
-              "after-first-menu-start-10200.png",
-              "after-first-menu-start-12000.png",
-              "after-second-menu-start-15000.png",
+              "after-up-9000.png",
+              "after-down-10200.png",
+              "after-left-11400.png",
+              "after-right-12600.png",
+              "after-a-13800.png",
+              "after-b-15000.png",
+              "after-c-16200.png",
+              "after-start-17400.png",
           ]
           for name in names:
               with Image.open(root / name) as image:
                   assert image.size == (256, 224), (name, image.size)
-          print("Validated 5 named native-resolution captures and run metadata.")
+          print("Validated 10 native-resolution captures and run metadata.")
           print(json.dumps(result, ensure_ascii=False, indent=2))
           PY
 
