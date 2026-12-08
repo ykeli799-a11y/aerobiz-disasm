@@ -29,6 +29,21 @@ std::optional<std::uint8_t> get_character_stat(
     return data.player_character_records[player_index][field_offset];
 }
 
+std::optional<std::uint16_t> calculate_char_pair_index(
+    std::uint8_t code_a, std::uint8_t code_b, std::uint8_t limit) noexcept {
+    if (code_a >= limit || code_b >= limit || code_a == code_b)
+        return std::nullopt;
+    const std::uint16_t lower = std::min(code_a, code_b);
+    const std::uint16_t upper = std::max(code_a, code_b);
+    const std::uint16_t triangular = static_cast<std::uint16_t>(
+        static_cast<std::uint16_t>(upper * static_cast<std::uint16_t>(upper - 1U)) / 2U);
+    return static_cast<std::uint16_t>(triangular + lower);
+}
+
+std::uint8_t get_route_revenue_class_index(std::uint8_t packed_route_byte) noexcept {
+    return static_cast<std::uint8_t>((packed_route_byte >> 4U) & 0x0FU);
+}
+
 std::optional<std::uint32_t> calculate_calc_revenue_mode2_accumulator(
     const CalcRevenueMode2Inputs& inputs) noexcept {
     if (inputs.player_descriptor_index >= kCharacterStatCount) return std::nullopt;
