@@ -10,7 +10,6 @@ on:
 
 permissions:
   contents: read
-  actions: read
 
 concurrency:
   group: rom-screen-reference-${{ github.ref }}
@@ -19,21 +18,30 @@ concurrency:
 jobs:
   capture:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
-      - name: Download the verified Traditional Chinese ROM build
-        uses: actions/download-artifact@v4
+      - name: Check out the current modern-game reference records
+        uses: actions/checkout@v4
         with:
-          name: aerobiz-supersonic-build
-          repository: ykeli799-a11y/aerobiz-disasm
-          run-id: 48126812336
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: rom
+          ref: modern-game
+          path: modern-game-source
 
-      - name: Validate ROM input
+      - name: Check out the verified Traditional Chinese build source
+        uses: actions/checkout@v4
+        with:
+          ref: traditional-chinese-localization
+          path: localization-source
+
+      - name: Install ROM build tools
+        run: sudo apt-get update && sudo apt-get install -y build-essential git python3-pil fonts-arphic-uming
+
+      - name: Validate localization source and assemble the ROM
+        working-directory: localization-source
         run: |
-          test -s rom/aerobiz.bin
-          sha256sum rom/aerobiz.bin
+          python3 tools/validate_localization.py
+          make all
+          test -s build/aerobiz.bin
+          sha256sum build/aerobiz.bin
 
       - name: Check out PlumSG headless emulator
         uses: actions/checkout@v4
@@ -47,41 +55,56 @@ jobs:
           cmake -S plumsg -B plumsg-build -DCMAKE_BUILD_TYPE=Release -DPLUMSG_BUILD_FRONTEND=OFF -DPLUMSG_BUILD_TESTS=OFF
           cmake --build plumsg-build --parallel 2 --target plumsg-headless
 
-      - name: Capture title, NEW GAME, and post-confirmation screens
+      - name: Capture title and successive game screens
         run: |
           mkdir -p reference-captures
-          ./plumsg-build/plumsg-headless rom/aerobiz.bin --frames 18000 \
+          ./plumsg-build/plumsg-headless localization-source/build/aerobiz.bin --frames 18000 \
             --do "4800+4 start" \
-            --do "7200 screenshot post-start-7200.png" \
+            --do "7200 screenshot reference-captures/after-title-start-7200.png" \
             --do "7200+4 start" \
-            --do "9000 screenshot main-menu-9000.png" \
+            --do "9000 screenshot reference-captures/after-next-start-9000.png" \
             --do "9600+4 a" \
-            --do "12000 screenshot after-new-game-12000.png" \
+            --do "12000 screenshot reference-captures/after-a-confirm-12000.png" \
             --do "13200+4 start" \
-            --do "15000 screenshot after-confirmation-15000.png" \
+            --do "15000 screenshot reference-captures/after-start-confirm-15000.png" \
             --png-every 600 --out-dir reference-captures \
             --hash-log reference-captures/frame-hashes.txt \
             --json reference-captures/run.json
 
-      - name: Validate native capture dimensions and outputs
+      - name: Validate native screenshots and run metadata
         run: |
           test -s reference-captures/run.json
           test -s reference-captures/frame-hashes.txt
-          test -s reference-captures/main-menu-9000.png
-          test -s reference-captures/after-new-game-12000.png
-          test -s reference-captures/after-confirmation-15000.png
+          test -s reference-captures/after-title-start-7200.png
+          test -s reference-captures/after-next-start-9000.png
+          test -s reference-captures/after-a-confirm-12000.png
+          test -s reference-captures/after-start-confirm-15000.png
           python3 - <<'PY'
           import json
           from pathlib import Path
-          result = json.loads(Path("reference-captures/run.json").read_text())
+          from PIL import Image
+
+          root = Path("reference-captures")
+          result = json.loads((root / "run.json").read_text())
           assert result.get("width") == 256, result
           assert result.get("height") == 224, result
           assert result.get("frames", 0) >= 18000, result
           assert not result.get("failures"), result
-          print("Validated 256x224 native capture:", result)
+
+          names = [
+              "after-title-start-7200.png",
+              "after-next-start-9000.png",
+              "after-a-confirm-12000.png",
+              "after-start-confirm-15000.png",
+          ]
+          for name in names:
+              with Image.open(root / name) as image:
+                  assert image.size == (256, 224), (name, image.size)
+          print("Validated 4 named native-resolution captures and run metadata.")
+          print(json.dumps(result, ensure_ascii=False, indent=2))
           PY
 
-      - name: Upload reference captures
+      - name: Upload ROM reference captures
         if: always()
         uses: actions/upload-artifact@v4
         with:
