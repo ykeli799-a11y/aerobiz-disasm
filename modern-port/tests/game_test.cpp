@@ -18,6 +18,21 @@ int main() {
     assert(classify_route_slot_result(0xFEU) == RouteSlotPath::Alternate);
     assert(classify_route_slot_result(0xFFU) == RouteSlotPath::Finished);
 
+    OriginalRouteRecord original_record{};
+    original_record.bytes[kOriginalRouteOriginOffset] = 12U;
+    original_record.bytes[kOriginalRouteDestinationOffset] = 27U;
+    original_record.bytes[kOriginalRoutePackedAircraftOffset] = 0x43U;
+    original_record.bytes[kOriginalRouteFrequencyOffset] = 8U;
+    original_record.bytes[kOriginalRouteStatusOffset] =
+        static_cast<std::uint8_t>(kRouteFlagSuspended | kRouteFlagPendingUpdate);
+    assert(original_record.origin_index() == 12U);
+    assert(original_record.destination_index() == 27U);
+    assert(original_record.packed_aircraft_type() == 0x43U);
+    assert(original_record.frequency_code() == 8U);
+    assert(original_record.suspended());
+    assert(original_record.pending_update());
+    assert(sizeof(original_record.bytes) == 0x14U);
+
     GameState state{};
     state.cities = {{1, "A"}, {2, "B"}};
     state.aircraft = {{7, "Test aircraft", 500}};
