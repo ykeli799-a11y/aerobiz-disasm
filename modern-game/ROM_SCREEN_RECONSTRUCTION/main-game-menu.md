@@ -304,3 +304,36 @@ are aircraft, routes, staff, finance, and end-turn. This gives us a reliable
 mapping for the next screen-reconstruction phase, but the exact route icon
 position and the button sequence from the current main HUD into this menu
 still need an emulator-confirmed capture.
+
+
+## HUD command-icon activation: business acquisition assignment screen
+
+A fresh test was run from the clean main-game state after moving the pointer
+one position to the right, then pressing C. This is distinct from the route
+advisor prompt tested earlier.
+
+Observed result:
+
+- The HUD icon opens a character-assignment screen with five adviser portraits.
+- The bottom prompt reads `派誰去購入事業?` (who should be sent to acquire a
+  business).
+- The highlighted portrait moves among the available advisers with the
+  directional pad. In isolated tests, Up/Down/Left/Right each changed the
+  portrait highlight as expected.
+- A held for 60 frames did not visibly confirm the highlighted adviser.
+- B and C returned to the map in the tested state. Start did not visibly
+  confirm or dismiss the assignment screen.
+- Therefore, the screen purpose and portrait navigation are confirmed, but
+  the actual confirmation input and subsequent acquisition flow remain
+  unresolved. Do not treat A as a confirmed action.
+
+Local evidence (ROM-derived; intentionally not committed):
+`test3/right_then_c_fresh.png`,
+`test3/management-menu-activation-tests.png`,
+`test3/purchase-menu-controls.png`.
+
+This demonstrates that the small HUD icons are interactive command entry
+points, separate from the five-item turn-management menu in
+`RunGameMenu.asm`. Their individual mapping must be established by testing
+each icon from the clean main-game state rather than assigning meanings from
+icon artwork alone.
