@@ -68,5 +68,49 @@
     "0x076F76",
     "0x076F56"
   ],
-  "status": "ROM offsets and VRAM upload amounts are verified from disassembly. VRAM upload amounts are not asserted to equal decompressor output lengths. Compressed streams have not yet been decoded or visually validated."
+  "status": "ROM offsets, call order, and caller upload arguments are verified from disassembly. Caller upload arguments are recorded in stack-push order and are not interpreted as decompressor output lengths. VRAM upload amounts are not asserted to equal decompressor output lengths. Compressed streams have not yet been decoded or visually validated.",
+  "pre_map_initialization_streams": [
+    {
+      "pointer_table_offset": "0x0B7530",
+      "rom_offset": "0x0AF194",
+      "decompressor_entry": "0x003FEC",
+      "staging_buffer": "0x00FF1804",
+      "execution_order": 1,
+      "next_consumer": "0x004668",
+      "consumer_stack_push_order": [
+        "0x0000037F",
+        "0x00000001",
+        "0x00FF1804"
+      ],
+      "note": "Decoded before MapLoader at 0x03C1B8; actual decompressed output length not yet verified"
+    },
+    {
+      "pointer_table_offset": "0x0B7534",
+      "rom_offset": "0x0B18B8",
+      "decompressor_entry": "0x003FEC",
+      "staging_buffer": "0x00FF1804",
+      "execution_order": 2,
+      "next_consumer": "0x004668",
+      "consumer_stack_push_order": [
+        "0x0000003C",
+        "0x000003C0",
+        "0x00FF1804"
+      ],
+      "note": "Decoded before MapLoader at 0x03C1B8; actual decompressed output length not yet verified"
+    },
+    {
+      "pointer_table_offset": "0x0B7538",
+      "rom_offset": "0x0B19BA",
+      "decompressor_entry": "0x003FEC",
+      "staging_buffer": "0x00FF1804",
+      "execution_order": 3,
+      "next_consumer": "0x004668",
+      "consumer_stack_push_order": [
+        "0x00000078",
+        "0x00000400",
+        "0x00FF1804"
+      ],
+      "note": "Decoded before MapLoader at 0x03C1B8; actual decompressed output length not yet verified"
+    }
+  ]
 }
