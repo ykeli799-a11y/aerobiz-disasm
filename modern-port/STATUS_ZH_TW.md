@@ -179,3 +179,12 @@
 - CalcRevenue mode 1 的 $FFA6B9 是每筆記錄 +1；mode 0 的 $FFA6C1 是每筆記錄 +9。ComputeDividends 的 $FFA6BA 則讀取同一筆記錄 +2 的 word。
 - 已修正 CalcRevenueMode01Inputs、實作及測試欄位位移。前一版文件將兩個位移各少算 1 byte，已更正；目前不再沿用 +0／+8 的描述。
 - SortAircraftByMetric 會先把 $FFA6B8 的 192 bytes 填成 $FF，再從 $05EDD0 的區域飛機資料排序複製 16 筆 12-byte 記錄；此產生流程尚未移植，仍是接通 CalcRevenue mode 0/1 的下一個依賴。
+
+
+## 本輪新增：SortAircraftByMetric 已移植
+
+- 已將 $05EDD0 的 53 筆、每筆 12 bytes 飛機區域屬性資料，以及 $05ECF8 的四個區域起始索引納入 C++ 資料層。
+- 新增 sort_aircraft_by_metric，依情境區域選取 16 筆來源資料，重現原版 16 輪 selection sort，輸出排序後的 16 筆 runtime records（對應 $FFA6B8）及原始索引（對應 $FF1278）。
+- 比較規則依指令確認為 byte +0 由小到大；若相同，再比較 byte +6 由小到大；相同時保留較早的來源項目。先前筆記將第二排序鍵寫成降冪，已修正為升冪。
+- 四個區域的完整 16 項排序索引均已加入測試，並確認首筆記錄的 +1／+9 欄位可供 CalcRevenue mode 1／mode 0 使用。
+- 現在 CalcRevenue mode 0/1 所需的 runtime lookup 資料已有原版產生函式；下一步是把排序結果直接接入兩個 mode 的計算流程，再追蹤整個季度何時呼叫這些函式。
