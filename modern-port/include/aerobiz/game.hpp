@@ -45,6 +45,10 @@ struct CharacterStatLookupData {
 // GetByteField4 ($0074E0): high nibble of route record byte +$02.
 [[nodiscard]] std::uint8_t get_route_revenue_class_index(
     std::uint8_t packed_route_byte) noexcept;
+// RangeLookup ($00D648) and CharCodeCompare ($006F42), including original ROM tables.
+[[nodiscard]] std::uint8_t lookup_character_range(std::uint8_t code) noexcept;
+[[nodiscard]] std::uint16_t compare_character_codes(
+    std::uint8_t code_a, std::uint8_t code_b) noexcept;
 
 // CalcRevenue mode 2: city-flag accumulator and player-descriptor cap.
 struct CalcRevenueDescriptor {
