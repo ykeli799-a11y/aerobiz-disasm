@@ -66,17 +66,62 @@ jobs:
           cmake -S plumsg -B plumsg-build -DCMAKE_BUILD_TYPE=Release -DPLUMSG_BUILD_FRONTEND=OFF -DPLUMSG_BUILD_TESTS=OFF
           cmake --build plumsg-build --parallel 2 --target plumsg-headless
 
-      - name: Capture NEW GAME selection and VDP memory
+      - name: Advance from scenario selection into the playable game
         run: |
           mkdir -p reference-captures
-          ./plumsg-build/plumsg-headless localization-source/build/aerobiz.bin --frames 18000 \
+          ./plumsg-build/plumsg-headless localization-source/build/aerobiz.bin --frames 36000 \
             --do "7200 screenshot reference-captures/title-screen-7200.png" \
             --do "7200+4 start" \
             --do "7800 screenshot reference-captures/new-game-menu-7800.png" \
             --do "7800 dump-vdp reference-captures/vdp-new-game-menu-7800.bin" \
             --do "8400+4 c" \
             --do "9000 screenshot reference-captures/after-new-game-confirm-9000.png" \
-            --do "9000 dump-vdp reference-captures/vdp-after-new-game-9000.bin" \
+            --do "9000 dump-vdp reference-captures/vdp-after-new-game-9000.bin" \\
+            --do "9600+4 c" \\
+            --do "10200 screenshot reference-captures/after-scenario-confirm-10200.png" \\
+            --do "10200 dump-vdp reference-captures/vdp-after-scenario-confirm-10200.bin" \\
+            --do "10800+4 c" \\
+            --do "11400 screenshot reference-captures/after-next-confirm-11400.png" \\
+            --do "12000+4 c" \\
+            --do "12600 screenshot reference-captures/after-next-confirm-12600.png" \\
+            --do "13200+4 c" \\
+            --do "13800 screenshot reference-captures/after-next-confirm-13800.png" \\
+            --do "14400+4 c" \\
+            --do "15000 screenshot reference-captures/after-next-confirm-15000.png" \\
+            --do "15000 dump-vdp reference-captures/vdp-after-next-confirm-15000.bin" \\
+            --do "15600+4 c" \\
+            --do "16200 screenshot reference-captures/after-next-confirm-16200.png" \\
+            --do "16800+4 c" \\
+            --do "17400 screenshot reference-captures/after-next-confirm-17400.png" \\
+            --do "18000+4 c" \\
+            --do "18600 screenshot reference-captures/after-next-confirm-18600.png" \\
+            --do "19200+4 c" \\
+            --do "19800 screenshot reference-captures/after-next-confirm-19800.png" \\
+            --do "20400+4 c" \\
+            --do "21000 screenshot reference-captures/after-next-confirm-21000.png" \\
+            --do "21000 dump-vdp reference-captures/vdp-after-next-confirm-21000.bin" \\
+            --do "21600+4 c" \\
+            --do "22200 screenshot reference-captures/after-next-confirm-22200.png" \\
+            --do "22800+4 c" \\
+            --do "23400 screenshot reference-captures/after-next-confirm-23400.png" \\
+            --do "24000+4 c" \\
+            --do "24600 screenshot reference-captures/after-next-confirm-24600.png" \\
+            --do "25200+4 c" \\
+            --do "25800 screenshot reference-captures/after-next-confirm-25800.png" \\
+            --do "26400+4 c" \\
+            --do "27000 screenshot reference-captures/after-next-confirm-27000.png" \\
+            --do "27000 dump-vdp reference-captures/vdp-after-next-confirm-27000.bin" \\
+            --do "27600+4 c" \\
+            --do "28200 screenshot reference-captures/after-next-confirm-28200.png" \\
+            --do "28800+4 c" \\
+            --do "29400 screenshot reference-captures/after-next-confirm-29400.png" \\
+            --do "30000+4 c" \\
+            --do "30600 screenshot reference-captures/after-next-confirm-30600.png" \\
+            --do "31200+4 c" \\
+            --do "31800 screenshot reference-captures/after-next-confirm-31800.png" \\
+            --do "32400+4 c" \\
+            --do "33000 screenshot reference-captures/after-next-confirm-33000.png" \\
+            --do "33000 dump-vdp reference-captures/vdp-after-next-confirm-33000.bin" \\
             --do "10200 screenshot reference-captures/after-new-game-confirm-10200.png" \
             --do "12000 screenshot reference-captures/after-new-game-confirm-12000.png" \
             --do "15000 screenshot reference-captures/after-new-game-confirm-15000.png" \
