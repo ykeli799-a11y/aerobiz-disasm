@@ -12,7 +12,7 @@ The independent C++20 simulation lives in [engine](engine/):
 
 - City and aircraft catalogs are editable CSV files in `engine/data/`.
 - Airlines can purchase aircraft and own a fleet.
-- Routes validate city pairs, aircraft ownership, range, weekly frequency, ticket price, and duplicate connections.
+- Routes validate city pairs, aircraft ownership and per-aircraft assignment capacity, range, weekly frequency, ticket price, duplicate route IDs, and duplicate connections.
 - Quarterly settlement estimates demand, applies seat capacity, calculates ticket revenue, flight operating cost, aircraft maintenance, and updates airline cash.
 - Rival airlines on the same city pair reduce estimated demand.
 - The game advances through quarters and years.
