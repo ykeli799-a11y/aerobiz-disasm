@@ -34,20 +34,7 @@ body{display:grid;place-items:center;overflow:auto}
 <defs><pattern id="seaGrid" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M46 0H0V46" class="gridline" fill="none"/></pattern></defs>
 <rect width="926" height="555" class="sea"/><rect width="926" height="555" fill="url(#seaGrid)"/>
 <!-- Simplified vector land masses: independent map artwork, not a screenshot layer -->
-<g class="land">
-<!-- Eurasian mainland: independent vector coastline -->
-<path d="M0 0H792L778 24 758 38 748 60 727 70 716 91 694 98 682 119 660 128 646 151 624 158 613 181 590 189 576 211 552 216 536 235 510 239 495 258 472 265 455 282 431 284 415 302 390 303 375 322 349 324 334 343 308 344 291 365 268 365 251 384 226 384 209 405 184 407 170 426 144 424 127 443 101 439 84 455 59 450 43 465 19 461 0 473Z"/>
-<path d="M260 280 294 275 317 292 322 321 310 350 295 377 280 403 266 386 254 358 245 329Z"/>
-<path d="M355 330 384 326 402 346 399 372 414 394 404 418 390 404 379 379 360 363Z"/>
-<path d="M390 416 407 421 412 448 405 472 395 463 391 440Z"/>
-<path d="M700 130 714 137 720 154 711 169 700 160 694 145Z"/>
-<path d="M672 205 686 213 688 231 677 242 667 228Z"/>
-<path d="M635 360 648 365 650 384 640 395 630 381Z"/>
-<path d="M455 452 480 447 498 456 491 468 468 470 450 462Z"/>
-<path d="M510 480 535 476 551 486 541 497 516 496Z"/>
-<path d="M563 492 587 488 601 499 590 510 568 507Z"/>
-<path d="M610 468 625 462 639 473 631 487 616 484Z"/>
-</g>
+<g class="land"><path d="M0 0 L52 -7 L104 7 L143 22 L182 15 L221 30 L260 52 L306 44 L345 30 L390 15 L442 22 L488 37 L533 59 L572 67 L611 81 L650 96 L683 118 L722 89 L767 52 L806 15 L845 0 L910 0 L910 126 L871 133 L839 111 L800 89 L767 74 L735 89 L709 111 L689 133 L670 155 L650 170 L624 185 L598 192 L579 215 L553 237 L533 259 L514 281 L494 296 L475 311 L455 318 L442 348 L429 370 L423 392 L410 407 L390 407 L377 385 L364 355 L351 326 L332 303 L312 289 L293 274 L273 259 L254 229 L234 207 L215 185 L189 170 L163 148 L137 133 L111 111 L78 96 L46 81 L20 59 L0 44Z"/><path d="M182 266 L208 281 L234 296 L254 326 L267 355 L286 377 L306 385 L319 355 L312 318 L293 289 L273 259 L247 237 L221 222 L202 237Z"/><path d="M364 281 L390 289 L416 296 L442 311 L462 326 L481 348 L501 370 L514 392 L501 414 L481 422 L462 392 L442 370 L429 340 L410 318 L390 311Z"/><path d="M390 400 L410 407 L429 429 L442 459 L462 481 L481 496 L501 503 L488 518 L462 511 L442 496 L423 481 L403 459Z"/><path d="M358 400 L377 407 L390 429 L397 459 L410 481 L423 496 L416 511 L397 496 L384 466 L371 437Z"/><path d="M585 192 L605 185 L618 170 L637 155 L650 133 L663 118 L676 133 L670 155 L657 178 L644 192 L624 200 L605 207Z"/><path d="M572 155 L585 148 L592 133 L585 126 L572 133Z"/><path d="M533 259 L540 266 L533 281 L520 289 L514 274 L520 259Z"/></g>
 <g class="coast"><path d="M0 489Q160 435 260 385T500 270T926 20"/></g>
 <g id="routes"></g><g id="planes"></g><g id="cities"></g>
 </svg><div id="toast"></div></section>
@@ -75,12 +62,12 @@ body{display:grid;place-items:center;overflow:auto}
 "use strict";
 const $=id=>document.getElementById(id);
 const cities=[
-{id:"Tokyo",name:"東京",x:704,y:164,aprons:4},{id:"Osaka",name:"大阪",x:661,y:190,aprons:3},{id:"Sapporo",name:"札幌",x:728,y:108,aprons:2},
-{id:"Seoul",name:"首爾",x:592,y:180,aprons:3},{id:"Beijing",name:"北京",x:480,y:166,aprons:4},{id:"Shanghai",name:"上海",x:526,y:240,aprons:3},
-{id:"Taipei",name:"台北",x:590,y:283,aprons:3},{id:"HongKong",name:"香港",x:493,y:342,aprons:3},{id:"Guangzhou",name:"廣州",x:466,y:326,aprons:2},
-{id:"Manila",name:"馬尼拉",x:631,y:386,aprons:2},{id:"Bangkok",name:"曼谷",x:371,y:393,aprons:3},{id:"Singapore",name:"新加坡",x:390,y:468,aprons:2},
-{id:"Jakarta",name:"雅加達",x:468,y:493,aprons:2},{id:"Delhi",name:"德里",x:226,y:287,aprons:3},{id:"Bombay",name:"孟買",x:190,y:352,aprons:2},
-{id:"Honolulu",name:"檀香山",x:872,y:300,aprons:2}
+{id:"Tokyo",name:"東京",x:648,y:180,aprons:4},{id:"Osaka",name:"大阪",x:620,y:187,aprons:3},{id:"Sapporo",name:"札幌",x:657,y:126,aprons:2},
+{id:"Seoul",name:"首爾",x:566,y:166,aprons:3},{id:"Beijing",name:"北京",x:497,y:149,aprons:4},{id:"Shanghai",name:"上海",x:530,y:213,aprons:3},
+{id:"Taipei",name:"台北",x:530,y:259,aprons:3},{id:"HongKong",name:"香港",x:481,y:277,aprons:3},{id:"Guangzhou",name:"廣州",x:465,y:271,aprons:2},
+{id:"Manila",name:"馬尼拉",x:527,y:336,aprons:2},{id:"Bangkok",name:"曼谷",x:393,y:342,aprons:3},{id:"Singapore",name:"新加坡",x:415,y:435,aprons:2},
+{id:"Jakarta",name:"雅加達",x:435,y:389,aprons:2},{id:"Delhi",name:"德里",x:240,y:232,aprons:3},{id:"Bombay",name:"孟買",x:213,y:302,aprons:2},
+{id:"KualaLumpur",name:"吉隆坡",x:400,y:426,aprons:2}
 ];
 let state={year:1955,quarter:1,from:null,to:null,routes:[],selected:null,turn:0};
 let toastTimer=0;
