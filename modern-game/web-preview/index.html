@@ -45,7 +45,7 @@ body{display:grid;place-items:center;overflow:hidden}
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const names={Beijing:"北京",Seoul:"首爾",Tokyo:"東京",Sapporo:"札幌",Osaka:"大阪",Taipei:"台北",Shanghai:"上海",Hong Kong:"香港",Manila:"馬尼拉",Bangkok:"曼谷",Singapore:"新加坡",Jakarta:"雅加達",Honolulu:"檀香山",Pacific:"太平洋島嶼",Guangzhou:"廣州",Chengdu:"成都"};
+const names={Beijing:"北京",Seoul:"首爾",Tokyo:"東京",Sapporo:"札幌",Osaka:"大阪",Taipei:"台北",Shanghai:"上海","Hong Kong":"香港",Manila:"馬尼拉",Bangkok:"曼谷",Singapore:"新加坡",Jakarta:"雅加達",Honolulu:"檀香山",Pacific:"太平洋島嶼",Guangzhou:"廣州",Chengdu:"成都"};
 const pos={Beijing:[283,101],Seoul:[426,113],Tokyo:[593,152],Sapporo:[608,73],Osaka:[533,156],Taipei:[465,161],Shanghai:[347,183],"Hong Kong":[339,327],Manila:[382,359],Bangkok:[188,418],Singapore:[144,397],Jakarta:[139,296],Honolulu:[781,215],Pacific:[723,265],Guangzhou:[303,266],Chengdu:[139,296]};
 let start=null,selected=null,routes=[],quarter=1,year=1955,flightStep=0,routeMode=false;
 function notify(t){$("toast").textContent=t;$("toast").style.display="block";clearTimeout(notify.timer);notify.timer=setTimeout(()=>$("toast").style.display="none",1900)}
