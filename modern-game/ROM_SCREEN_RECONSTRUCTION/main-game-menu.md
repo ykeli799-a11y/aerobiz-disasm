@@ -394,3 +394,61 @@ airline, and home-city setup still need to be completed in this fresh run
 before using it as a reproducible full path to the gameplay HUD. Captures
 remain local; the verified ROM and its ROM-derived screenshots are not
 uploaded to the public repository.
+
+
+## Turn-management menu dispatch traced to ROM code
+
+The complete available disassembly for `RunGameMenu.asm` was re-read on
+2026-12-09. This adds a more precise source map for the five-item management
+menu and separates its real dispatch from the small HUD icon strip.
+
+### What the ROM code establishes
+
+- Entry point: `RunGameMenu` at ROM `$016F9E`.
+- It stores the current player index from RAM `$FF0016` into `$FFA792`
+  for the menu dialog title.
+- It loads the menu graphics resource, calls `PreLoopInit` at `$01E398`,
+  initializes the display from descriptor/data at `$04C976` and
+  `$04C996`, and decompresses the logo/portrait tile resource at
+  `$04D096` into `$FF1804`.
+- The menu text/dialog table is ROM `$047A5E`; it is displayed through
+  `ShowDialog` at `$007912`, with the active player index as its title
+  argument.
+- The selector helper is called at ROM `$017366` with two arguments:
+  current highlight index and item count `5`.
+- The selection result is range-checked against indices 0–4 and dispatched
+  through a five-entry jump table at `$0170E0`.
+
+### Confirmed menu item order and destinations
+
+| Index | Menu item | Dispatch |
+|---:|---|---|
+| 0 | 飛機 | aircraft sub-menu function through `(a4)`, followed by cleanup helper at PC+$039A |
+| 1 | 航線 | routes sub-menu helper at PC+$070C |
+| 2 | 員工 | shared sub-menu function through `(a4)`, followed by staff handler at PC+$0086 |
+| 3 | 財務 | shared sub-menu function through `(a4)`, followed by finance handler at PC+$07BA |
+| 4 | 結束回合 | end-turn validation helper at PC+$0A16, then end-turn dispatch through `(a2)` |
+
+The initial highlighted item is index 4 (end-turn). When the selection
+helper returns a valid item, the index is converted to the menu cursor value
+`index * 2 + 4` for the next loop. A return value of `-1` exits the menu;
+`$FF` leaves the previous cursor position unchanged.
+
+### Exit and redraw behavior
+
+When the end-turn path requests exit, the routine reloads the current game
+screen through `LoadScreen` at `$006A2E`, then calls `ShowRelPanel` at
+`$006B78` in mode 2. This is important for a modern reconstruction:
+submenus return to the same turn menu until the end-turn flow succeeds, and
+the original game then restores the gameplay screen and relation/status
+panel. Do not model these five commands as five permanent dashboard tabs.
+
+### Remaining evidence gap
+
+This source file does not contain a decoded body for the selector helper
+at `$017366`; its key behavior (button mapping, highlight movement,
+confirmation/cancel) still needs direct source tracing or a ROM capture.
+The exact graphics/text positions and the Chinese rendered labels must also
+be captured from the verified ROM before pixel reconstruction. This record
+therefore establishes command order and dispatch targets, not the final
+pixel layout or an emulator-confirmed activation sequence.
