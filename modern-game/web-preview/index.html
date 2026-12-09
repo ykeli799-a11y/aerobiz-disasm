@@ -105,5 +105,5 @@ $("closePanel").addEventListener("click",closePanel);
 renderCities();renderRoutes();syncDate();
 const mapSvg=$("map"),gameCursor=$("gameCursor");
 const moveGameCursor=event=>{const matrix=mapSvg.getScreenCTM();if(!matrix)return;const p=mapSvg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;const q=p.matrixTransform(matrix.inverse());gameCursor.setAttribute("transform","translate("+q.x+" "+q.y+")");gameCursor.style.display="block"};
-mapSvg.addEventListener("pointermove",moveGameCursor);mapSvg.addEventListener("mousemove",moveGameCursor);mapSvg.addEventListener("touchmove",event=>{if(event.touches.length){moveGameCursor(event.touches[0])}},{passive:true});
+document.addEventListener("pointermove",event=>{const r=mapSvg.getBoundingClientRect();if(event.clientX>=r.left&&event.clientX<=r.right&&event.clientY>=r.top&&event.clientY<=r.bottom){moveGameCursor(event)}else{gameCursor.style.display="none"}});mapSvg.addEventListener("touchmove",event=>{if(event.touches.length){moveGameCursor(event.touches[0])}},{passive:true});
 </script></body></html>
