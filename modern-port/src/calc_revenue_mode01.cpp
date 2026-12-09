@@ -22,7 +22,7 @@ std::optional<std::uint32_t> calculate_calc_revenue_mode01(
     if (route_limit > kOriginalRouteRecordsPerPlayer) return std::nullopt;
 
     const std::size_t lookup_byte_offset =
-        mode == CalcRevenueRouteMode::Mode0 ? 8U : 0U;
+        mode == CalcRevenueRouteMode::Mode0 ? 9U : 1U;
     std::uint32_t accumulator = 0U;
 
     for (std::size_t index = 0U; index < route_limit; ++index) {
