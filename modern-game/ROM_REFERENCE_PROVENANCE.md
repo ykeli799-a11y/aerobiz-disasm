@@ -101,3 +101,27 @@ above). Its screenshots must remain labelled provisional and must not be
 described as direct captures of the verified Chinese ROM. The verified ROM is
 kept in the user's private Library and is only used for local reference capture;
 it must not be committed or uploaded as a public workflow artifact.
+
+## First playable gameplay screen reached (2026-12-09)
+
+The verified-ROM capture has now progressed beyond player/region setup. Paris was
+selected as the home base, the airline setup defaults were confirmed, and the
+opening advisor/route prompt was dismissed. The first stable gameplay HUD is
+captured directly from the same verified ROM:
+
+- Screenshot: `verified-main-gameplay.png`, native 256x224.
+- VDP dump: `verified-main-gameplay.vdp`, 65,776 bytes.
+- RAM dump: `verified-main-gameplay.ram`, 65,536 bytes.
+- Screenshot SHA-256:
+  `a7fd05e6c2afe01b2d4f6d69e796defa776236cda6b98b4a65aa5661e32b99de`.
+- VDP dump SHA-256:
+  `27e57d3e5b74c6686723e30fbf8b4f40a3023aa2908b157ae8ba06ab510625d1`.
+
+The screen visibly contains the original world map, Paris home-base marker,
+localized date, command icon strip, and company/capital display. The prompt
+`從巴黎開闢新航線，請選到達城市` is a setup/tutorial overlay; pressing B
+dismisses it and reveals the actual gameplay HUD.
+
+See
+[`main-game-menu.md`](ROM_SCREEN_RECONSTRUCTION/main-game-menu.md)
+for the verified saved-state input path and implementation implications.
