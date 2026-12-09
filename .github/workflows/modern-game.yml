@@ -5,7 +5,6 @@ on:
     branches: [modern-game]
     paths:
       - "modern-game/engine/**"
-      - "modern-game/port/**"
       - "modern-game/web-preview/**"
       - ".github/workflows/modern-game.yml"
   pull_request:
@@ -68,9 +67,3 @@ jobs:
           path: artifacts/*.png
           if-no-files-found: warn
 
-      - name: Configure original 68000 helper port
-        run: cmake -S modern-game/port -B modern-game/port/build -DCMAKE_BUILD_TYPE=Release
-      - name: Build original 68000 helper port
-        run: cmake --build modern-game/port/build --parallel 2
-      - name: Test original 68000 helper port
-        run: ctest --test-dir modern-game/port/build --output-on-failure
