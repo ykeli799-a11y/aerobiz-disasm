@@ -17,7 +17,7 @@
   },
   "code_ranges": {
     "map_decompressor":{"start":"0x003F72","end_exclusive":"0x004240","length":718,"sha256":"29db4a54874b77b09034710131b042a1995f5850900e561ec12604f8211e931f"},
-    "map_loader":{"start":"0x03C1B8","end_exclusive":"0x03CA40","length":2184,"sha256":"4ea224b50840790c54fba51f2d51cd2ff97ad2d2b765195361d5607ef"},
+    "map_loader":{"start":"0x03C1B8","end_exclusive":"0x03CA40","length":2184,"sha256":"4ea224b50840790c54fba51f2d51cd2ff17315ff97ad2d2b765195361d5607ef"},
     "bitmask_table":{"start":"0x04684C","end_exclusive":"0x04686E","length":34,"sha256":"21722184abe57f7205ba8b573853814de1fa3530a00c9383130afcf7105aa72b"}
   },
   "preloader_candidates": [
