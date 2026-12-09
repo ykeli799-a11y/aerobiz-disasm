@@ -68,7 +68,7 @@ body{display:grid;place-items:center;overflow:auto}
 <button class="cmd" data-cmd="help"><span class="ico">?</span>說明</button>
 <button class="cmd" data-cmd="end"><span class="ico">⌛</span>結束回合</button>
 <button class="cmd" data-cmd="next"><span class="ico">▶</span>下一回</button>
-</div><div id="status"><span>日期 <strong id="date">1955年 第一季</strong></span><span>航線 <strong id="routeCount">0</strong></span><span>飛機 <strong id="planeCount">0</strong></span><span class="spacer"></span><span id="selection">尚未選擇城市</span></div></section>
+</div><div id="status"><span>日期 <strong id="date">1955年 第一季</strong></span><span>航線 <strong id="routeCount" title="點擊查看航線管理" style="cursor:pointer;text-decoration:underline">0</strong></span><span>飛機 <strong id="planeCount">0</strong></span><span class="spacer"></span><span id="selection">尚未選擇城市</span></div></section>
 <div id="panel"><button class="close" id="closePanel">關閉 ✕</button><h2 id="panelTitle">面板</h2><div id="panelBody"></div></div>
 </main>
 <script>
@@ -90,12 +90,17 @@ function renderCities(){ $("cities").innerHTML=cities.map(c=>'<g class="city" da
 function curve(a,b){const p=point(a),q=point(b),cx=(p.x+q.x)/2,cy=Math.min(p.y,q.y)-Math.max(28,Math.abs(p.x-q.x)*.08);return 'M'+p.x+' '+p.y+' Q'+cx+' '+cy+' '+q.x+' '+q.y}
 function renderRoutes(){ $("routes").innerHTML=state.routes.map((r,i)=>'<path class="route" id="route'+i+'" d="'+curve(r.from,r.to)+'"/>').join("");$("planes").innerHTML=state.routes.map((r,i)=>'<text class="plane">✈<animateMotion dur="'+(7+i%3*2)+'s" repeatCount="indefinite" rotate="auto" path="'+curve(r.from,r.to)+'"/></text>').join("");$("routeCount").textContent=state.routes.length;$("planeCount").textContent=state.routes.length}
 function selectCity(id){const c=point(id);state.selected=id;document.querySelectorAll(".city").forEach(e=>e.classList.toggle("selected",e.dataset.city===id));$("selection").textContent=c.name+"｜空閒停機坪 "+c.aprons;
-if(!state.from){state.from=id;toast("起點："+c.name+"。請選擇目的地");return}
+if(!state.from){state.from=id;state.to=null;toast("起點："+c.name+"。請選擇目的地");return}
 if(!state.to&&id!==state.from){state.to=id;toast("航線："+point(state.from).name+" → "+c.name+"。按「開設航線」確認");return}
-if(id===state.from){state.from=null;state.to=null;toast("已取消選擇");return}
-openPanel("城市｜"+c.name,'<div class="item">城市：'+c.name+'</div><div class="item">空閒停機坪：'+c.aprons+'</div><div class="item">航線數：'+state.routes.filter(r=>r.from===id||r.to===id).length+'</div><p>城市資料為本原型的獨立遊戲物件，可在後續版本擴充機場與市場管理。</p>')}
+if(id===state.from){state.from=null;state.to=null;toast("已取消選擇");$("selection").textContent="尚未選擇城市";return}
+state.from=id;state.to=null;toast("已改選起點："+c.name+"。請選擇目的地")}
 function openPanel(title,html){$("panelTitle").textContent=title;$("panelBody").innerHTML=html;$("panel").style.display="block"}
 function closePanel(){$("panel").style.display="none"}
+function showRoutes(){if(!state.routes.length){openPanel("航線管理","<p>目前尚未建立航線。請先點選地圖上的兩座城市，再按「開設航線」。</p>");return}
+const rows=state.routes.map((r,i)=>'<div class="item"><strong>'+point(r.from).name+' ⇄ '+point(r.to).name+'</strong><div>飛機：✈　狀態：營運中</div><button class="action" data-remove-route="'+i+'">取消此航線</button></div>').join("");
+openPanel("航線管理",rows);
+document.querySelectorAll("[data-remove-route]").forEach(b=>b.addEventListener("click",()=>{const i=Number(b.dataset.removeRoute);state.routes.splice(i,1);renderRoutes();showRoutes();toast("航線已取消")}))}
+
 function createRoute(){if(!state.from||!state.to){toast("請先選擇起點城市，再選擇目的地城市");return}if(state.routes.some(r=>(r.from===state.from&&r.to===state.to)||(r.from===state.to&&r.to===state.from))){toast("這條航線已存在");return}state.routes.push({from:state.from,to:state.to,progress:0});toast("已建立："+point(state.from).name+"－"+point(state.to).name);state.from=null;state.to=null;renderRoutes();$("selection").textContent="航線已建立"}
 function nextTurn(){state.quarter++;if(state.quarter>4){state.quarter=1;state.year++}state.turn++;state.routes.forEach(r=>r.progress=(r.progress+0.25)%1);$("date").textContent=state.year+"年 "+["","第一季","第二季","第三季","第四季"][state.quarter];renderRoutes();toast("回合推進完成")}
 function command(cmd){document.querySelectorAll(".cmd").forEach(b=>b.classList.toggle("active",b.dataset.cmd===cmd));
@@ -106,7 +111,7 @@ if(cmd==="load"){const raw=localStorage.getItem("aerobiz-save");if(!raw){toast("
 if(cmd==="world"||cmd==="map"){openPanel(panels[cmd][0],panels[cmd][1]);return}
 if(panels[cmd])openPanel(panels[cmd][0],panels[cmd][1]);else toast("此指令尚未啟用")}
 function syncDate(){$("date").textContent=state.year+"年 "+["","第一季","第二季","第三季","第四季"][state.quarter];$("routeCount").textContent=state.routes.length}
-document.querySelectorAll(".cmd").forEach(b=>b.addEventListener("click",()=>command(b.dataset.cmd)));
+document.querySelectorAll(".cmd").forEach(b=>b.addEventListener("click",()=>command(b.dataset.cmd)));$("routeCount").addEventListener("click",showRoutes);
 $("closePanel").addEventListener("click",closePanel);
 renderCities();renderRoutes();syncDate();
 </script></body></html>
