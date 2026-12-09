@@ -216,7 +216,7 @@ struct CalcRevenueMode01Inputs {
     std::int16_t frame_counter{};
 };
 // CalcRevenue ($0092BC) modes 0 and 1. Lookup records mirror the 16 x 12-byte
-// runtime block beginning at $FFA6B9: mode 1 reads byte +0, mode 0 reads +8.
+// runtime block beginning at $FFA6B8: mode 1 reads byte +1, mode 0 reads +9.
 [[nodiscard]] std::optional<std::uint32_t> calculate_calc_revenue_mode01(
     const CalcRevenueMode01Inputs& inputs, CalcRevenueRouteMode mode) noexcept;
 
