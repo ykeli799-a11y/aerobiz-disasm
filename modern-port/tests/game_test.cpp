@@ -308,5 +308,22 @@ int main() {
     assert(aircraft_sort_region_3->sorted_indices == expected_region_3);
     assert(!sort_aircraft_by_metric(4U).has_value());
 
+
+    // End-to-end data path: SortAircraftByMetric fills the exact runtime
+    // lookup records consumed by CalcRevenue modes 0 and 1.
+    CalcRevenueMode01Inputs integrated_revenue_inputs{};
+    integrated_revenue_inputs.lookup_records =
+        aircraft_sort_region_0->lookup_records;
+    integrated_revenue_inputs.route_slot_count_a = 1U;
+    integrated_revenue_inputs.flight_parameter = 100U;
+    integrated_revenue_inputs.route_records[0].set_origin_index(0U);
+    integrated_revenue_inputs.route_records[0].set_destination_index(7U);
+    integrated_revenue_inputs.route_records[0].set_parameter_03(255U);
+    integrated_revenue_inputs.route_records[0].bytes[2] = 0x00U;
+    assert(calculate_calc_revenue_mode01(
+        integrated_revenue_inputs, CalcRevenueRouteMode::Mode0).value() == 4U);
+    assert(calculate_calc_revenue_mode01(
+        integrated_revenue_inputs, CalcRevenueRouteMode::Mode1).value() == 6U);
+
     return 0;
 }
