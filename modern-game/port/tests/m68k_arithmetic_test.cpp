@@ -16,8 +16,8 @@ int main() {
     assert(multiply32(123456U, 789U) == 97406784U);
 
     const auto unsigned_result = unsigned_divide(0xFFFFFFFFU, 65537U);
-    assert(unsigned_result.quotient == 65534U);
-    assert(unsigned_result.remainder == 1U);
+    assert(unsigned_result.quotient == 65535U);
+    assert(unsigned_result.remainder == 0U);
 
     assert(signed_divide(17, 5) == 3);
     assert(signed_divide(-17, 5) == -3);
