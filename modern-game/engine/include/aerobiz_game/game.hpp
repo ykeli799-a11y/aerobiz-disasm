@@ -73,6 +73,8 @@ enum class Result {
     InvalidCity,
     InvalidAircraft,
     AircraftNotOwned,
+    AircraftUnavailable,
+    DuplicateRouteId,
     InvalidFrequency,
     InvalidPrice,
     DuplicateRoute,
