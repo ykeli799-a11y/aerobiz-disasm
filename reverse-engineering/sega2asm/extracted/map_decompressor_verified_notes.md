@@ -20,7 +20,7 @@ Source ROM is the 1 MiB file held privately in the user's Library. It is not com
 2. It reads one raw control byte, then processes eight tokens. The control byte is shifted left by adding its current value to itself; bit 7 selects literal versus match.
 3. Literal tokens copy one source byte directly to the output.
 4. Match tokens use a variable prefix to select a match-length class, then decode a backward distance and copy bytes from already-produced output.
-5. The match copy loop copies `distance + 1` bytes, allowing overlapping back-references.
+5. The match copy loop copies `length_code + 1` bytes, allowing overlapping back-references. The source pointer is computed as `output - distance - 1`.
 6. A reserved match-length code branches to the function's termination path, which returns the number of output bytes written.
 
 ## Important validation boundary
