@@ -337,3 +337,24 @@ points, separate from the five-item turn-management menu in
 `RunGameMenu.asm`. Their individual mapping must be established by testing
 each icon from the clean main-game state rather than assigning meanings from
 icon artwork alone.
+
+
+### Additional HUD icon prompt observations
+
+Using independent directional-pointer states created from the same clean
+main-game save, then pressing C:
+
+- The pointer position reached with **Up** produced the route-advisor prompt:
+  `從巴黎開闢新航線，請選到達城市。`
+- The pointer position reached with **Down** produced the message:
+  `歐洲是總公司所在，不需開分公司。`
+  This is a headquarters/branch-office related action; its full workflow
+  has not yet been tested.
+- The pointer position reached with **Left** showed no distinct command
+  screen in this test.
+- The pointer position reached with **Right** opened the adviser assignment
+  screen documented above, with prompt `派誰去購入事業?`.
+
+These are observed prompt outcomes only. The exact command labels, any
+additional submenus, and successful completion effects still require
+controlled tests before being implemented.
