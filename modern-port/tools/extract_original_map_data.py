@@ -25,7 +25,7 @@ ASIA_CITY_CODES = (
 def read_c_string(rom: bytes, offset: int) -> str:
     if offset < 0 or offset >= len(rom):
         raise ValueError(f"City name pointer outside ROM: 0x{offset:X}")
-    end = rom.find(b"\\0", offset)
+    end = rom.find(b"\x00", offset)
     if end < 0:
         raise ValueError(f"Unterminated city name at ROM offset 0x{offset:X}")
     raw = rom[offset:end]
@@ -75,7 +75,7 @@ def main() -> None:
     args = parser.parse_args()
 
     catalog = extract_city_catalog(args.rom.read_bytes())
-    rendered = json.dumps(catalog, ensure_ascii=False, indent=2) + "\\n"
+    rendered = json.dumps(catalog, ensure_ascii=False, indent=2) + "\n"
     if args.output:
         args.output.write_text(rendered, encoding="utf-8")
     else:
