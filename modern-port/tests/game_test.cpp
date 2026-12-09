@@ -177,6 +177,10 @@ int main() {
     assert(original_map::city_route_position(0U)->y == 0x30U);
     assert(original_map::city_route_position(88U)->x == 0xD1U);
     assert(original_map::city_route_position(88U)->y == 0x6FU);
+    for (const original_map::MapPoint point : original_map::kCityRoutePositions) {
+        assert(point.x != 0U);
+        assert(point.y != 0U);
+    }
     assert(!original_map::city_route_position(89U).has_value());
 
     GameState state{};
