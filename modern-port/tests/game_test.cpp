@@ -221,5 +221,29 @@ int main() {
     state.month = 11U;
     advance_month(state);
     assert(state.month == 0U && state.quarter == 0U && state.year == 1991U);
+
+    // RangeLookup ($00D648): thresholds come from the original $05ECBC table.
+    assert(lookup_character_range(0U) == 0U);
+    assert(lookup_character_range(6U) == 0U);
+    assert(lookup_character_range(7U) == 1U);
+    assert(lookup_character_range(9U) == 2U);
+    assert(lookup_character_range(31U) == 6U);
+    assert(lookup_character_range(32U) == 0U);
+    assert(lookup_character_range(48U) == 0U);
+    assert(lookup_character_range(49U) == 1U);
+    assert(lookup_character_range(89U) == 7U);
+    assert(lookup_character_range(90U) == 0xFFU);
+
+    // CharCodeCompare ($006F42): identical, low/low table, and cross-range table.
+    assert(compare_character_codes(5U, 5U) == 0U);
+    assert(compare_character_codes(0U, 1U) == 0U);
+    assert(compare_character_codes(0U, 7U) == 2U);
+    assert(compare_character_codes(7U, 50U) == 2U);
+    assert(compare_character_codes(50U, 7U) == 2U);
+    assert(compare_character_codes(7U, 49U) == 0U);
+    assert(compare_character_codes(6U, 50U) == 0xFFFFU);
+    assert(compare_character_codes(50U, 51U) == 0xFFFFU);
+    assert(compare_character_codes(7U, 90U) == 0xFFFFU);
+
     return 0;
 }
