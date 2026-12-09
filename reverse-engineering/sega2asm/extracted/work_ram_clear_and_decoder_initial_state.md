@@ -31,3 +31,12 @@ For the first preload call, `$03BD52` invokes three `$005092` routines before ca
 - No decompressed map asset or visual match is claimed.
 
 Next: disassemble `$005092` and its callees, establish the outgoing X state at `$03BDC8`, then implement the helper with explicit 68000 X semantics and run the three preload streams in order.
+## First-call X flag traced through the preload copy routine
+
+The four setup calls in `$03BD6A-$03BDB2` are calls to `$005092` (not three). In each call, `$005092` forwards a 16-word count to `$01E16C`, which performs the copy with `SUBQ.W #1,D1` once per word. The copy count is 16, so the final decrement reaches zero without a borrow and sets X=0.
+
+The preload routine sets `$FFA7DC=1` at `$03BC4A` before these calls. `$005092` tests this flag at `$0050C2`; because it is nonzero, it takes the path that skips the fallback `$004B6C` call. It then restores registers with `MOVEM` and returns; neither `TST`, `MOVEM`, nor `RTS` changes X.
+
+Therefore the outgoing X flag from the fourth `$005092` call is zero. The instructions between that return and the first decompressor call at `$03BDC8` (`LEA`, `MOVE.L`, `PEA`, and `JSR`) preserve X. At `$003FEC`, the initial `CLR.W ($FF1802).L` also preserves X. The first `$003F72` helper invocation thus begins with X=0, assuming the traced branch condition `$FFA7DC=1` remains unchanged (the disassembly shows no intervening write).
+
+This closes the initial X-flag uncertainty for the first preload stream. Subsequent streams must still be executed in order because each helper call updates the scratch words and the X flag.
