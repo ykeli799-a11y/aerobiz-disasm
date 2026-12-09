@@ -101,10 +101,19 @@ function render(){
   const a=cities.find(c=>c.city_code===r.a),b=cities.find(c=>c.city_code===r.b);if(!a||!b)return;
   const p=xy(a),q=xy(b),dx=q.x-p.x,dy=q.y-p.y;
   const line=document.createElementNS("http://www.w3.org/2000/svg","line");line.setAttribute("x1",p.x);line.setAttribute("y1",p.y);line.setAttribute("x2",q.x);line.setAttribute("y2",q.y);line.setAttribute("class","route-line");routesEl.appendChild(line);
-  const plane=document.createElementNS("http://www.w3.org/2000/svg","text");plane.setAttribute("class","plane");plane.setAttribute("text-anchor","middle");plane.innerHTML="✈";
+  const plane=document.createElementNS("http://www.w3.org/2000/svg","text");plane.setAttribute("class","plane");plane.setAttribute("data-route-index",i);plane.setAttribute("text-anchor","middle");plane.innerHTML="✈";
   const t=((Date.now()/1800+i*.31)%1);plane.setAttribute("x",p.x+dx*t);plane.setAttribute("y",p.y+dy*t);routesEl.appendChild(plane);
  });
  document.getElementById("date").textContent=monthText();
+}
+function animatePlanes(){
+ routes.forEach((r,i)=>{
+  const plane=routesEl.querySelector('[data-route-index="'+i+'"]');
+  if(!plane)return;
+  const a=cities.find(c=>c.city_code===r.a),b=cities.find(c=>c.city_code===r.b);if(!a||!b)return;
+  const p=xy(a),q=xy(b),t=((Date.now()/1800+i*.31)%1);
+  plane.setAttribute("x",p.x+(q.x-p.x)*t);plane.setAttribute("y",p.y+(q.y-p.y)*t);
+ });
 }
 function chooseCity(c){
  selected=c.city_code;
@@ -138,7 +147,7 @@ document.querySelectorAll(".tool").forEach(b=>b.addEventListener("click",()=>{
 fetch("../assets/asia_cities.json").then(r=>r.json()).then(data=>{
  cities=data.cities.map(c=>Object.assign({},c,{free_gates:null}));render();
 }).catch(()=>{statusEl.textContent="城市資料載入失敗";});
-setInterval(()=>{if(routes.length)render();},100);
+setInterval(animatePlanes,100);
 })();
 </script>
 </body>
