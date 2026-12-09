@@ -111,16 +111,16 @@ function chooseCity(c){
  if(routeMode){if(routeStart===null){routeStart=c.city_code;statusEl.textContent="航線起點："+(c.name_zh||c.name)+"；再點選目的地";showToast("已選起點："+(c.name_zh||c.name));render();return;}finishRoute(c);return;}
  card.style.display="block";
  card.innerHTML="<strong>"+(c.name_zh||c.name)+"</strong><br>空閒停機坪：待接原版即時資料<br>已開航線："+routes.filter(r=>r.a===c.city_code||r.b===c.city_code).length+"<br><button id='setStart'>設為航線起點</button> <button id='setEnd'>設為航線終點</button>";
- document.getElementById("setStart").onclick=()=>{routeStart=c.city_code;statusEl.textContent="航線起點："+c.name+"；請選擇目的地";showToast("已選擇起點："+c.name);};
+ document.getElementById("setStart").onclick=()=>{routeStart=c.city_code;statusEl.textContent="航線起點："+(c.name_zh||c.name)+"；請選擇目的地";showToast("已選擇起點："+(c.name_zh||c.name));};
  document.getElementById("setEnd").onclick=()=>finishRoute(c);
- if(routeStart!==null&&routeStart!==c.city_code)statusEl.textContent="起點 "+cities.find(x=>x.city_code===routeStart).name+" → "+c.name+"？";
+ if(routeStart!==null&&routeStart!==c.city_code)statusEl.textContent="起點 "+(cities.find(x=>x.city_code===routeStart).name_zh||cities.find(x=>x.city_code===routeStart).name)+" → "+(c.name_zh||c.name)+"？";
  render();
 }
 function finishRoute(c){
  if(routeStart===null){showToast("請先設定航線起點");return;}
  if(routeStart===c.city_code){showToast("起點與目的地不能相同");return;}
  if(routes.some(r=>(r.a===routeStart&&r.b===c.city_code)||(r.a===c.city_code&&r.b===routeStart))){showToast("這條航線已存在");return;}
- routes.push({a:routeStart,b:c.city_code});statusEl.textContent="新航線："+cities.find(x=>x.city_code===routeStart).name+"－"+c.name;routeStart=null;card.style.display="none";render();showToast("航線已建立，飛機開始航行");
+ routes.push({a:routeStart,b:c.city_code});statusEl.textContent="新航線："+(cities.find(x=>x.city_code===routeStart).name_zh||cities.find(x=>x.city_code===routeStart).name)+"－"+(c.name_zh||c.name);routeStart=null;routeMode=false;card.style.display="none";render();showToast("航線已建立，飛機開始航行");
 }
 function openModal(title,body){document.getElementById("modalTitle").textContent=title;document.getElementById("modalBody").innerHTML=body;modal.style.display="block";}
 document.getElementById("closeModal").onclick=()=>modal.style.display="none";
@@ -129,7 +129,7 @@ document.querySelectorAll(".tool").forEach(b=>b.addEventListener("click",()=>{
  const a=b.dataset.action;
  if(a==="next"){nextTurn();return;}
  if(a==="route"){routeMode=!routeMode;routeStart=null;statusEl.textContent=routeMode?"航線模式：點選起點城市，再點選目的地":"已離開航線模式";b.classList.toggle("active",routeMode);showToast(routeMode?"航線模式已啟動":"航線模式已關閉");return;}
- if(a==="city"){openModal("亞洲城市一覽","<ul>"+cities.map(c=>"<li>"+c.name+"　空閒停機坪 "+c.free_gates+"</li>").join("")+"</ul>");return;}
+ if(a==="city"){openModal("亞洲城市一覽","<ul>"+cities.map(c=>"<li>"+(c.name_zh||c.name)+"　空閒停機坪：待接原版資料</li>").join("")+"</ul>");return;}
  if(a==="aircraft"){openModal("飛機管理","<p>目前示範機隊：1 架飛機</p><p>飛機將沿已建立航線循環移動。</p>");return;}
  if(a==="finance"){openModal("財務管理","<p>目前資金：$121000K</p><p>此階段先完成原版畫面與操作；營運收支公式尚未接入。</p>");return;}
  const labels={staff:"人事管理",calendar:"行程管理",company:"公司管理",market:"市場資訊",report:"營運報表",map:"亞洲地圖",save:"存檔"};
