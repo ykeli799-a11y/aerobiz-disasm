@@ -28,6 +28,7 @@ const assert = require("node:assert/strict");
   await page.locator("#closePanel").click();
   await page.locator(".plane").click({ force: true });
   assert.match(await page.locator("#panelTitle").textContent(), /航班資訊/, "點擊飛機應顯示航班資訊");
+  await page.locator("#closePanel").click();
 
   await page.locator('[data-cmd="next"]').click();
   assert.match(await page.locator("#date").textContent(), /第二季/, "下一回應推進季度");
