@@ -271,5 +271,42 @@ int main() {
     assert(compare_character_codes(50U, 51U) == 0xFFFFU);
     assert(compare_character_codes(7U, 90U) == 0xFFFFU);
 
+    // SortAircraftByMetric ($00C540): exact source-table selection order for
+    // all four scenario regions, plus the two CalcRevenue lookup bytes.
+    const auto aircraft_sort_region_0 = sort_aircraft_by_metric(0U);
+    assert(aircraft_sort_region_0.has_value());
+    const std::array<std::uint8_t, 16> expected_region_0{
+        2U, 6U, 8U, 13U, 14U, 5U, 12U, 10U,
+        15U, 3U, 7U, 1U, 4U, 9U, 0U, 11U
+    };
+    assert(aircraft_sort_region_0->sorted_indices == expected_region_0);
+    assert(aircraft_sort_region_0->lookup_records[0].bytes[1] == 8U);
+    assert(aircraft_sort_region_0->lookup_records[0].bytes[9] == 15U);
+
+    const auto aircraft_sort_region_1 = sort_aircraft_by_metric(1U);
+    const std::array<std::uint8_t, 16> expected_region_1{
+        13U, 14U, 20U, 12U, 16U, 15U, 17U, 27U,
+        21U, 24U, 23U, 19U, 22U, 25U, 18U, 26U
+    };
+    assert(aircraft_sort_region_1.has_value());
+    assert(aircraft_sort_region_1->sorted_indices == expected_region_1);
+
+    const auto aircraft_sort_region_2 = sort_aircraft_by_metric(2U);
+    const std::array<std::uint8_t, 16> expected_region_2{
+        28U, 40U, 27U, 29U, 30U, 31U, 39U, 36U,
+        32U, 33U, 41U, 34U, 38U, 35U, 26U, 37U
+    };
+    assert(aircraft_sort_region_2.has_value());
+    assert(aircraft_sort_region_2->sorted_indices == expected_region_2);
+
+    const auto aircraft_sort_region_3 = sort_aircraft_by_metric(3U);
+    const std::array<std::uint8_t, 16> expected_region_3{
+        40U, 43U, 46U, 47U, 39U, 42U, 45U, 49U,
+        50U, 41U, 44U, 48U, 51U, 52U, 38U, 37U
+    };
+    assert(aircraft_sort_region_3.has_value());
+    assert(aircraft_sort_region_3->sorted_indices == expected_region_3);
+    assert(!sort_aircraft_by_metric(4U).has_value());
+
     return 0;
 }
