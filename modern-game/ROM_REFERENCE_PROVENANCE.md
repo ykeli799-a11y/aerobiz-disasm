@@ -26,3 +26,31 @@ sole authority for Chinese text and Chinese-screen captures.
 Do not replace this reference with a locally rebuilt ROM unless its complete
 SHA-256 has been compared with the verified reference and the user has confirmed
 that the resulting ROM is the same normal, playable Chinese version.
+
+## Direct capture from the user's verified ROM (2026-12-09)
+
+The verified library ROM was run directly (not rebuilt) in PlumSG v1.2.0.
+Its SHA-256 was checked before capture and equals the reference hash above.
+The ROM identifies itself as `AEROBIZ SUPERSONIC`; its title screen visibly says
+`航空產業II 中文版`.
+
+Observed boot/menu sequence from the verified ROM:
+- Frame 12600: Traditional Chinese title screen, including `航空產業II 中文版`.
+- Frame 13800: world-map main menu, `新遊戲 / 繼續`.
+- Frame 14400: scenario selection; entries show 1955–1975, 1970–1990,
+  1985–2005, and 2000–2020. The first entry is selected.
+- Frame 15000: scenario confirmation with Chinese scenario description and
+  aircraft list (B707, DC8, B727, B737, DC9, Caravelle).
+- Frame 15600: difficulty selection, with 入門 / 容易 / 一般 / 较難 / 超難
+  and 水準 1–5.
+
+Input sequence used after the observed title: press Start to reach the new-game
+menu, then press C to advance through scenario confirmation and difficulty.
+These are direct screenshots from the verified user ROM; they supersede all
+earlier screenshots from the mismatched rebuilt ROM for Chinese text/layout
+validation. The first playable world-map screen after difficulty/player setup
+still needs to be captured from this verified ROM.
+
+The emulator binary was built on Ubuntu 24.04 to remain runnable in the
+current Debian 13 container (glibc 2.41); the earlier Ubuntu-latest binary
+required glibc 2.43 and could not run here.
