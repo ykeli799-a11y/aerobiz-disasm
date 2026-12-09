@@ -168,3 +168,28 @@ map had not yet been captured.
   reconstruction. The pixel renderer still needs to be validated against this
   new main-game capture; previous exact-match claims apply only to the menu
   capture, not this screen.
+
+### VDP state decoded from the gameplay capture
+
+The 65,776-byte VDP1 dump was re-opened and its register block independently
+checked against the capture metadata. The observed values (hex) are:
+
+```text
+R00=04 R01=64 R02=30 R03=3E R04=07 R05=7C R06=00 R07=00
+R08=00 R09=00 R10=3F R11=00 R12=00 R13=3F R14=00 R15=02
+R16=30 R17=00 R18=00 R19=00 R20=00 R21=45 R22=F9 R23=7F
+```
+
+Useful decoded addresses for this exact frame:
+
+- Plane A name table: VRAM `0xC000` (R2 = `0x30`)
+- Plane B name table: VRAM `0xE000` (R4 = `0x07`)
+- Window table base: VRAM `0xF800` (R3 = `0x3E`)
+- Sprite attribute table base: VRAM `0xF800` (R5 = `0x7C`)
+- Horizontal scroll table base: VRAM `0xFC00` (R13 = `0x3F`)
+- H32 display, 256x224, display enabled; no interlace mode 2.
+
+The Work RAM dump SHA-256 is
+`e95cbaa8346934d336fb5eed7e621dcd0c3ab657b6495a59e5e3e6cf228803e3`.
+These values are evidence for the exact captured frame, not assumed constants
+for every gameplay state. The renderer must read them from each VDP dump.
