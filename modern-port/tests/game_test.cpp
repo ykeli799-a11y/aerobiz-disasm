@@ -1,4 +1,5 @@
 #include "aerobiz/game.hpp"
+#include "aerobiz/original_map_data.hpp"
 
 #include <cassert>
 
@@ -168,6 +169,15 @@ int main() {
     assert(aircraft_assignment.aircraft_class_b_count() == 5U);
     assert(aircraft_assignment.aircraft_class_c_count() == 7U);
     assert(aircraft_assignment.bytes[0] == 0xA5U); // Unknown byte is preserved.
+
+    // Original route-map city coordinates ($05E948), packed X:Y bytes.
+    assert(original_map::kCityCount == 89U);
+    assert(original_map::kRomTableAddress == 0x05E948U);
+    assert(original_map::city_route_position(0U)->x == 0x21U);
+    assert(original_map::city_route_position(0U)->y == 0x30U);
+    assert(original_map::city_route_position(88U)->x == 0xD1U);
+    assert(original_map::city_route_position(88U)->y == 0x6FU);
+    assert(!original_map::city_route_position(89U).has_value());
 
     GameState state{};
     state.cities = {{1, "A"}, {2, "B"}};
