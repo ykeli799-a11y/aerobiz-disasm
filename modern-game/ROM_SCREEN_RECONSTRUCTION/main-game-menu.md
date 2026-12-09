@@ -111,3 +111,60 @@ The capture workflow has now been corrected in commit `9030aab`:
 - Four named screenshots are checked for exact 256×224 dimensions before the artifact is accepted.
 
 The input sequence after the first Start is still exploratory. Screenshot filenames intentionally describe the input/frame rather than asserting that a particular screen (NEW GAME, scenario setup, or main game) has been reached. Do not label a capture as the main gameplay screen until its actual pixels and input sequence have been inspected.
+
+## First playable map/HUD captured from the verified Traditional Chinese ROM
+
+Status: **directly captured; first in-game map and command strip confirmed**
+
+On 2026-12-09 the verified ROM (SHA-256
+`93d5cd2cc68bb9030470977eb6540aa84b1d948a7a66453e66b0cae14f20a819`)
+was run directly in PlumSG v1.2.0. The first stable in-game screen was captured
+at native 256x224 after completing player setup and dismissing the opening
+route-selection prompt.
+
+### Verified setup path
+
+Starting from the Europe city-selection map:
+
+1. Move the city cursor with the directional pad. A city that is not a major
+   city is rejected with a localized warning (for example, Copenhagen or
+   Brussels is too small).
+2. The tested cursor movement to Paris was: Left 120 frames, Up 120, Left 60,
+   Down 30, Right 12, Down 12; press C. The game asks `巴黎嗎?`.
+3. Press C to confirm Paris as the home base.
+4. On the airline setup screen, press C to accept the displayed defaults and
+   answer the `全部好了嗎?` confirmation.
+5. Advance the opening advisor messages with C. When the prompt says
+   `從巴黎開闢新航線，請選到達城市`, press B to leave that initial
+   route-selection prompt and reveal the main gameplay command screen.
+
+The sequence above is an observed reproducible input path from saved menu
+states; the exact global frame number depends on the saved-state chain.
+
+### Captured evidence
+
+- Native screenshot: `verified-main-gameplay.png`
+- VDP memory dump: `verified-main-gameplay.vdp` (65,776 bytes)
+- Work RAM dump: `verified-main-gameplay.ram` (65,536 bytes)
+- Emulator JSON: `verified-main-gameplay.json`
+- Screenshot SHA-256:
+  `a7fd05e6c2afe01b2d4f6d69e796defa776236cda6b98b4a65aa5661e32b99de`
+- VDP dump SHA-256:
+  `27e57d3e5b74c6686723e30fbf8b4f40a3023aa2908b157ae8ba06ab510625d1`
+- Emulator reports 256x224, one captured frame, no failures.
+
+The screenshot shows the original world-map background, the player's Paris
+home-base marker, the localized date at lower left, the command icon strip,
+and the company/capital display at lower right. This is the first verified
+gameplay HUD reference; it supersedes the previous statement that the playable
+map had not yet been captured.
+
+### Implementation implications
+
+- Keep the 256x224 native composition and the original map/command-strip
+  arrangement. Do not replace it with a generic airline dashboard.
+- The initial route prompt is a setup/tutorial overlay, not the permanent HUD.
+- Use the VDP dump as the source for tile, palette, plane, sprite and text-layer
+  reconstruction. The pixel renderer still needs to be validated against this
+  new main-game capture; previous exact-match claims apply only to the menu
+  capture, not this screen.
