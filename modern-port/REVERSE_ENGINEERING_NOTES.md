@@ -405,6 +405,16 @@ The current tests use controlled runtime lookup bytes to verify both modes, susp
 
 - The actual 16 × 12-byte runtime block begins at $FFA6B8 and spans $C0 bytes.
 - SortAircraftByMetric first fills that block with $FF, then selects a region-specific 16-entry source window from AircraftStatsByRegion at $05EDD0, using the region-to-start-index byte table at $05ECF8 and the scenario region byte at $FF0002.
-- It performs a 16-pass selection sort. Candidate records are compared by byte +0 (ascending); ties compare byte +6 (descending). Each selected 12-byte source record is copied into the next runtime record, and its source index is written to $FF1278.
+- It performs a 16-pass selection sort. Candidate records are compared by byte +0 (ascending); ties compare byte +6 (ascending). Each selected 12-byte source record is copied into the next runtime record, and its source index is written to $FF1278.
 - This confirms the CalcRevenue offsets: mode 1 reads record byte +1 ($FFA6B9), mode 0 reads record byte +9 ($FFA6C1), and ComputeDividends reads the word at record +2 ($FFA6BA).
 - The modern CalcRevenue mode 0/1 function now reads +1/+9 from the 12-byte record model. The exact SortAircraftByMetric producer has not yet been ported, so callers/tests must supply records until that routine is migrated.
+
+
+## SortAircraftByMetric ($00C540): C++ port
+
+- The four-byte RegionAircraftIndex table at $05ECF8 is copied as {0, 12, 26, 37}; it selects a 16-record window in the 53-record, 12-byte AircraftStatsByRegion table at $05EDD0.
+- The routine fills the $FFA6B8 192-byte runtime block with $FF, then performs 16 selection passes over the selected window.
+- The exact comparison is lexicographic ascending: candidate byte +0 must be lower than the current best; if equal, candidate byte +6 must be lower. Equal values preserve the earlier source entry.
+- Each selected 12-byte record is copied to the next runtime slot; the source record index is written to the corresponding $FF1278 byte.
+- The C++ function sort_aircraft_by_metric reproduces this selection and returns both the 16 runtime records and their source indices. Tests assert the complete expected order for all four scenario regions.
+- The CalcRevenue lookup byte offsets are now fully traced through the producer: mode 1 reads runtime record +1 ($FFA6B9), mode 0 reads +9 ($FFA6C1), and ComputeDividends reads the word at +2 ($FFA6BA).
