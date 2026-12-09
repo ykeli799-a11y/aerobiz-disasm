@@ -19,7 +19,7 @@ body{display:grid;place-items:center;overflow:hidden}
 .cursor:before{content:"";position:absolute;left:2px;top:1px;width:0;height:0;border-left:2px solid transparent;border-right:10px solid transparent;border-bottom:20px solid white;transform:rotate(-25deg)}
 #toast{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);background:#17135ddd;border:2px solid #fff1a1;padding:8px 14px;font-size:clamp(11px,1.4vw,17px);display:none;white-space:nowrap;z-index:9}
 #help{position:absolute;left:1%;top:1%;background:#0009;padding:4px 7px;font-size:clamp(9px,1vw,12px);pointer-events:none}
-#turn{position:absolute;left:72%;top:90.5%;width:10%;height:7%;cursor:pointer;border:0;background:transparent}
+#turn{position:absolute;left:90%;top:84%;width:8%;height:8%;cursor:pointer;border:0;background:transparent}
 #routeCmd{position:absolute;left:70%;top:75%;width:10%;height:8%;cursor:pointer;border:0;background:transparent}
 #turn:hover,#routeCmd:hover{outline:2px solid #fff5a8;background:#fff2a522}
 @media(max-aspect-ratio:926/709){#game{width:100vw;height:auto}}
@@ -50,7 +50,11 @@ const pos={Beijing:[283,101],Seoul:[426,113],Tokyo:[593,152],Sapporo:[608,73],Os
 let start=null,selected=null,routes=[],quarter=1,year=1955,flightStep=0,routeMode=false;
 function notify(t){$("toast").textContent=t;$("toast").style.display="block";clearTimeout(notify.timer);notify.timer=setTimeout(()=>$("toast").style.display="none",1900)}
 function xy(id){return pos[id]}
-function draw(){ $("routes").innerHTML=routes.map(r=>{let a=xy(r.a),b=xy(r.b);return '<path class="route" d="M'+a[0]+' '+a[1]+' Q'+((a[0]+b[0])/2)+' '+(Math.min(a[1],b[1])-35)+' '+b[0]+' '+b[1]+'"/>'}).join(""); $("planes").innerHTML=routes.map((r,i)=>{let a=xy(r.a),b=xy(r.b);let t=(flightStep*.18+i*.31)%1;let x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t-28*Math.sin(Math.PI*t);return '<text class="plane" x="'+x+'" y="'+y+'">✈</text>'}).join("")}
+function draw(){
+ const pathFor=r=>{const a=xy(r.a),b=xy(r.b);return "M"+a[0]+" "+a[1]+" Q"+((a[0]+b[0])/2)+" "+(Math.min(a[1],b[1])-35)+" "+b[0]+" "+b[1]};
+ $("routes").innerHTML=routes.map(r=>'<path class="route" d="'+pathFor(r)+'"/>').join("");
+ $("planes").innerHTML=routes.map(r=>'<text class="plane">✈<animateMotion dur="8s" repeatCount="indefinite" path="'+pathFor(r)+'"/></text>').join("");
+}
 function choose(id){selected=id;if(!start){start=id;notify("起點："+names[id]+"。請選擇目的地");return}if(id===start){start=null;notify("已取消起點");return}if(routes.some(r=>(r.a===start&&r.b===id)||(r.a===id&&r.b===start))){notify("這條航線已經存在");return}pending=id;notify(names[start]+" → "+names[id]+"。請點下方開航線指令")}
 let pending=null;
 document.querySelectorAll(".hit").forEach(el=>el.addEventListener("click",()=>choose(el.dataset.city)));
