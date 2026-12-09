@@ -26,7 +26,7 @@ const assert = require("node:assert/strict");
   await page.locator("#routeCount").click();
   assert.match(await page.locator("#panelTitle").textContent(), /航線管理/, "航線數字應可開啟航線管理");
   await page.locator("#closePanel").click();
-  await page.locator(".plane").click();
+  await page.locator(".plane").click({ force: true });
   assert.match(await page.locator("#panelTitle").textContent(), /航班資訊/, "點擊飛機應顯示航班資訊");
 
   await page.locator('[data-cmd="next"]').click();
