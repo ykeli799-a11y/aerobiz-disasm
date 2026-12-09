@@ -38,8 +38,8 @@ jobs:
             .split('\n').filter(Boolean);
           const selected = tracked.filter(file => {
             if (!file.startsWith('modern-port/')) return false;
-            if (/\\.(png|jpe?g|webp|gif|svg|bin|rom|zip|7z|pdf|ttf|otf)$/i.test(file)) return false;
-            return /(^|\/)(README|CMakeLists|MODERNIZATION_PLAN|.*(test|spec).*)|\\.(cpp|cc|cxx|h|hpp|md|json|cmake)$/i.test(file);
+            if (/\.(png|jpe?g|webp|gif|svg|bin|rom|zip|7z|pdf|ttf|otf)$/i.test(file)) return false;
+            return /(^|\/)(README|CMakeLists|MODERNIZATION_PLAN|.*(test|spec).*)|\.(cpp|cc|cxx|h|hpp|md|json|cmake)$/i.test(file);
           }).sort();
 
           const preferred = [
