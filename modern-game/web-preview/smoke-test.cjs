@@ -14,6 +14,16 @@ const assert = require("node:assert/strict");
   await page.screenshot({ path: "artifacts/aerobiz-desktop.png", fullPage: true });
 
   assert.equal(await page.locator(".city").count(), 16, "亞洲地圖應顯示 16 座獨立城市");
+  await page.locator('[data-cmd="city"]').click();
+  assert.match(await page.locator("#panelTitle").textContent(), /亞洲城市一覽/, "城市面板應列出亞洲城市");
+  assert.equal(await page.locator("[data-city-detail]").count(), 16, "城市面板應列出 16 座城市");
+  await page.locator("[data-city-detail=\"Tokyo\"]").click();
+  assert.match(await page.locator("#panelTitle").textContent(), /東京/, "城市資訊應顯示城市名稱");
+  assert.match(await page.locator("#panelBody").textContent(), /空閒停機坪/, "城市資訊應顯示空閒停機坪");
+  await page.locator("#closePanel").click();
+  await page.locator('[data-cmd="airport"]').click();
+  assert.match(await page.locator("#panelTitle").textContent(), /亞洲機場一覽/, "機場面板應可開啟");
+  await page.locator("#closePanel").click();
   await page.locator('.city[data-city="Tokyo"]').click();
   assert.match(await page.locator("#toast").textContent(), /起點/);
   await page.locator('.city[data-city="Taipei"]').click();
