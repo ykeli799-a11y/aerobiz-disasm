@@ -84,7 +84,7 @@
 (function(){
 const citiesEl=document.getElementById("cities"),routesEl=document.getElementById("routes"),statusEl=document.getElementById("statusText");
 const card=document.getElementById("cityCard"),toast=document.getElementById("toast"),modal=document.getElementById("modal");
-let cities=[],routes=[],selected=null,routeStart=null,month=4,year=1955,turn=0,aircraftFrame=0;
+let cities=[],routes=[],selected=null,routeStart=null,routeMode=false,month=4,year=1955,turn=0;
 function xy(c){return {x:c.x*5,y:c.y*5-250};}
 function showToast(s){toast.textContent=s;toast.style.display="block";setTimeout(()=>toast.style.display="none",1900);}
 function monthText(){return (month+ "月 "+year);}
@@ -94,7 +94,7 @@ function render(){
   const p=xy(c),el=document.createElement("button");el.className="city"+(selected===c.city_code?" selected":"")+(routes.some(r=>r.a===c.city_code||r.b===c.city_code)?" has-route":"");
   el.style.left=(p.x/926*100)+"%";el.style.top=(p.y/483*100)+"%";
   el.innerHTML='<span class="dot"></span><span class="number">'+(c.free_gates??"")+'</span>';
-  el.title=c.name;el.setAttribute("aria-label",c.name);el.addEventListener("click",()=>chooseCity(c));citiesEl.appendChild(el);
+  el.title=c.name_zh||c.name;el.setAttribute("aria-label",c.name_zh||c.name);el.addEventListener("click",()=>chooseCity(c));citiesEl.appendChild(el);
  });
  routesEl.innerHTML="";
  routes.forEach((r,i)=>{
@@ -107,8 +107,10 @@ function render(){
  document.getElementById("date").textContent=monthText();
 }
 function chooseCity(c){
- selected=c.city_code;card.style.display="block";
- card.innerHTML="<strong>"+c.name+"</strong><br>空閒停機坪："+c.free_gates+"<br>已開航線："+routes.filter(r=>r.a===c.city_code||r.b===c.city_code).length+"<br><button id='setStart'>設為航線起點</button> <button id='setEnd'>設為航線終點</button>";
+ selected=c.city_code;
+ if(routeMode){if(routeStart===null){routeStart=c.city_code;statusEl.textContent="航線起點："+(c.name_zh||c.name)+"；再點選目的地";showToast("已選起點："+(c.name_zh||c.name));render();return;}finishRoute(c);return;}
+ card.style.display="block";
+ card.innerHTML="<strong>"+(c.name_zh||c.name)+"</strong><br>空閒停機坪：待接原版即時資料<br>已開航線："+routes.filter(r=>r.a===c.city_code||r.b===c.city_code).length+"<br><button id='setStart'>設為航線起點</button> <button id='setEnd'>設為航線終點</button>";
  document.getElementById("setStart").onclick=()=>{routeStart=c.city_code;statusEl.textContent="航線起點："+c.name+"；請選擇目的地";showToast("已選擇起點："+c.name);};
  document.getElementById("setEnd").onclick=()=>finishRoute(c);
  if(routeStart!==null&&routeStart!==c.city_code)statusEl.textContent="起點 "+cities.find(x=>x.city_code===routeStart).name+" → "+c.name+"？";
@@ -126,7 +128,7 @@ function nextTurn(){turn++;month++;if(month>12){month=1;year++;}routes.forEach(r
 document.querySelectorAll(".tool").forEach(b=>b.addEventListener("click",()=>{
  const a=b.dataset.action;
  if(a==="next"){nextTurn();return;}
- if(a==="route"){statusEl.textContent="先選擇航線起點，再選擇目的地";showToast("點選地圖上的城市建立航線");return;}
+ if(a==="route"){routeMode=!routeMode;routeStart=null;statusEl.textContent=routeMode?"航線模式：點選起點城市，再點選目的地":"已離開航線模式";b.classList.toggle("active",routeMode);showToast(routeMode?"航線模式已啟動":"航線模式已關閉");return;}
  if(a==="city"){openModal("亞洲城市一覽","<ul>"+cities.map(c=>"<li>"+c.name+"　空閒停機坪 "+c.free_gates+"</li>").join("")+"</ul>");return;}
  if(a==="aircraft"){openModal("飛機管理","<p>目前示範機隊：1 架飛機</p><p>飛機將沿已建立航線循環移動。</p>");return;}
  if(a==="finance"){openModal("財務管理","<p>目前資金：$121000K</p><p>此階段先完成原版畫面與操作；營運收支公式尚未接入。</p>");return;}
@@ -134,7 +136,7 @@ document.querySelectorAll(".tool").forEach(b=>b.addEventListener("click",()=>{
  openModal(labels[a]||"管理面板","<p>此面板保留原版功能位置，內容將逐步接入已驗證的遊戲資料。</p>");
 }));
 fetch("../assets/asia_cities.json").then(r=>r.json()).then(data=>{
- cities=data.cities.map(c=>Object.assign({},c,{free_gates:6}));render();
+ cities=data.cities.map(c=>Object.assign({},c,{free_gates:null}));render();
 }).catch(()=>{statusEl.textContent="城市資料載入失敗";});
 setInterval(()=>{if(routes.length)render();},100);
 })();
