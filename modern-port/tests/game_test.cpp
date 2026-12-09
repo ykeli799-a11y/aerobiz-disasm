@@ -173,6 +173,10 @@ int main() {
     // Original route-map city coordinates ($05E948), packed X:Y bytes.
     assert(original_map::kCityCount == 89U);
     assert(original_map::kRomTableAddress == 0x05E948U);
+    assert(original_map::city_name(12U) == "Tokyo");
+    assert(original_map::city_name(63U) == "Taipei");
+    assert(original_map::city_name(89U).empty());
+    assert(original_map::kAsiaCityCodes.size() == 25U);
     assert(original_map::city_route_position(0U)->x == 0x21U);
     assert(original_map::city_route_position(0U)->y == 0x30U);
     assert(original_map::city_route_position(88U)->x == 0xD1U);
