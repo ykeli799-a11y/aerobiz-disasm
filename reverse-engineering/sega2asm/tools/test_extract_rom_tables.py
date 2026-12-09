@@ -1,4 +1,5 @@
 import struct
+import json
 import unittest
 from pathlib import Path
 import sys
@@ -20,6 +21,16 @@ class RomTableTests(unittest.TestCase):
     def test_map_graphics_pointers(self):
         actual = [int(item["rom_offset"], 16) for item in self.data["map_graphics_pointer_table"]["entries"]]
         self.assertEqual(actual, [0x0B1CAA, 0x0B22C8, 0x0B432C, 0x0B5A22, 0x0B64F0])
+
+    def test_checked_in_map_asset_manifest(self):
+        manifest_path = Path(__file__).parent.parent / "extracted" / "asia_map_asset_manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        assets = manifest["assets"]
+        self.assertEqual([asset["rom_offset"] for asset in assets[:4]],
+                         ["0x0B1CAA", "0x0B22C8", "0x0B432C", "0x0B5A22"])
+        self.assertEqual([asset["decoded_bytes_expected_by_upload"] for asset in assets[:4]],
+                         [32, 23552, 16384, 9216])
+        self.assertIsNone(assets[4]["decoded_bytes_expected_by_upload"])
 
     def test_city_record_pointer_count_and_bounds(self):
         entries = self.data["city_record_pointer_table"]["entries"]
