@@ -67,8 +67,8 @@ int main() {
     revenue_inputs.route_records[0].set_destination_index(7U);
     revenue_inputs.route_records[0].set_parameter_03(255U);
     revenue_inputs.route_records[0].bytes[2] = 0x00U; // category 0
-    revenue_inputs.lookup_records[0].bytes[0] = 255U; // mode 1: $FFA6B9
-    revenue_inputs.lookup_records[0].bytes[8] = 255U; // mode 0: $FFA6C1
+    revenue_inputs.lookup_records[0].bytes[1] = 255U; // mode 1: $FFA6B9 = record +1
+    revenue_inputs.lookup_records[0].bytes[9] = 255U; // mode 0: $FFA6C1 = record +9
     assert(calculate_calc_revenue_mode01(
         revenue_inputs, CalcRevenueRouteMode::Mode0).value() == 4U);
     assert(calculate_calc_revenue_mode01(
