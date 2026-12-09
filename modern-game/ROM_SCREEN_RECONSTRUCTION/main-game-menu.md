@@ -193,3 +193,28 @@ The Work RAM dump SHA-256 is
 `e95cbaa8346934d336fb5eed7e621dcd0c3ab657b6495a59e5e3e6cf228803e3`.
 These values are evidence for the exact captured frame, not assumed constants
 for every gameplay state. The renderer must read them from each VDP dump.
+
+## Verified gameplay input overlays (same saved main-game state)
+
+A controlled input experiment was run from the saved state immediately after
+the opening route prompt was dismissed. Each test started from the same state,
+held one button for 60 frames, then captured the resulting screen. These
+results are confirmed on the verified Traditional Chinese ROM:
+
+- **A (60 frames):** opens a small black information panel at the lower left
+  identifying the currently selected home-base city, `巴黎`.
+- **C (60 frames):** opens the advisor overlay:
+  `從巴黎開闢新航線，請選到達城市。`
+  with the advisor portrait on the right.
+- **B (60 frames):** switches from the Europe regional view to the world-map
+  overview, retaining the Paris marker and company/capital footer.
+- **Up/Down/Left/Right (60 frames each):** no visible change from this exact
+  state; do not assume these are map-pan controls here. They may be context
+  dependent or require entering a selection mode first.
+- **Start (60 frames):** returns to the game's intro/logo sequence in this
+  test, so it is not the main-screen confirmation key.
+
+Screenshots are preserved locally as `long-a.png`, `long-c.png`, and
+`long-b.png`; they were not committed because they contain direct ROM-derived
+graphics. These findings clarify that the advisor prompt and city information
+panel are separate overlays, while B changes the map scope.
