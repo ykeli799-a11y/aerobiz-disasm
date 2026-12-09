@@ -1,66 +1,104 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>航空產業2｜亞洲航線原型</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>航空產業2｜亞洲版現代重製</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#080b18;color:#fff;font-family:Arial,"Noto Sans TC",sans-serif}
-body{display:grid;place-items:center;overflow:hidden}
-#game{position:relative;width:min(100vw,130.6vh);height:min(100vh,76.55vw);aspect-ratio:926/709;background:#101a5b;overflow:hidden;box-shadow:0 0 24px #000}
-#base{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;image-rendering:pixelated;user-select:none;-webkit-user-drag:none}
-#overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.hit{pointer-events:all;cursor:pointer;fill:transparent;stroke:transparent;stroke-width:2}
-.hit:hover{stroke:#fff4a5;fill:#fff2a51c}
-.route{fill:none;stroke:#ffef78;stroke-width:3;stroke-dasharray:8 5;filter:drop-shadow(1px 1px 1px #001)}
-.routeGlow{fill:none;stroke:#fff;stroke-width:1;opacity:.8}
-.plane{font-size:19px;filter:drop-shadow(1px 1px 1px #000)}
-.cursor{position:absolute;width:19px;height:25px;left:0;top:0;pointer-events:none;z-index:8;display:none;filter:drop-shadow(1px 1px 1px #000)}
-.cursor:before{content:"";position:absolute;left:2px;top:1px;width:0;height:0;border-left:2px solid transparent;border-right:10px solid transparent;border-bottom:20px solid white;transform:rotate(-25deg)}
-#toast{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);background:#17135ddd;border:2px solid #fff1a1;padding:8px 14px;font-size:clamp(11px,1.4vw,17px);display:none;white-space:nowrap;z-index:9}
-#help{position:absolute;left:1%;top:1%;background:#0009;padding:4px 7px;font-size:clamp(9px,1vw,12px);pointer-events:none}
-#turn{position:absolute;left:90%;top:84%;width:8%;height:8%;cursor:pointer;border:0;background:transparent}
-#routeCmd{position:absolute;left:70%;top:75%;width:10%;height:8%;cursor:pointer;border:0;background:transparent}
-#turn:hover,#routeCmd:hover{outline:2px solid #fff5a8;background:#fff2a522}
-@media(max-aspect-ratio:926/709){#game{width:100vw;height:auto}}
-</style>
-</head>
-<body>
-<div id="game">
-<img id="base" src="assets/asia-map-base.jpg" alt="航空產業2亞洲版原始遊戲畫面">
-<svg id="overlay" viewBox="0 0 926 709" preserveAspectRatio="none" aria-label="城市與航線互動圖層">
-<g id="routes"></g><g id="planes"></g><g id="targets">
-<!-- hit zones sit on top of original city symbols; original labels and free-apron counts remain untouched -->
-<circle class="hit" data-city="Beijing" cx="283" cy="101" r="15"/><circle class="hit" data-city="Seoul" cx="426" cy="113" r="15"/>
-<circle class="hit" data-city="Tokyo" cx="593" cy="152" r="15"/><circle class="hit" data-city="Sapporo" cx="608" cy="73" r="15"/>
-<circle class="hit" data-city="Osaka" cx="533" cy="156" r="15"/><circle class="hit" data-city="Taipei" cx="465" cy="161" r="15"/>
-<circle class="hit" data-city="Shanghai" cx="347" cy="183" r="15"/><circle class="hit" data-city="Hong Kong" cx="339" cy="327" r="15"/>
-<circle class="hit" data-city="Manila" cx="382" cy="359" r="15"/><circle class="hit" data-city="Bangkok" cx="188" cy="418" r="15"/>
-<circle class="hit" data-city="Singapore" cx="144" cy="397" r="15"/><circle class="hit" data-city="Jakarta" cx="139" cy="296" r="15"/>
-<circle class="hit" data-city="Honolulu" cx="781" cy="215" r="15"/><circle class="hit" data-city="Pacific" cx="723" cy="265" r="15"/>
-<circle class="hit" data-city="Guangzhou" cx="303" cy="266" r="15"/><circle class="hit" data-city="Chengdu" cx="139" cy="296" r="15"/>
-</g></svg>
-<div id="help">滑鼠游標操作｜點選城市設定起點，再點目的地</div><button id="routeCmd" title="開設航線" aria-label="開設航線"></button><button id="turn" title="下一回" aria-label="下一回"></button><div id="cursor" class="cursor"></div><div id="toast"></div>
-</div>
+:root{color-scheme:dark;--gold:#e6c66a;--ink:#111a2c;--panel:#202c43;--line:#66758d;--cyan:#75d6e8}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#080e1a;color:#f4f0dc;font-family:Arial,"Noto Sans TC",sans-serif}
+body{display:grid;place-items:center;overflow:auto}
+#game{width:min(100vw,130.6vh);aspect-ratio:926/709;min-width:320px;position:relative;background:#15233a;border:3px solid #5c6372;box-shadow:0 10px 40px #000b;display:grid;grid-template-rows:1fr 154px;overflow:hidden}
+#map-wrap{position:relative;min-height:0;background:#152a43;border-bottom:4px ridge #a49a7b}
+#map{width:100%;height:100%;display:block}
+.sea{fill:#173451}.land{fill:#b4ad8d;stroke:#d5c9a0;stroke-width:1.4}.coast{fill:none;stroke:#e4d7ad;stroke-width:2}
+.gridline{stroke:#7aa0ae;stroke-width:.5;opacity:.18}
+.city{cursor:pointer}.city circle{fill:#f4d36c;stroke:#202b38;stroke-width:2}.city .halo{fill:none;stroke:#f9e7a2;stroke-width:1.5;opacity:0}.city.selected .halo{opacity:1;stroke-width:3}.city text{font: bold 12px Arial,"Noto Sans TC";fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#142236;stroke-width:3px;stroke-linejoin:round}.city .aprons{font:10px Arial;fill:#ffdf7b;stroke:#142236;stroke-width:2px}
+.city:hover circle{fill:#fff2ad}.route{fill:none;stroke:#f5d36c;stroke-width:2.5;stroke-dasharray:7 5;filter:drop-shadow(0 1px 2px #000)}.route-label{font:10px Arial;fill:#fff}.plane{font-size:20px;filter:drop-shadow(0 1px 2px #000)}
+#map-title{position:absolute;top:8px;left:10px;font-size:12px;color:#d9d5bd;text-shadow:0 1px 3px #000;pointer-events:none}
+#bottom{display:grid;grid-template-rows:1fr 42px;background:linear-gradient(#39445a,#1b273a);min-height:0}
+#commands{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(2,1fr);gap:3px;padding:5px}
+.cmd{border:1px solid #89909a;border-radius:3px;background:linear-gradient(#52617a,#29364d);color:#f7e7b6;font-size:clamp(9px,1.1vw,13px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;min-width:0}
+.cmd .ico{font-size:clamp(17px,2.3vw,25px);line-height:1}.cmd:active,.cmd.active{background:linear-gradient(#9c8750,#5d4d2c);outline:1px solid #ffe69b}
+#status{display:flex;align-items:center;gap:12px;padding:0 10px;border-top:2px ridge #89909a;background:#111c2d;font-size:clamp(9px,1vw,12px);white-space:nowrap;overflow:hidden}
+#status strong{color:#f3d77f}#status .spacer{flex:1}
+#toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);padding:9px 14px;background:#101a2bee;border:2px solid var(--gold);box-shadow:0 3px 14px #0009;z-index:5;display:none;font-size:13px;max-width:85%;text-align:center}
+#panel{position:absolute;inset:8% 12%;z-index:6;background:#17243a;border:3px ridge #c0ad77;box-shadow:0 8px 28px #000c;padding:14px;display:none;overflow:auto}
+#panel h2{font-size:17px;margin:0 0 10px;color:#f1d47c}#panel p{font-size:13px;line-height:1.55}#panel .close{float:right;background:#6d3c38;color:#fff;border:1px solid #d5b6a0;padding:5px 10px}
+#panel .item{padding:8px;margin:5px 0;background:#2a3951;border:1px solid #61708a;font-size:13px}
+#panel button.action{background:#665735;border:1px solid #e4cc83;color:#fff1c2;padding:7px 12px;margin:4px;cursor:pointer}
+@media(max-width:560px){#game{width:100vw;height:100dvh;aspect-ratio:auto;grid-template-rows:minmax(0,1fr) 180px}#commands{gap:2px;padding:3px}.cmd{font-size:9px}#status{gap:6px;padding:0 5px}}
+</style></head>
+<body><main id="game">
+<section id="map-wrap"><div id="map-title">亞洲航線圖　｜　選擇城市以查看機場</div>
+<svg id="map" viewBox="0 0 926 555" role="img" aria-label="可操作的亞洲地圖">
+<defs><pattern id="seaGrid" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M46 0H0V46" class="gridline" fill="none"/></pattern></defs>
+<rect width="926" height="555" class="sea"/><rect width="926" height="555" fill="url(#seaGrid)"/>
+<!-- Simplified vector land masses: independent map artwork, not a screenshot layer -->
+<g class="land">
+<path d="M0 0H926V20L890 30 864 52 836 57 820 80 794 86 774 112 751 117 736 146 710 153 698 177 672 184 654 205 626 210 604 235 582 231 565 249 541 245 526 266 499 270 480 290 451 292 433 313 407 315 386 338 359 337 343 359 316 361 296 384 267 383 251 403 224 405 209 427 182 428 168 448 142 445 126 462 102 454 88 475 64 468 50 486 28 477 0 489Z"/>
+<path d="M0 0H250L236 22 208 31 193 50 167 58 145 78 116 82 98 105 74 111 58 135 33 141 20 166 0 171Z"/>
+<path d="M0 0H926V555H0Z" fill="none" stroke="none"/>
+<path d="M435 0l20 15 7 26-12 21-18-8-8-24zM484 62l23 6 15 21-8 19-20-8-18-20zM530 125l24 5 18 20-10 17-26-5-13-18zM594 181l28 4 13 20-12 17-25-4-13-17zM662 250l28 6 12 20-15 15-27-8-8-18zM724 330l24 7 8 20-17 15-24-8-5-17zM787 392l22 4 11 18-14 15-22-7-6-17z" />
+</g>
+<g class="coast"><path d="M0 489Q160 435 260 385T500 270T926 20"/></g>
+<g id="routes"></g><g id="planes"></g><g id="cities"></g>
+</svg><div id="toast"></div></section>
+<section id="bottom"><div id="commands">
+<button class="cmd" data-cmd="route"><span class="ico">✈</span>開設航線</button>
+<button class="cmd" data-cmd="fleet"><span class="ico">🛩</span>機隊</button>
+<button class="cmd" data-cmd="city"><span class="ico">🏙</span>城市</button>
+<button class="cmd" data-cmd="airport"><span class="ico">▤</span>機場</button>
+<button class="cmd" data-cmd="market"><span class="ico">▥</span>市場</button>
+<button class="cmd" data-cmd="finance"><span class="ico">＄</span>財務</button>
+<button class="cmd" data-cmd="company"><span class="ico">▣</span>公司</button>
+<button class="cmd" data-cmd="world"><span class="ico">🌐</span>世界</button>
+<button class="cmd" data-cmd="map"><span class="ico">⌖</span>地圖</button>
+<button class="cmd" data-cmd="info"><span class="ico">ⓘ</span>資訊</button>
+<button class="cmd" data-cmd="save"><span class="ico">▣</span>儲存</button>
+<button class="cmd" data-cmd="load"><span class="ico">↥</span>讀取</button>
+<button class="cmd" data-cmd="options"><span class="ico">⚙</span>設定</button>
+<button class="cmd" data-cmd="help"><span class="ico">?</span>說明</button>
+<button class="cmd" data-cmd="end"><span class="ico">⌛</span>結束回合</button>
+<button class="cmd" data-cmd="next"><span class="ico">▶</span>下一回</button>
+</div><div id="status"><span>日期 <strong id="date">1955年 第一季</strong></span><span>航線 <strong id="routeCount">0</strong></span><span>飛機 <strong id="planeCount">0</strong></span><span class="spacer"></span><span id="selection">尚未選擇城市</span></div></section>
+<div id="panel"><button class="close" id="closePanel">關閉 ✕</button><h2 id="panelTitle">面板</h2><div id="panelBody"></div></div>
+</main>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const names={Beijing:"北京",Seoul:"首爾",Tokyo:"東京",Sapporo:"札幌",Osaka:"大阪",Taipei:"台北",Shanghai:"上海","Hong Kong":"香港",Manila:"馬尼拉",Bangkok:"曼谷",Singapore:"新加坡",Jakarta:"雅加達",Honolulu:"檀香山",Pacific:"太平洋島嶼",Guangzhou:"廣州",Chengdu:"成都"};
-const pos={Beijing:[283,101],Seoul:[426,113],Tokyo:[593,152],Sapporo:[608,73],Osaka:[533,156],Taipei:[465,161],Shanghai:[347,183],"Hong Kong":[339,327],Manila:[382,359],Bangkok:[188,418],Singapore:[144,397],Jakarta:[139,296],Honolulu:[781,215],Pacific:[723,265],Guangzhou:[303,266],Chengdu:[139,296]};
-let start=null,selected=null,routes=[],quarter=1,year=1955,flightStep=0,routeMode=false;
-function notify(t){$("toast").textContent=t;$("toast").style.display="block";clearTimeout(notify.timer);notify.timer=setTimeout(()=>$("toast").style.display="none",1900)}
-function xy(id){return pos[id]}
-function draw(){
- const pathFor=r=>{const a=xy(r.a),b=xy(r.b);return "M"+a[0]+" "+a[1]+" Q"+((a[0]+b[0])/2)+" "+(Math.min(a[1],b[1])-35)+" "+b[0]+" "+b[1]};
- $("routes").innerHTML=routes.map(r=>'<path class="route" d="'+pathFor(r)+'"/>').join("");
- $("planes").innerHTML=routes.map(r=>'<text class="plane">✈<animateMotion dur="8s" repeatCount="indefinite" path="'+pathFor(r)+'"/></text>').join("");
-}
-function choose(id){selected=id;if(!start){start=id;notify("起點："+names[id]+"。請選擇目的地");return}if(id===start){start=null;notify("已取消起點");return}if(routes.some(r=>(r.a===start&&r.b===id)||(r.a===id&&r.b===start))){notify("這條航線已經存在");return}pending=id;notify(names[start]+" → "+names[id]+"。請點下方開航線指令")}
-let pending=null;
-document.querySelectorAll(".hit").forEach(el=>el.addEventListener("click",()=>choose(el.dataset.city)));
-$("routeCmd").addEventListener("click",()=>{if(!start||!pending){notify("請先用游標選擇起點和目的地");return}routes.push({a:start,b:pending});notify("航線已開設："+names[start]+"－"+names[pending]);start=null;pending=null;draw()});
-$("turn").addEventListener("click",()=>{quarter++;if(quarter>4){quarter=1;year++}flightStep++;draw();notify("下一回："+year+"年"+["","一","二","三","四"][quarter]+"季")});
-$("game").addEventListener("mousemove",e=>{const r=$("game").getBoundingClientRect(),c=$("cursor");c.style.display="block";c.style.left=(e.clientX-r.left)+"px";c.style.top=(e.clientY-r.top)+"px"});
-$("game").addEventListener("mouseleave",()=>$("cursor").style.display="none");
-</script>
-</body></html>
+const cities=[
+{id:"Tokyo",name:"東京",x:704,y:164,aprons:4},{id:"Osaka",name:"大阪",x:661,y:190,aprons:3},{id:"Sapporo",name:"札幌",x:728,y:108,aprons:2},
+{id:"Seoul",name:"首爾",x:592,y:180,aprons:3},{id:"Beijing",name:"北京",x:480,y:166,aprons:4},{id:"Shanghai",name:"上海",x:526,y:240,aprons:3},
+{id:"Taipei",name:"台北",x:590,y:283,aprons:3},{id:"HongKong",name:"香港",x:493,y:342,aprons:3},{id:"Guangzhou",name:"廣州",x:466,y:326,aprons:2},
+{id:"Manila",name:"馬尼拉",x:631,y:386,aprons:2},{id:"Bangkok",name:"曼谷",x:371,y:393,aprons:3},{id:"Singapore",name:"新加坡",x:390,y:468,aprons:2},
+{id:"Jakarta",name:"雅加達",x:468,y:493,aprons:2},{id:"Delhi",name:"德里",x:226,y:287,aprons:3},{id:"Bombay",name:"孟買",x:190,y:352,aprons:2},
+{id:"Honolulu",name:"檀香山",x:872,y:300,aprons:2}
+];
+let state={year:1955,quarter:1,from:null,to:null,routes:[],selected:null,turn:0};
+let toastTimer=0;
+function toast(s){const t=$("toast");t.textContent=s;t.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",1800)}
+function point(id){return cities.find(c=>c.id===id)}
+function renderCities(){ $("cities").innerHTML=cities.map(c=>'<g class="city" data-city="'+c.id+'" transform="translate('+c.x+' '+c.y+')"><circle class="halo" r="15"/><circle r="5"/><text y="-11">'+c.name+'</text><text class="aprons" y="19">('+c.aprons+')</text></g>').join("");document.querySelectorAll(".city").forEach(el=>el.addEventListener("click",()=>selectCity(el.dataset.city)))}
+function curve(a,b){const p=point(a),q=point(b),cx=(p.x+q.x)/2,cy=Math.min(p.y,q.y)-Math.max(28,Math.abs(p.x-q.x)*.08);return 'M'+p.x+' '+p.y+' Q'+cx+' '+cy+' '+q.x+' '+q.y}
+function renderRoutes(){ $("routes").innerHTML=state.routes.map((r,i)=>'<path class="route" id="route'+i+'" d="'+curve(r.from,r.to)+'"/>').join("");$("planes").innerHTML=state.routes.map((r,i)=>'<text class="plane">✈<animateMotion dur="'+(7+i%3*2)+'s" repeatCount="indefinite" rotate="auto" path="'+curve(r.from,r.to)+'"/></text>').join("");$("routeCount").textContent=state.routes.length;$("planeCount").textContent=state.routes.length}
+function selectCity(id){const c=point(id);state.selected=id;document.querySelectorAll(".city").forEach(e=>e.classList.toggle("selected",e.dataset.city===id));$("selection").textContent=c.name+"｜空閒停機坪 "+c.aprons;
+if(!state.from){state.from=id;toast("起點："+c.name+"。請選擇目的地");return}
+if(!state.to&&id!==state.from){state.to=id;toast("航線："+point(state.from).name+" → "+c.name+"。按「開設航線」確認");return}
+if(id===state.from){state.from=null;state.to=null;toast("已取消選擇");return}
+openPanel("城市｜"+c.name,'<div class="item">城市：'+c.name+'</div><div class="item">空閒停機坪：'+c.aprons+'</div><div class="item">航線數：'+state.routes.filter(r=>r.from===id||r.to===id).length+'</div><p>城市資料為本原型的獨立遊戲物件，可在後續版本擴充機場與市場管理。</p>')}
+function openPanel(title,html){$("panelTitle").textContent=title;$("panelBody").innerHTML=html;$("panel").style.display="block"}
+function closePanel(){$("panel").style.display="none"}
+function createRoute(){if(!state.from||!state.to){toast("請先選擇起點城市，再選擇目的地城市");return}if(state.routes.some(r=>(r.from===state.from&&r.to===state.to)||(r.from===state.to&&r.to===state.from))){toast("這條航線已存在");return}state.routes.push({from:state.from,to:state.to,progress:0});toast("已建立："+point(state.from).name+"－"+point(state.to).name);state.from=null;state.to=null;renderRoutes();$("selection").textContent="航線已建立"}
+function nextTurn(){state.quarter++;if(state.quarter>4){state.quarter=1;state.year++}state.turn++;state.routes.forEach(r=>r.progress=(r.progress+0.25)%1);$("date").textContent=state.year+"年 "+["","第一季","第二季","第三季","第四季"][state.quarter];renderRoutes();toast("回合推進完成")}
+function command(cmd){document.querySelectorAll(".cmd").forEach(b=>b.classList.toggle("active",b.dataset.cmd===cmd));
+const panels={fleet:["機隊管理","<div class='item'>目前營運飛機："+state.routes.length+" 架（原型資料）</div><p>此面板預留購買、配置與調度飛機功能。</p>"],city:["城市管理","<div class='item'>亞洲城市："+cities.length+" 座</div><p>點擊地圖城市可查看該城市資訊。</p>"],airport:["機場管理","<p>各城市的空閒停機坪數量已作為獨立資料顯示。</p>"],market:["市場分析","<p>後續加入各城市需求、競爭與航線收益。</p>"],finance:["財務","<p>後續加入資金、營運成本與收益。</p>"],company:["公司管理","<p>公司設定與經營資訊面板。</p>"],world:["世界地圖","<p>目前顯示亞洲區域；其他區域可由世界地圖切換。</p>"],map:["地圖","<p>城市、航線與飛機均為獨立 SVG 遊戲物件。</p>"],info:["遊戲資訊","<p>航空產業2 亞洲版現代重製原型。</p>"],options:["設定","<p>目前支援滑鼠與觸控點選。</p>"],help:["操作說明","<p>1. 點城市選起點。2. 點另一城市選目的地。3. 按開設航線。4. 按下一回推進時間。飛機會沿航線持續飛行。</p>"]};
+if(cmd==="route"){createRoute();return}if(cmd==="next"||cmd==="end"){nextTurn();return}
+if(cmd==="save"){localStorage.setItem("aerobiz-save",JSON.stringify(state));toast("遊戲進度已儲存於本機");return}
+if(cmd==="load"){const raw=localStorage.getItem("aerobiz-save");if(!raw){toast("沒有可讀取的存檔");return}try{state=JSON.parse(raw);renderCities();renderRoutes();syncDate();toast("存檔讀取完成")}catch(e){toast("存檔格式錯誤")}return}
+if(cmd==="world"||cmd==="map"){openPanel(panels[cmd][0],panels[cmd][1]);return}
+if(panels[cmd])openPanel(panels[cmd][0],panels[cmd][1]);else toast("此指令尚未啟用")}
+function syncDate(){$("date").textContent=state.year+"年 "+["","第一季","第二季","第三季","第四季"][state.quarter];$("routeCount").textContent=state.routes.length}
+document.querySelectorAll(".cmd").forEach(b=>b.addEventListener("click",()=>command(b.dataset.cmd)));
+$("closePanel").addEventListener("click",closePanel);
+renderCities();renderRoutes();syncDate();
+</script></body></html>
