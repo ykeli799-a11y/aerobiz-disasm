@@ -120,14 +120,23 @@ jobs:
               "title-screen-7200.png",
               "new-game-menu-7800.png",
               "after-new-game-confirm-9000.png",
-              "after-new-game-confirm-10200.png",
-              "after-new-game-confirm-12000.png",
-              "after-new-game-confirm-15000.png",
+              "after-scenario-confirm-10200.png",
+              "after-next-confirm-11400.png",
+              "after-next-confirm-13800.png",
+              "after-next-confirm-21000.png",
+              "after-next-confirm-33000.png",
           ]
           for name in names:
               with Image.open(root / name) as image:
                   assert image.size == (256, 224), (name, image.size)
-          for name in ["vdp-new-game-menu-7800.bin", "vdp-after-new-game-9000.bin"]:
+          for name in [
+              "vdp-new-game-menu-7800.bin",
+              "vdp-after-new-game-9000.bin",
+              "vdp-after-scenario-confirm-10200.bin",
+              "vdp-after-next-confirm-15000.bin",
+              "vdp-after-next-confirm-21000.bin",
+              "vdp-after-next-confirm-33000.bin",
+          ]:
               assert (root / name).stat().st_size == 65776, name
           menu = json.loads((root / "menu-render-comparison.json").read_text())
           assert menu.get("changed_pixel_count") == 0, menu
@@ -136,7 +145,7 @@ jobs:
           cpp_menu = json.loads((root / "cpp-menu-comparison.json").read_text())
           assert cpp_menu.get("changed_pixel_count") == 0, cpp_menu
           assert cpp_menu.get("similar_pixel_ratio") == 1.0, cpp_menu
-          print("Validated 6 native screenshots, 2 VDP dumps, tile/palette sheets, Python reconstruction, and C++ pixel-exact title menu.")
+          print("Validated 8 native screenshots including playable map screens, 6 VDP dumps, tile/palette sheets, Python reconstruction, and C++ pixel-exact menu.")
           print("Scenario screen renderer comparison:", json.dumps(scenario, ensure_ascii=False))
           print(json.dumps(result, ensure_ascii=False, indent=2))
           PY
