@@ -1,0 +1,59 @@
+{
+  "source": "verified local Traditional Chinese Aerobiz Supersonic ROM",
+  "rom_size_bytes": 1048576,
+  "map_loader_rom_range": "0x03C1B8-0x03C69C",
+  "decompressor_entry": "0x003FEC",
+  "decompressor_bit_reader": "0x003F72",
+  "staging_buffer": "0x00FF1804",
+  "vram_upload_function": "0x004668",
+  "tile_bytes": 32,
+  "assets": [
+    {
+      "pointer_table_index": 0,
+      "pointer_table_offset": "0x0B753C",
+      "rom_offset": "0x0B1CAA",
+      "decoded_tile_count_expected_by_upload": 1,
+      "decoded_bytes_expected_by_upload": 32,
+      "vram_tile_destination": "0x00BF",
+      "usage": "initial map tile"
+    },
+    {
+      "pointer_table_index": 1,
+      "pointer_table_offset": "0x0B7540",
+      "rom_offset": "0x0B22C8",
+      "decoded_tile_count_expected_by_upload": 736,
+      "decoded_bytes_expected_by_upload": 23552,
+      "vram_tile_destination": "0x00C0",
+      "usage": "route/map tile bank"
+    },
+    {
+      "pointer_table_index": 2,
+      "pointer_table_offset": "0x0B7544",
+      "rom_offset": "0x0B432C",
+      "decoded_tile_count_expected_by_upload": 512,
+      "decoded_bytes_expected_by_upload": 16384,
+      "vram_tile_destination": "0x0400",
+      "usage": "city tile bank"
+    },
+    {
+      "pointer_table_index": 3,
+      "pointer_table_offset": "0x0B7548",
+      "rom_offset": "0x0B5A22",
+      "decoded_tile_count_expected_by_upload": 288,
+      "decoded_bytes_expected_by_upload": 9216,
+      "vram_tile_destination": "0x0400",
+      "usage": "second map/world overview tile bank"
+    },
+    {
+      "pointer_table_index": 4,
+      "pointer_table_offset": "0x0B754C",
+      "rom_offset": "0x0B64F0",
+      "decoded_tile_count_expected_by_upload": null,
+      "decoded_bytes_expected_by_upload": null,
+      "usage": "pointer confirmed; use in map loader not yet located"
+    }
+  ],
+  "overlay_rom_offsets": ["0x07486E", "0x074AEE", "0x07586E", "0x07596E", "0x075A6E"],
+  "palette_strip_rom_offsets": ["0x076F16", "0x076F36", "0x076F96", "0x076F76", "0x076F56"],
+  "status": "ROM offsets and upload counts are verified from disassembly; compressed streams have not yet been decoded or visually validated."
+}
