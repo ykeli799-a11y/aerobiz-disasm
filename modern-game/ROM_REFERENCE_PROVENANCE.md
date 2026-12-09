@@ -54,3 +54,50 @@ still needs to be captured from this verified ROM.
 The emulator binary was built on Ubuntu 24.04 to remain runnable in the
 current Debian 13 container (glibc 2.41); the earlier Ubuntu-latest binary
 required glibc 2.43 and could not run here.
+
+## Continued direct capture from the verified ROM — player and region setup
+
+The verified ROM was materialized again from the user's Library on 2026-12-09.
+Its SHA-256 was rechecked and remains exactly
+`93d5cd2cc68bb9030470977eb6540aa84b1d948a7a66453e66b0cae14f20a819`.
+The same PlumSG v1.2.0 headless binary was downloaded from successful Actions
+run `48196763966` and used locally; the ROM itself was not uploaded to GitHub.
+
+Additional screens captured directly from that verified ROM:
+
+- Player-count selection: the difficulty menu advances after holding Down
+  long enough to register the selection, then confirming with C.
+- Region selection: confirming the default one-player selection with C opens
+  the world overview and region label (Europe is the current default).
+- Europe city-selection map: confirming the region with C zooms into the
+  European city map with the original city markers and the localized dialogue
+  panel.
+
+The confirmed transition sequence, expressed as actions from each saved menu
+state, is:
+1. Difficulty menu: Down (held; short 4-frame taps were not sufficient in the
+   earlier tests), then C.
+2. Player-count menu: C (default one-player selection).
+3. Region menu: C (default Europe selection).
+4. Europe city-selection map appears.
+
+The native 256x224 captures are preserved locally as
+`down60-c.png`, `after-player-count.png`, and
+`after-region-confirm.png`; a three-screen contact sheet was generated for
+review. This is **not yet** the first stable gameplay HUD/map screen. The next
+unresolved step is selecting/confirming a home-base city and capturing the
+actual in-game map with the player information panel.
+
+Do not infer that an unchanged city map means a city was selected. The city
+cursor/selection input and transition into the first gameplay screen remain
+unverified.
+
+## Workflow provenance warning
+
+The GitHub Actions workflow `.github/workflows/rom-screen-reference.yml`
+still checks out `traditional-chinese-localization` and runs `make all`.
+That build is not the user's verified ROM (as proven by the hash mismatch
+above). Its screenshots must remain labelled provisional and must not be
+described as direct captures of the verified Chinese ROM. The verified ROM is
+kept in the user's private Library and is only used for local reference capture;
+it must not be committed or uploaded as a public workflow artifact.
