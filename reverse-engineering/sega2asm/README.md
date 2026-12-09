@@ -28,3 +28,24 @@ python3 -m unittest reverse-engineering/sega2asm/tools/test_extract_rom_tables.p
 ```
 
 The extractor emits the ROM SHA-256, table offsets, pointers and short byte prefixes. It deliberately does not invent compressed lengths or claim graphics have been decoded.
+
+
+## Verified map-loader call path (Traditional Chinese ROM)
+
+The local ROM was independently disassembled over `$03C1B8-$03C69C`. This is the map-loading routine itself, not an inferred USA-ROM address. It calls the game decompressor at `$003FEC`, which uses the bit-reader helper at `$003F72`, and stages output at `$FF1804`. The decoded tiles are uploaded by the routine at `$004668`.
+
+The loader gives the expected decoded output sizes through its tile-upload counts (one tile = 32 bytes):
+- pointer 1 `$0B1CAA`: 1 tile / 32 bytes, VRAM tile `$00BF`.
+- pointer 2 `$0B22C8`: `$2E0` tiles / 23,552 bytes, VRAM base `$00C0`.
+- pointer 3 `$0B432C`: `$200` tiles / 16,384 bytes, VRAM base `$0400`.
+- pointer 4 `$0B5A22`: `$120` tiles / 9,216 bytes, VRAM base `$0400`.
+- pointer 5 `$0B64F0`: pointer verified; this map-loading routine does not reference it in the observed sequence, so its use remains unresolved.
+
+The same routine references map overlay data at `$07486E`, `$074AEE`, `$07586E`, `$07596E`, `$075A6E`, and palette strips at `$076F16`, `$076F36`, `$076F96`, `$076F76`, `$076F56`.
+
+Artifacts:
+- `extracted/asia_map_loader_verified.asm`: verified loader excerpt.
+- `extracted/asia_map_asset_manifest.json`: pointer, upload-size and overlay/palette manifest.
+- `extracted/asia_map_graphics_pointers.asm`: five pointer values.
+
+The output sizes above are upload expectations from the loader, not proof that the compressed streams have already been decoded. The decompressor still needs an exact implementation and byte-for-byte validation.
