@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <string_view>
 
 namespace aerobiz::original_map {
 
@@ -18,6 +19,108 @@ struct MapPoint {
 
 inline constexpr std::size_t kCityCount = 89;
 inline constexpr std::uint32_t kRomTableAddress = 0x05E948U;
+inline constexpr std::array<std::string_view, kCityCount> kCityNames{{
+    "London",
+    "Paris",
+    "Frankfurt",
+    "Amsterdam",
+    "Rome",
+    "Berlin",
+    "Moscow",
+    "Cairo",
+    "Tunis",
+    "Tehran",
+    "Baghdad",
+    "New Delhi",
+    "Tokyo",
+    "Beijing",
+    "Seoul",
+    "Hong Kong",
+    "Singapore",
+    "Bangkok",
+    "Manila",
+    "Sydney",
+    "Perth",
+    "Auckland",
+    "Washington",
+    "New York",
+    "Chicago",
+    "Los Angeles",
+    "Dallas",
+    "Atlanta",
+    "Vancouver",
+    "Mexico City",
+    "Sao Paulo",
+    "Havana",
+    "Manchester",
+    "Nice",
+    "Munich",
+    "Brussels",
+    "Milan",
+    "Copenhagen",
+    "Athens",
+    "Zurich",
+    "Madrid",
+    "Barcelona",
+    "Helsinki",
+    "Stockholm",
+    "Oslo",
+    "Vienna",
+    "Rostov",
+    "Kiev",
+    "Minsk",
+    "Algiers",
+    "Lagos",
+    "Nairobi",
+    "Addis Ababa",
+    "Tripoli",
+    "Islamabad",
+    "Karachi",
+    "Calcutta",
+    "Bombay",
+    "Tashkent",
+    "Osaka",
+    "Sapporo",
+    "Fukuoka",
+    "Shanghai",
+    "Taipei",
+    "Kuala Lumpur",
+    "Cebu",
+    "Guam",
+    "Saipan",
+    "Khabarovsk",
+    "Brisbane",
+    "Melbourne",
+    "Adelaide",
+    "Nandi",
+    "Noumea",
+    "Papeete",
+    "San Francisco",
+    "Seattle",
+    "Denver",
+    "Phoenix",
+    "Philadelphia",
+    "Houston",
+    "Miami",
+    "Toronto",
+    "Honolulu",
+    "Rio de Janeiro",
+    "Kingston",
+    "Lima",
+    "Buenos Aires",
+    "Santiago"
+}};
+
+inline constexpr std::array<std::uint8_t, 25> kAsiaCityCodes{{
+    9U, 10U, 11U, 12U, 13U, 14U, 15U, 16U, 17U, 18U,
+    54U, 55U, 56U, 57U, 58U, 59U, 60U, 61U, 62U, 63U,
+    64U, 65U, 66U, 67U, 68U
+}};
+
+[[nodiscard]] constexpr std::string_view city_name(std::size_t city_code) noexcept {
+    return city_code < kCityNames.size() ? kCityNames[city_code] : std::string_view{};
+}
+
 inline constexpr std::array<MapPoint, kCityCount> kCityRoutePositions{{
     MapPoint{33U, 48U},
     MapPoint{35U, 54U},
