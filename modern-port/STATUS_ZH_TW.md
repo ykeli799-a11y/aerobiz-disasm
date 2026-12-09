@@ -138,7 +138,7 @@
 ## 最新查核補充
 
 - 已確認原版 32-bit 乘法會保留低 32 bits，帶符號除法向零截斷；現代核心預測掃描另已補上 16-bit 中間值與累加回繞測試。
-- CalcRevenue 的三個模式分支已進一步追查到各自讀取的資料區與縮放常數，但兩個路線查表子程序與 mode 2 表格語意仍未解完，因此尚未移植第四階段。
+- CalcRevenue 的 mode 0/1 路線查表、mode 2 城市資料分支及共用尾段已分開追查；mode 0/1 的 runtime lookup table 來源仍需追蹤，因此尚未宣稱整個 CalcRevenue 完成。
 - 目前前三階段有可執行的聚合函式及測試；第四階段 CalcRevenue 與完整 RAM 載入仍是阻塞項。
 
 
@@ -159,3 +159,15 @@
 - 保留原版最後的位元遮罩與整數縮放步驟，沒有自行把相容度改成百分比或新增規則。
 - 新增測試涵蓋範圍邊界、同代碼、低代碼配對、跨分類配對、反向參數、無效代碼。
 - 目前驗證依據是 GitHub 反組譯中的 ROM 數值資料與指令；尚未逐項與使用者提供的繁體中文 ROM 執行結果做差異比對。
+
+
+## 本輪新增：CalcRevenue mode 0／1 路線計算已接入
+
+- 新增 CalcRevenueMode01Inputs，以原版 40 筆、每筆 $14 bytes 的 OriginalRouteRecord 為輸入，掃描上限由玩家記錄 +$04 與 +$05 兩個 byte 相加取得。
+- 逐筆保留原版狀態 bit 1 跳過條件，並呼叫已移植的 CharCodeCompare 與 GetByteField4。
+- 確認 $FFA6B9 是 16 筆、每筆 12 bytes 的 runtime lookup 區塊：mode 1 讀每筆 +0，mode 0 讀每筆 +8（即 $FFA6C1）。沒有把兩個位址誤當成互不相關的資料表。
+- mode 0 保留 route compatibility / 800、加 4、乘 route +$03、乘 lookup byte、累加、/50、上限 10、乘 5000、乘 3、/10000 的原始順序。
+- mode 1 保留 route compatibility / 800、加 4、乘 route +$03、乘 lookup byte、乘 10 後邏輯右移 5、累加、/20、上限 10、乘 7500、乘 3、/10000 的原始順序。
+- 修正先前 common-tail helper 的錯誤假設：$009530 使用當時 D1 的除數，不是固定除以 50。mode 0/1 傳入 10000，mode 2 傳入 50。已更新 helper 簽名與測試。
+- 新增 mode 0/1 測試，涵蓋 lookup 欄位差異、暫停航線略過及超出 40 筆範圍的 host-side 防護。
+- 目前 route mode 的輸入資料已可注入測試，但 $FFA6B9 runtime 區塊的完整產生流程仍待追蹤；因此這是已移植計算流程，不代表完整營運週期已接通。
