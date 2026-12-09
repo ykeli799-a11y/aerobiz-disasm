@@ -394,8 +394,17 @@ The numeric arrays are extracted byte-for-byte from disasm/sections/section_0500
 
 The mode 0/1 calculation is implemented in src/calc_revenue_mode01.cpp. It consumes 40 byte-exact route records, the two route-slot count bytes from player record +$04/+ $05, the 16 × 12-byte runtime lookup block based at $FFA6B9, the low word of the third argument, and the signed global frame counter.
 
-The runtime lookup block is one shared structure, not two independent tables: mode 1 indexes byte +0 of each 12-byte record (base $FFA6B9); mode 0 indexes byte +8 (base $FFA6C1). The class index is the high nibble of route byte +$02, multiplied by 12.
+The runtime lookup block is one shared structure, not two independent tables: mode 1 indexes byte +1 of each 12-byte record (base $FFA6B9); mode 0 indexes byte +9 (base $FFA6C1). The class index is the high nibble of route byte +$02, multiplied by 12.
 
 The port preserves the exact integer operation order and 32-bit wrap points from CalcRevenue. It also corrects the earlier common-tail abstraction: at $009530 D1 is mode-dependent. Modes 0/1 set D1=$2710 (10000) after their mode scaling; mode 2 sets D1=$32 (50). The generic finalize_calc_revenue now receives that divisor explicitly.
 
 The current tests use controlled runtime lookup bytes to verify both modes, suspension filtering, and the 40-slot boundary. The producer/initializer of the full $FFA6B9 runtime block is still under investigation; until that is traced and connected, the two mode calculations are not a claim that the complete operating cycle has been ported.
+
+
+### Runtime lookup producer: SortAircraftByMetric ($00C540)
+
+- The actual 16 × 12-byte runtime block begins at $FFA6B8 and spans $C0 bytes.
+- SortAircraftByMetric first fills that block with $FF, then selects a region-specific 16-entry source window from AircraftStatsByRegion at $05EDD0, using the region-to-start-index byte table at $05ECF8 and the scenario region byte at $FF0002.
+- It performs a 16-pass selection sort. Candidate records are compared by byte +0 (ascending); ties compare byte +6 (descending). Each selected 12-byte source record is copied into the next runtime record, and its source index is written to $FF1278.
+- This confirms the CalcRevenue offsets: mode 1 reads record byte +1 ($FFA6B9), mode 0 reads record byte +9 ($FFA6C1), and ComputeDividends reads the word at record +2 ($FFA6BA).
+- The modern CalcRevenue mode 0/1 function now reads +1/+9 from the 12-byte record model. The exact SortAircraftByMetric producer has not yet been ported, so callers/tests must supply records until that routine is migrated.
