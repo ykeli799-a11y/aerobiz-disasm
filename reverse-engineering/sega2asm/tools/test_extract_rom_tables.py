@@ -30,7 +30,8 @@ class RomTableTests(unittest.TestCase):
                          ["0x0B1CAA", "0x0B22C8", "0x0B432C", "0x0B5A22"])
         self.assertEqual([asset["decoded_bytes_expected_by_upload"] for asset in assets[:4]],
                          [32, 23552, 16384, 9216])
-        self.assertIsNone(assets[4]["decoded_bytes_expected_by_upload"])
+        self.assertEqual(assets[4]["decoded_tile_count_expected_by_upload"], 416)
+        self.assertEqual(assets[4]["decoded_bytes_expected_by_upload"], 13312)
 
     def test_city_record_pointer_count_and_bounds(self):
         entries = self.data["city_record_pointer_table"]["entries"]
