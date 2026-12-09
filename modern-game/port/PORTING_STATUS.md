@@ -74,3 +74,31 @@ The existing `modern-game/engine/` contains independently authored demand, route
 3. Create a typed compatibility representation for the original memory structures and arithmetic semantics.
 4. Port one routine only after its dependencies are understood.
 5. Compare outputs/state changes against the original ROM/emulator before marking it equivalent.
+
+## First translated compatibility layer: arithmetic helpers
+
+A standalone C++20 module now exists under `modern-game/port/`. It is deliberately separate from the old independently designed simulation engine.
+
+| Original 68000 routine | Address | Modern function | Status |
+|---|---:|---|---|
+| `Multiply32` | `$03E05C` | `m68k::multiply32` | Translated; low 32-bit product |
+| `UnsignedDivide` | `$03E0C6` | `m68k::unsigned_divide` | Translated observable quotient/remainder |
+| `SignedDiv` | `$03E08A` | `m68k::signed_divide` | Translated signed quotient semantics |
+| `SignedMod` | `$03E146` | `m68k::signed_modulo` | Translated remainder-sign semantics |
+
+The helper API uses fixed-width integer types. Signed magnitude and negation are performed through unsigned 32-bit bit patterns so that the `$80000000` edge case does not invoke C++ signed-overflow undefined behavior. Division by zero is surfaced as a C++ `std::domain_error`; the original 68000 instruction path would raise a processor exception, so callers must not treat zero divisors as valid input.
+
+Tests cover low-word multiplication, unsigned quotient/remainder, positive and negative signed division/modulo, and the 32-bit minimum-value edge case. GitHub Actions now builds and runs this standalone port test suite.
+
+### Dependencies still outstanding for `RunAircraftPurchase`
+
+The routine's call graph has now been traced one level further:
+
+- `ComputeAircraftSpeedDisp` calls `SignedDiv` and `RandRange`.
+- `RandRange` calls `GameCommand`, `Multiply32`, and `SignedMod`; it updates RNG state at `$FFA7E0`.
+- `ComputeMonthlyAircraftCosts` uses `SignedMod`, `RandRange`, `CalcTypeDistance`, and memory copy/fill helpers.
+- `SortAircraftByMetric` uses `MemFillByte` and `MemCopy`.
+- `CalcTypeDistance` reads descriptors at `$FF1298` and category values at `$FF99A4`.
+- `ComputeDividends` reads/writes 16 entries beginning at `$FFA6BA`, with a `$0C` byte stride.
+
+The next porting layer must model the original RAM image and the random/game-command dependency. The aircraft initialization routine itself is not ready to port until these effects and referenced ROM tables are understood.
