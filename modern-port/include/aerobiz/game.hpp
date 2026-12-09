@@ -66,8 +66,8 @@ struct CalcRevenueMode2Inputs {
 // CalcRevenue ($0092BC) common tail after its mode-specific accumulator.
 // Reproduces unsigned 32-bit multiply/divide stages and signed frame/3.
 [[nodiscard]] std::uint32_t finalize_calc_revenue(
-    std::uint32_t mode_scaled_accumulator, std::uint16_t flight_parameter,
-    std::int16_t frame_counter) noexcept;
+    std::uint32_t pre_tail_numerator, std::uint32_t pre_tail_divisor,
+    std::uint16_t flight_parameter, std::int16_t frame_counter) noexcept;
 
 // ManageRouteSlots ($0112EE) returns a selected slot index or 0xFF on cancel.
 // RunPlayerTurn ($00D6BE) routes slots 0-3 to ProcessPlayerTurnAction and
@@ -200,6 +200,25 @@ struct OriginalRouteRecord {
 static_assert(sizeof(OriginalRouteRecord) == kOriginalRouteRecordSize);
 static_assert(kOriginalRouteRecordsPerPlayer * kOriginalRouteRecordSize ==
               kOriginalRoutePlayerStride);
+
+inline constexpr std::size_t kCalcRevenueLookupRecordCount = 16;
+inline constexpr std::size_t kCalcRevenueLookupRecordSize = 12;
+struct CalcRevenueLookupRecord {
+    std::array<std::uint8_t, kCalcRevenueLookupRecordSize> bytes{};
+};
+enum class CalcRevenueRouteMode : std::uint8_t { Mode0 = 0U, Mode1 = 1U };
+struct CalcRevenueMode01Inputs {
+    std::array<OriginalRouteRecord, kOriginalRouteRecordsPerPlayer> route_records{};
+    std::array<CalcRevenueLookupRecord, kCalcRevenueLookupRecordCount> lookup_records{};
+    std::uint8_t route_slot_count_a{};
+    std::uint8_t route_slot_count_b{};
+    std::uint16_t flight_parameter{};
+    std::int16_t frame_counter{};
+};
+// CalcRevenue ($0092BC) modes 0 and 1. Lookup records mirror the 16 x 12-byte
+// runtime block beginning at $FFA6B9: mode 1 reads byte +0, mode 0 reads +8.
+[[nodiscard]] std::optional<std::uint32_t> calculate_calc_revenue_mode01(
+    const CalcRevenueMode01Inputs& inputs, CalcRevenueRouteMode mode) noexcept;
 
 // Raw four-byte aircraft assignment record at $FF0120 + player*4.
 // The first byte is not yet semantically decoded; bytes +1..+3 are the
