@@ -34,3 +34,40 @@ jobs:
         run: ./modern-port/build/aerobiz_modern
       - name: Validate interactive Asia map preview
         run: python3 modern-port/tools/validate_web_preview.py
+      - name: Install browser test runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Capture actual browser preview
+        run: |
+          python3 -m http.server 8000 > /tmp/aerobiz-http.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID" EXIT
+          node --input-type=module -e '
+            import { chromium } from "playwright";
+            const browser = await chromium.launch({headless:true});
+            const page = await browser.newPage({viewport:{width:926,height:683},deviceScaleFactor:1});
+            await page.goto("http://127.0.0.1:8000/modern-port/web-preview/",{waitUntil:"networkidle"});
+            await page.screenshot({path:"modern-port-preview.png",fullPage:true});
+            const cityCount = await page.locator("#cities .city").count();
+            if (cityCount !== 25) throw new Error("Expected 25 cities, found "+cityCount);
+            await page.locator("[data-action=route]").click();
+            await page.locator("#cities .city").nth(0).click();
+            await page.locator("#cities .city").nth(1).click();
+            const routeCount = await page.locator("#routes .route-line").count();
+            if (routeCount !== 1) throw new Error("Route interaction failed: "+routeCount);
+            await page.locator("[data-action=next]").click();
+            await page.locator("#date").waitFor();
+            await browser.close();
+            console.log("Browser smoke test passed: 25 cities, route creation, next turn.");
+          '
+      - name: Upload browser screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: aerobiz-asia-browser-preview
+          path: modern-port-preview.png
+          if-no-files-found: error
