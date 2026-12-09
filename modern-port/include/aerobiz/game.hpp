@@ -220,6 +220,15 @@ struct CalcRevenueMode01Inputs {
 [[nodiscard]] std::optional<std::uint32_t> calculate_calc_revenue_mode01(
     const CalcRevenueMode01Inputs& inputs, CalcRevenueRouteMode mode) noexcept;
 
+struct AircraftMetricSortResult {
+    std::array<CalcRevenueLookupRecord, kCalcRevenueLookupRecordCount> lookup_records{};
+    std::array<std::uint8_t, kCalcRevenueLookupRecordCount> sorted_indices{};
+};
+// SortAircraftByMetric ($00C540): returns the exact 16 records copied to
+// $FFA6B8 and the corresponding source indices written to $FF1278.
+[[nodiscard]] std::optional<AircraftMetricSortResult>
+sort_aircraft_by_metric(std::uint8_t scenario_region) noexcept;
+
 // Raw four-byte aircraft assignment record at $FF0120 + player*4.
 // The first byte is not yet semantically decoded; bytes +1..+3 are the
 // three aircraft-class counts consumed by AnalyzeRouteProfit/CalcRevenue.
