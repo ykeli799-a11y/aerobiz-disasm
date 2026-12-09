@@ -182,6 +182,14 @@ int main() {
         assert(point.y != 0U);
     }
     assert(!original_map::city_route_position(89U).has_value());
+    const auto route_line = original_map::make_route_line(0U, 88U, 10U, 10U);
+    assert(route_line.has_value());
+    assert(route_line->origin.x == 0x21U);
+    assert(route_line->destination.x == 0xD1U);
+    assert(route_line->color_code == 1U);
+    assert(original_map::make_route_line(0U, 88U, 11U, 10U)->color_code == 2U);
+    assert(!original_map::make_route_line(0U, 0U, 1U, 1U).has_value());
+    assert(!original_map::make_route_line(0U, 89U, 1U, 1U).has_value());
 
     GameState state{};
     state.cities = {{1, "A"}, {2, "B"}};
