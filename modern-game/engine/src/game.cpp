@@ -71,6 +71,9 @@ Result open_route(Game& game, int airline_id, const Route& route) {
     if (std::find(airline->owned_aircraft_ids.begin(),
                   airline->owned_aircraft_ids.end(), route.aircraft_id) ==
         airline->owned_aircraft_ids.end()) return Result::AircraftNotOwned;
+    if (std::any_of(airline->routes.begin(), airline->routes.end(),
+        [&route](const Route& existing) { return existing.id == route.id; }))
+        return Result::DuplicateRouteId;
     const int owned_count = static_cast<int>(std::count(
         airline->owned_aircraft_ids.begin(), airline->owned_aircraft_ids.end(),
         route.aircraft_id));
@@ -80,9 +83,6 @@ Result open_route(Game& game, int airline_id, const Route& route) {
             return existing.active && existing.aircraft_id == route.aircraft_id;
         }));
     if (assigned_count >= owned_count) return Result::AircraftUnavailable;
-    if (std::any_of(airline->routes.begin(), airline->routes.end(),
-        [&route](const Route& existing) { return existing.id == route.id; }))
-        return Result::DuplicateRouteId;
     if (route.weekly_flights < 1 || route.weekly_flights > 28)
         return Result::InvalidFrequency;
     if (route.ticket_price < 20 || route.ticket_price > 5000)
