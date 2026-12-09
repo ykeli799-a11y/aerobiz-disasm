@@ -218,3 +218,37 @@ Screenshots are preserved locally as `long-a.png`, `long-c.png`, and
 `long-b.png`; they were not committed because they contain direct ROM-derived
 graphics. These findings clarify that the advisor prompt and city information
 panel are separate overlays, while B changes the map scope.
+
+
+## Corrected main-screen navigation test (verified ROM)
+
+A second controlled test started directly from
+`verified-main-gameplay.state` (not from the route-advisor overlay state).
+This corrects the earlier directional-pad note above: the previous test had
+pressed directions while the advisor prompt was open, so those inputs only
+dismissed that overlay and did not test the HUD navigation.
+
+From the clean main-game state:
+
+- **Left / Right:** move the hand-shaped selection pointer horizontally among
+  the bottom command-strip icons.
+- **Up / Down:** move the pointer between the two icon rows.
+- The pointer is visibly drawn over the selected icon; the map itself does not
+  pan in this test.
+- **A:** still opens the Paris city-information panel; it does not yet prove
+  activation of the highlighted command icon.
+- **C:** still opens the route-advisor prompt
+  (`從巴黎開闢新航線，請選到達城市。`).
+- **B:** switches to the world-map overview.
+- **Start:** opens a centered world/region selection overlay showing a world
+  map thumbnail and the current selection `歐洲`; this is not a return to the
+  title screen. The earlier Start-to-intro observation came from a different
+  input/state sequence and should not be treated as a general rule.
+- **X/Y/Z/Mode:** no material screen change was observed in the tested
+  controller configuration.
+
+The bottom strip is a two-row command palette. Its individual icon meanings
+and the correct confirm/click input remain unverified; do not assign labels
+based only on the tiny pictograms. Captures are local and ROM-derived, not
+committed: `test3/baseline-controls.png`,
+`test3/baseline_start.png`, and `test3/extra-controls.png`.
