@@ -358,3 +358,36 @@ the core has no hidden emulated-RAM dependency.
 - `get_route_revenue_class_index(packed_route_byte)` 已依 `GetByteField4 ($0074E0)` 實作，回傳 route +$02 高 nibble。
 - 兩項 primitive 均有 CTest 覆蓋，包括反向輸入對稱性、相同代碼／越界拒絕，以及 nibble 抽取。
 - `CharCodeCompare` 本身仍需要把 `$5E356`、`$5ECBC` 與 `$5E546-$5E67F` ROM 表，以及 `RangeLookup` 的分類結果完整納入核心資料；目前不以 placeholder 分數代替。
+
+
+## RangeLookup ($00D648) and CharCodeCompare ($006F42): C++ port
+
+The C++ implementation in src/char_code_compare.cpp now follows the original branch structure.
+
+### RangeLookup
+
+- Uses the seven 4-byte entries at $05ECBC.
+- For values below 32, compares against entry[0] + entry[1].
+- For values 32 through 88, compares against entry[2] + entry[3].
+- Returns category 0–6 at the first threshold strictly greater than the input.
+- Returns 7 for value 89 and $FF for values 90 and above.
+
+### CharCodeCompare
+
+- Sorts the two byte codes, returning 0 immediately when they are equal.
+- If both are below 32, calculates the triangular pair index and reads one byte from the 496-byte table at $05E356.
+- Otherwise, both codes must be below 89; the lower code must be below 32; and both must resolve to the same category through RangeLookup.
+- Subtracts the category's low/high range bases from the two codes, then applies the exact per-category mask and table selected by the original jump table:
+  - category 0: mask $11, table $05E546
+  - category 1: mask $05, table $05E5BE
+  - category 2: mask $05, table $05E5C8
+  - category 3: mask $0A, table $05E5D8
+  - category 4: mask $06, table $05E61E
+  - category 5: mask $09, table $05E630
+  - category 6: mask $05, table $05E670
+- Applies the original final mask/shift/multiply/divide/mask sequence to the table byte. It does not reinterpret the returned value as a newly designed percentage.
+- Returns $FFFF for original failure branches. A host-side table-index guard also returns $FFFF rather than reading outside the C++ array; valid table inputs follow the ROM lookup path.
+
+### Data source and verification boundary
+
+The numeric arrays are extracted byte-for-byte from disasm/sections/section_050000.asm, with addresses retained in the implementation comments and source history. No ROM graphics or localized text are copied into the modern port. Unit tests cover boundary categories and representative lookup results. The implementation is source-disassembly-backed; comparison against the user's verified Traditional Chinese ROM remains a separate validation step.
