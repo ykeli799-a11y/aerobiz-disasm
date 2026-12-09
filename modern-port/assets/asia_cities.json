@@ -8,151 +8,176 @@
       "city_code": 9,
       "name": "Tehran",
       "x": 71,
-      "y": 66
+      "y": 66,
+      "name_zh": "德黑蘭"
     },
     {
       "city_code": 10,
       "name": "Baghdad",
       "x": 66,
-      "y": 70
+      "y": 70,
+      "name_zh": "巴格達"
     },
     {
       "city_code": 11,
       "name": "New Delhi",
       "x": 83,
-      "y": 77
+      "y": 77,
+      "name_zh": "新德里"
     },
     {
       "city_code": 12,
       "name": "Tokyo",
       "x": 118,
-      "y": 69
+      "y": 69,
+      "name_zh": "東京"
     },
     {
       "city_code": 13,
       "name": "Beijing",
       "x": 101,
-      "y": 61
+      "y": 61,
+      "name_zh": "北京"
     },
     {
       "city_code": 14,
       "name": "Seoul",
       "x": 109,
-      "y": 64
+      "y": 64,
+      "name_zh": "首爾"
     },
     {
       "city_code": 15,
       "name": "Hong Kong",
       "x": 101,
-      "y": 77
+      "y": 77,
+      "name_zh": "香港"
     },
     {
       "city_code": 16,
       "name": "Singapore",
       "x": 101,
-      "y": 91
+      "y": 91,
+      "name_zh": "新加坡"
     },
     {
       "city_code": 17,
       "name": "Bangkok",
       "x": 95,
-      "y": 81
+      "y": 81,
+      "name_zh": "曼谷"
     },
     {
       "city_code": 18,
       "name": "Manila",
       "x": 112,
-      "y": 82
+      "y": 82,
+      "name_zh": "馬尼拉"
     },
     {
       "city_code": 54,
       "name": "Islamabad",
       "x": 80,
-      "y": 73
+      "y": 73,
+      "name_zh": "伊斯蘭馬巴德"
     },
     {
       "city_code": 55,
       "name": "Karachi",
       "x": 77,
-      "y": 79
+      "y": 79,
+      "name_zh": "喀拉蚩"
     },
     {
       "city_code": 56,
       "name": "Calcutta",
       "x": 87,
-      "y": 80
+      "y": 80,
+      "name_zh": "加爾各答"
     },
     {
       "city_code": 57,
       "name": "Bombay",
       "x": 80,
-      "y": 85
+      "y": 85,
+      "name_zh": "孟買"
     },
     {
       "city_code": 58,
       "name": "Tashkent",
       "x": 78,
-      "y": 64
+      "y": 64,
+      "name_zh": "塔什干"
     },
     {
       "city_code": 59,
       "name": "Osaka",
       "x": 115,
-      "y": 69
+      "y": 69,
+      "name_zh": "大阪"
     },
     {
       "city_code": 60,
       "name": "Sapporo",
       "x": 119,
-      "y": 62
+      "y": 62,
+      "name_zh": "札幌"
     },
     {
       "city_code": 61,
       "name": "Fukuoka",
       "x": 110,
-      "y": 70
+      "y": 70,
+      "name_zh": "福岡"
     },
     {
       "city_code": 62,
       "name": "Shanghai",
       "x": 105,
-      "y": 70
+      "y": 70,
+      "name_zh": "上海"
     },
     {
       "city_code": 63,
       "name": "Taipei",
       "x": 108,
-      "y": 77
+      "y": 77,
+      "name_zh": "台北"
     },
     {
       "city_code": 64,
       "name": "Kuala Lumpur",
       "x": 98,
-      "y": 90
+      "y": 90,
+      "name_zh": "吉隆坡"
     },
     {
       "city_code": 65,
       "name": "Cebu",
       "x": 114,
-      "y": 85
+      "y": 85,
+      "name_zh": "宿霧"
     },
     {
       "city_code": 66,
       "name": "Guam",
       "x": 122,
-      "y": 84
+      "y": 84,
+      "name_zh": "關島"
     },
     {
       "city_code": 67,
       "name": "Saipan",
       "x": 123,
-      "y": 82
+      "y": 82,
+      "name_zh": "塞班島"
     },
     {
       "city_code": 68,
       "name": "Khabarovsk",
       "x": 111,
-      "y": 57
+      "y": 57,
+      "name_zh": "哈巴羅夫斯克"
     }
   ]
 }
