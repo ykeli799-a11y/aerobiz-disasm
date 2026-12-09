@@ -88,6 +88,8 @@ let cities=[],routes=[],selected=null,routeStart=null,routeMode=false,month=4,ye
 function xy(c){return {x:c.x*5,y:c.y*5-250};}
 function showToast(s){toast.textContent=s;toast.style.display="block";setTimeout(()=>toast.style.display="none",1900);}
 function monthText(){return (month+ "月 "+year);}
+function saveState(){try{localStorage.setItem("aerobiz_asia_demo",JSON.stringify({routes,month,year,turn}));}catch(e){}}
+function loadState(){try{const v=JSON.parse(localStorage.getItem("aerobiz_asia_demo")||"null");if(v&&Array.isArray(v.routes)){routes=v.routes.filter(r=>Number.isInteger(r.a)&&Number.isInteger(r.b)&&r.a!==r.b);month=Number.isInteger(v.month)?v.month:4;year=Number.isInteger(v.year)?v.year:1955;turn=Number.isInteger(v.turn)?v.turn:0;}}catch(e){}}
 function render(){
  citiesEl.innerHTML="";
  cities.forEach(c=>{
@@ -129,23 +131,29 @@ function finishRoute(c){
  if(routeStart===null){showToast("請先設定航線起點");return;}
  if(routeStart===c.city_code){showToast("起點與目的地不能相同");return;}
  if(routes.some(r=>(r.a===routeStart&&r.b===c.city_code)||(r.a===c.city_code&&r.b===routeStart))){showToast("這條航線已存在");return;}
- routes.push({a:routeStart,b:c.city_code});statusEl.textContent="新航線："+(cities.find(x=>x.city_code===routeStart).name_zh||cities.find(x=>x.city_code===routeStart).name)+"－"+(c.name_zh||c.name);routeStart=null;routeMode=false;card.style.display="none";render();showToast("航線已建立，飛機開始航行");
+ routes.push({a:routeStart,b:c.city_code});saveState();statusEl.textContent="新航線："+(cities.find(x=>x.city_code===routeStart).name_zh||cities.find(x=>x.city_code===routeStart).name)+"－"+(c.name_zh||c.name);routeStart=null;routeMode=false;card.style.display="none";render();showToast("航線已建立，飛機開始航行");
 }
 function openModal(title,body){document.getElementById("modalTitle").textContent=title;document.getElementById("modalBody").innerHTML=body;modal.style.display="block";}
+function openRouteManager(){
+ const body=routes.length?'<p>已建立 '+routes.length+' 條示範航線。飛機圖示沿航線循環移動。</p><ul>'+routes.map((r,i)=>{const a=cities.find(c=>c.city_code===r.a),b=cities.find(c=>c.city_code===r.b);return '<li>'+(a?.name_zh||a?.name||r.a)+' → '+(b?.name_zh||b?.name||r.b)+'　<button data-remove-route="'+i+'">刪除</button></li>';}).join('')+'</ul>':'<p>尚未建立航線。按下下方「航線」圖示，再依序點選起點與目的地城市。</p>';
+ openModal("航線／飛機管理",body);
+ modal.querySelectorAll("[data-remove-route]").forEach(btn=>btn.addEventListener("click",()=>{const i=Number(btn.dataset.removeRoute);if(Number.isInteger(i)&&i>=0&&i<routes.length){routes.splice(i,1);saveState();render();openRouteManager();showToast("航線已刪除");}}));
+}
 document.getElementById("closeModal").onclick=()=>modal.style.display="none";
-function nextTurn(){turn++;month++;if(month>12){month=1;year++;}routes.forEach(r=>r.lastTurn=turn);statusEl.textContent="第 "+turn+" 回合完成｜航線數："+routes.length;card.style.display="none";render();showToast("進入 "+monthText());}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){modal.style.display="none";card.style.display="none";}});
+function nextTurn(){turn++;month++;if(month>12){month=1;year++;}routes.forEach(r=>r.lastTurn=turn);saveState();statusEl.textContent="第 "+turn+" 回合完成｜航線數："+routes.length;card.style.display="none";render();showToast("進入 "+monthText());}
 document.querySelectorAll(".tool").forEach(b=>b.addEventListener("click",()=>{
  const a=b.dataset.action;
  if(a==="next"){nextTurn();return;}
  if(a==="route"){routeMode=!routeMode;routeStart=null;statusEl.textContent=routeMode?"航線模式：點選起點城市，再點選目的地":"已離開航線模式";b.classList.toggle("active",routeMode);showToast(routeMode?"航線模式已啟動":"航線模式已關閉");return;}
  if(a==="city"){openModal("亞洲城市一覽","<ul>"+cities.map(c=>"<li>"+(c.name_zh||c.name)+"　空閒停機坪：待接原版資料</li>").join("")+"</ul>");return;}
- if(a==="aircraft"){openModal("飛機管理","<p>目前示範機隊：1 架飛機</p><p>飛機將沿已建立航線循環移動。</p>");return;}
+ if(a==="aircraft"){openRouteManager();return;}
  if(a==="finance"){openModal("財務管理","<p>目前資金：$121000K</p><p>此階段先完成原版畫面與操作；營運收支公式尚未接入。</p>");return;}
  const labels={staff:"人事管理",calendar:"行程管理",company:"公司管理",market:"市場資訊",report:"營運報表",map:"亞洲地圖",save:"存檔"};
  openModal(labels[a]||"管理面板","<p>此面板保留原版功能位置，內容將逐步接入已驗證的遊戲資料。</p>");
 }));
 fetch("../assets/asia_cities.json").then(r=>r.json()).then(data=>{
- cities=data.cities.map(c=>Object.assign({},c,{free_gates:null}));render();
+ cities=data.cities.map(c=>Object.assign({},c,{free_gates:null}));loadState();render();
 }).catch(()=>{statusEl.textContent="城市資料載入失敗";});
 setInterval(animatePlanes,100);
 })();
