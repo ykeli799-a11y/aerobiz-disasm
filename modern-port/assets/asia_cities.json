@@ -1,0 +1,158 @@
+{
+  "source": "Extracted from the user's Traditional Chinese Aerobiz Supersonic ROM",
+  "rom_offset_city_names": "0x05E680",
+  "rom_offset_route_positions": "0x05E948",
+  "coordinate_format": "X in high byte, Y in low byte of original ROM word",
+  "cities": [
+    {
+      "city_code": 9,
+      "name": "Tehran",
+      "x": 71,
+      "y": 66
+    },
+    {
+      "city_code": 10,
+      "name": "Baghdad",
+      "x": 66,
+      "y": 70
+    },
+    {
+      "city_code": 11,
+      "name": "New Delhi",
+      "x": 83,
+      "y": 77
+    },
+    {
+      "city_code": 12,
+      "name": "Tokyo",
+      "x": 118,
+      "y": 69
+    },
+    {
+      "city_code": 13,
+      "name": "Beijing",
+      "x": 101,
+      "y": 61
+    },
+    {
+      "city_code": 14,
+      "name": "Seoul",
+      "x": 109,
+      "y": 64
+    },
+    {
+      "city_code": 15,
+      "name": "Hong Kong",
+      "x": 101,
+      "y": 77
+    },
+    {
+      "city_code": 16,
+      "name": "Singapore",
+      "x": 101,
+      "y": 91
+    },
+    {
+      "city_code": 17,
+      "name": "Bangkok",
+      "x": 95,
+      "y": 81
+    },
+    {
+      "city_code": 18,
+      "name": "Manila",
+      "x": 112,
+      "y": 82
+    },
+    {
+      "city_code": 54,
+      "name": "Islamabad",
+      "x": 80,
+      "y": 73
+    },
+    {
+      "city_code": 55,
+      "name": "Karachi",
+      "x": 77,
+      "y": 79
+    },
+    {
+      "city_code": 56,
+      "name": "Calcutta",
+      "x": 87,
+      "y": 80
+    },
+    {
+      "city_code": 57,
+      "name": "Bombay",
+      "x": 80,
+      "y": 85
+    },
+    {
+      "city_code": 58,
+      "name": "Tashkent",
+      "x": 78,
+      "y": 64
+    },
+    {
+      "city_code": 59,
+      "name": "Osaka",
+      "x": 115,
+      "y": 69
+    },
+    {
+      "city_code": 60,
+      "name": "Sapporo",
+      "x": 119,
+      "y": 62
+    },
+    {
+      "city_code": 61,
+      "name": "Fukuoka",
+      "x": 110,
+      "y": 70
+    },
+    {
+      "city_code": 62,
+      "name": "Shanghai",
+      "x": 105,
+      "y": 70
+    },
+    {
+      "city_code": 63,
+      "name": "Taipei",
+      "x": 108,
+      "y": 77
+    },
+    {
+      "city_code": 64,
+      "name": "Kuala Lumpur",
+      "x": 98,
+      "y": 90
+    },
+    {
+      "city_code": 65,
+      "name": "Cebu",
+      "x": 114,
+      "y": 85
+    },
+    {
+      "city_code": 66,
+      "name": "Guam",
+      "x": 122,
+      "y": 84
+    },
+    {
+      "city_code": 67,
+      "name": "Saipan",
+      "x": 123,
+      "y": 82
+    },
+    {
+      "city_code": 68,
+      "name": "Khabarovsk",
+      "x": 111,
+      "y": 57
+    }
+  ]
+}
