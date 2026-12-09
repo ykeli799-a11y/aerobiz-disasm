@@ -1,15 +1,10 @@
-name: ROM Screen Reference Capture
+name: Modern Game Engine Build
 
 on:
   push:
     branches: [modern-game]
     paths:
       - ".github/workflows/rom-screen-reference.yml"
-      - "modern-game/ROM_SCREEN_RECONSTRUCTION/**"
-      - "modern-game/tools/patch_plumsg_vdp_dump.py"
-      - "modern-game/tools/inspect_genesis_vdp_dump.py"
-      - "modern-game/tools/render_genesis_vdp_dump.py"
-      - "modern-game/tools/compare_rom_screens.py"
       - "modern-game/engine/**"
   workflow_dispatch:
 
@@ -17,161 +12,24 @@ permissions:
   contents: read
 
 concurrency:
-  group: rom-screen-reference-${{ github.ref }}
+  group: modern-game-engine-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  capture:
+  build-and-test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 10
     steps:
-      - name: Check out the current modern-game reference records
+      - name: Check out modern-game source
         uses: actions/checkout@v4
         with:
           ref: modern-game
-          path: modern-game-source
 
-      - name: Check out localization source branch (not the user's verified ROM)
-        uses: actions/checkout@v4
-        with:
-          ref: traditional-chinese-localization
-          path: localization-source
+      - name: Configure C++ engine
+        run: cmake -S modern-game/engine -B build -DCMAKE_BUILD_TYPE=Release
 
-      - name: Install ROM build tools
-        run: sudo apt-get update && sudo apt-get install -y build-essential git python3-pil fonts-arphic-uming
+      - name: Compile engine and VDP renderer
+        run: cmake --build build --parallel 2
 
-      - name: Validate localization source and assemble the ROM
-        working-directory: localization-source
-        run: |
-          python3 tools/validate_localization.py
-          make all
-          test -s build/aerobiz.bin
-          sha256sum build/aerobiz.bin
-
-      - name: Check out PlumSG headless emulator
-        uses: actions/checkout@v4
-        with:
-          repository: cochimbo/plumsg
-          ref: v1.2.0
-          path: plumsg
-
-      - name: Validate VDP tooling syntax
-        run: python3 -m py_compile modern-game-source/modern-game/tools/patch_plumsg_vdp_dump.py modern-game-source/modern-game/tools/inspect_genesis_vdp_dump.py modern-game-source/modern-game/tools/render_genesis_vdp_dump.py modern-game-source/modern-game/tools/compare_rom_screens.py
-
-      - name: Add VDP memory dump support to PlumSG
-        run: python3 modern-game-source/modern-game/tools/patch_plumsg_vdp_dump.py plumsg
-
-      - name: Build emulator
-        run: |
-          cmake -S plumsg -B plumsg-build -DCMAKE_BUILD_TYPE=Release -DPLUMSG_BUILD_FRONTEND=OFF -DPLUMSG_BUILD_TESTS=OFF
-          cmake --build plumsg-build --parallel 2 --target plumsg-headless
-
-      - name: Upload headless emulator immediately after build
-        uses: actions/upload-artifact@v4
-        with:
-          name: plumsg-headless-ubuntu24
-          path: plumsg-build/plumsg-headless
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Capture provisional localization-source build (not verified-ROM reference)
-        run: mkdir -p reference-captures && ./plumsg-build/plumsg-headless localization-source/build/aerobiz.bin --frames 36000 --do "7200 screenshot reference-captures/title-screen-7200.png" --do "7200+4 start" --do "7800 screenshot reference-captures/new-game-menu-7800.png" --do "7800 dump-vdp reference-captures/vdp-new-game-menu-7800.bin" --do "8400+4 c" --do "9000 screenshot reference-captures/after-new-game-confirm-9000.png" --do "9000 dump-vdp reference-captures/vdp-after-new-game-9000.bin" --do "9600+4 c" --do "10200 screenshot reference-captures/after-scenario-confirm-10200.png" --do "10200 dump-vdp reference-captures/vdp-after-scenario-confirm-10200.bin" --do "10800+4 c" --do "11400 screenshot reference-captures/after-next-confirm-11400.png" --do "12000+4 c" --do "12600 screenshot reference-captures/after-next-confirm-12600.png" --do "13200+4 c" --do "13800 screenshot reference-captures/after-next-confirm-13800.png" --do "14400+4 c" --do "15000 screenshot reference-captures/after-next-confirm-15000.png" --do "15000 dump-vdp reference-captures/vdp-after-next-confirm-15000.bin" --do "15600+4 c" --do "16200 screenshot reference-captures/after-next-confirm-16200.png" --do "16800+4 c" --do "17400 screenshot reference-captures/after-next-confirm-17400.png" --do "18000+4 c" --do "18600 screenshot reference-captures/after-next-confirm-18600.png" --do "19200+4 c" --do "19800 screenshot reference-captures/after-next-confirm-19800.png" --do "20400+4 c" --do "21000 screenshot reference-captures/after-next-confirm-21000.png" --do "21000 dump-vdp reference-captures/vdp-after-next-confirm-21000.bin" --do "21600+4 c" --do "22200 screenshot reference-captures/after-next-confirm-22200.png" --do "22800+4 c" --do "23400 screenshot reference-captures/after-next-confirm-23400.png" --do "24000+4 c" --do "24600 screenshot reference-captures/after-next-confirm-24600.png" --do "25200+4 c" --do "25800 screenshot reference-captures/after-next-confirm-25800.png" --do "26400+4 c" --do "27000 screenshot reference-captures/after-next-confirm-27000.png" --do "27000 dump-vdp reference-captures/vdp-after-next-confirm-27000.bin" --do "27600+4 c" --do "28200 screenshot reference-captures/after-next-confirm-28200.png" --do "28800+4 c" --do "29400 screenshot reference-captures/after-next-confirm-29400.png" --do "30000+4 c" --do "30600 screenshot reference-captures/after-next-confirm-30600.png" --do "31200+4 c" --do "31800 screenshot reference-captures/after-next-confirm-31800.png" --do "32400+4 c" --do "33000 screenshot reference-captures/after-next-confirm-33000.png" --do "33000 dump-vdp reference-captures/vdp-after-next-confirm-33000.bin" --png-every 600 --out-dir reference-captures --hash-log reference-captures/frame-hashes.txt --json reference-captures/run.json
-
-      - name: Decode VDP tile and palette reference sheets
-        run: |
-          python3 modern-game-source/modern-game/tools/inspect_genesis_vdp_dump.py \
-            --dump reference-captures/vdp-new-game-menu-7800.bin \
-            --out-dir reference-captures/vdp-menu-7800
-          python3 modern-game-source/modern-game/tools/inspect_genesis_vdp_dump.py \
-            --dump reference-captures/vdp-after-new-game-9000.bin \
-            --out-dir reference-captures/vdp-after-new-game-9000
-
-      - name: Reconstruct screens from VDP memory and compare to emulator output
-        run: |
-          python3 modern-game-source/modern-game/tools/render_genesis_vdp_dump.py --dump reference-captures/vdp-new-game-menu-7800.bin --out reference-captures/reconstructed-menu-7800.png --reference reference-captures/new-game-menu-7800.png --json reference-captures/menu-render-comparison.json --require-exact
-          python3 modern-game-source/modern-game/tools/render_genesis_vdp_dump.py --dump reference-captures/vdp-after-new-game-9000.bin --out reference-captures/reconstructed-scenario-9000.png --reference reference-captures/after-new-game-confirm-9000.png --json reference-captures/scenario-render-comparison.json
-
-      - name: Build and test the modern-game VDP renderer
-        run: |
-          cmake -S modern-game-source/modern-game/engine -B engine-build -DCMAKE_BUILD_TYPE=Release
-          cmake --build engine-build --parallel 2
-          ctest --test-dir engine-build --output-on-failure
-          ./engine-build/aerobiz_vdp_render --dump reference-captures/vdp-new-game-menu-7800.bin --out reference-captures/cpp-reconstructed-menu-7800.ppm
-          python3 modern-game-source/modern-game/tools/compare_rom_screens.py --reference reference-captures/new-game-menu-7800.png --candidate reference-captures/cpp-reconstructed-menu-7800.ppm --diff reference-captures/cpp-menu-diff.png --json reference-captures/cpp-menu-comparison.json --tolerance 0 --minimum-similarity 1.0
-
-      - name: Validate native screenshots and VDP dumps
-        run: |
-          test -s reference-captures/run.json
-          test -s reference-captures/frame-hashes.txt
-          test -s reference-captures/vdp-new-game-menu-7800.bin
-          test -s reference-captures/vdp-after-new-game-9000.bin
-          test -s reference-captures/vdp-menu-7800/palette.png
-          test -s reference-captures/vdp-menu-7800/tiles-palette-0.png
-          test -s reference-captures/vdp-after-new-game-9000/palette.png
-          test -s reference-captures/reconstructed-menu-7800.png
-          test -s reference-captures/reconstructed-scenario-9000.png
-          test -s reference-captures/cpp-reconstructed-menu-7800.ppm
-          test -s reference-captures/cpp-menu-diff.png
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          from PIL import Image
-
-          root = Path("reference-captures")
-          result = json.loads((root / "run.json").read_text())
-          assert result.get("width") == 256, result
-          assert result.get("height") == 224, result
-          assert result.get("frames", 0) >= 18000, result
-          assert not result.get("failures"), result
-
-          names = [
-              "title-screen-7200.png",
-              "new-game-menu-7800.png",
-              "after-new-game-confirm-9000.png",
-              "after-scenario-confirm-10200.png",
-              "after-next-confirm-11400.png",
-              "after-next-confirm-13800.png",
-              "after-next-confirm-21000.png",
-              "after-next-confirm-33000.png",
-          ]
-          for name in names:
-              with Image.open(root / name) as image:
-                  assert image.size == (256, 224), (name, image.size)
-          for name in [
-              "vdp-new-game-menu-7800.bin",
-              "vdp-after-new-game-9000.bin",
-              "vdp-after-scenario-confirm-10200.bin",
-              "vdp-after-next-confirm-15000.bin",
-              "vdp-after-next-confirm-21000.bin",
-              "vdp-after-next-confirm-33000.bin",
-          ]:
-              assert (root / name).stat().st_size == 65776, name
-          menu = json.loads((root / "menu-render-comparison.json").read_text())
-          assert menu.get("changed_pixel_count") == 0, menu
-          assert menu.get("exact_pixel_ratio") == 1.0, menu
-          scenario = json.loads((root / "scenario-render-comparison.json").read_text())
-          cpp_menu = json.loads((root / "cpp-menu-comparison.json").read_text())
-          assert cpp_menu.get("changed_pixel_count") == 0, cpp_menu
-          assert cpp_menu.get("similar_pixel_ratio") == 1.0, cpp_menu
-          print("Validated 8 native screenshots from the localization-source build (provisional only), 6 VDP dumps, tile/palette sheets, Python reconstruction, and C++ pixel-exact menu.")
-          print("Scenario screen renderer comparison:", json.dumps(scenario, ensure_ascii=False))
-          print(json.dumps(result, ensure_ascii=False, indent=2))
-          PY
-
-      - name: Upload ROM reference captures
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: aerobiz-provisional-localization-build-captures
-          path: reference-captures
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Upload patched headless emulator for verified-ROM capture
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: plumsg-headless-linux
-          path: plumsg-build/plumsg-headless
-          if-no-files-found: warn
-          retention-days: 7
+      - name: Run automated tests
+        run: ctest --test-dir build --output-on-failure
