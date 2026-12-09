@@ -269,3 +269,38 @@ The Start overlay was tested separately from the main HUD:
 This confirms that Start opens a region-selection overlay and Down changes
 its region selection; it is not an exit-to-title action. The overlay capture
 sheet is stored locally as `test3/start-overlay-controls.png`.
+
+
+## Route-map selection control flow (disassembly cross-check)
+
+The branch's original 68000 disassembly was inspected in
+`disasm/modules/68k/game/ExecMenuCommand.asm` and
+`disasm/modules/68k/game/SelectRouteDestination.asm`. This is source-level
+evidence for the dedicated route-map selection mode, not yet a claim that the
+mode was entered in the current emulator test state.
+
+In `ExecMenuCommand`:
+
+- D-pad direction bits (`$0F`) call `AdjustScrollPos` twice and redraw the
+  map; `HitTestMapTile` identifies the city under the map cursor.
+- **Start** on a city with no current selection sets that city as the first
+  selection and highlights its menu row.
+- **Start again on the same city** calls `UpdateCharRelation` to confirm the
+  same-city selection / relationship action.
+- **B** opens `CharacterBrowser` for the selected region.
+- **C** clears an existing city selection; with no city selected it exits with
+  cancel code `$19`.
+- **A** exits with cancel code `$17` when no city is selected.
+
+The dedicated route-destination picker is implemented separately in
+`SelectRouteDestination.asm` and `DisplayRouteDestChoice.asm`. It presents
+the destination dialog, then calls `BrowseCharList`; domestic route types
+have up to six destination slots and international route types up to four.
+The city/slot arrays are addressed at `$FF1704` (domestic) and
+`$FF15A0` (international).
+
+The main management menu dispatch is in `RunGameMenu.asm`: its five entries
+are aircraft, routes, staff, finance, and end-turn. This gives us a reliable
+mapping for the next screen-reconstruction phase, but the exact route icon
+position and the button sequence from the current main HUD into this menu
+still need an emulator-confirmed capture.
