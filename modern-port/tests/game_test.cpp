@@ -52,10 +52,36 @@ int main() {
 
     // CalcRevenue common tail: /50, flight factor /100, then
     // (signed frame_counter / 3 + 30) /100.
-    assert(finalize_calc_revenue(5000U, 100U, 0) == 30U);
-    assert(finalize_calc_revenue(5000U, 200U, 300) == 260U);
-    assert(finalize_calc_revenue(4999U, 100U, 0) == 29U);
-    assert(finalize_calc_revenue(0U, 255U, 0) == 0U);
+    assert(finalize_calc_revenue(5000U, 50U, 100U, 0) == 30U);
+    assert(finalize_calc_revenue(5000U, 50U, 200U, 300) == 260U);
+    assert(finalize_calc_revenue(4999U, 50U, 100U, 0) == 29U);
+    assert(finalize_calc_revenue(0U, 50U, 255U, 0) == 0U);
+
+    // CalcRevenue mode 0/1: each mode reads a different byte from the same
+    // 16 x 12-byte runtime lookup records at $FFA6B9.
+    CalcRevenueMode01Inputs revenue_inputs{};
+    revenue_inputs.route_slot_count_a = 1U;
+    revenue_inputs.flight_parameter = 100U;
+    revenue_inputs.frame_counter = 0;
+    revenue_inputs.route_records[0].set_origin_index(0U);
+    revenue_inputs.route_records[0].set_destination_index(7U);
+    revenue_inputs.route_records[0].set_parameter_03(255U);
+    revenue_inputs.route_records[0].bytes[2] = 0x00U; // category 0
+    revenue_inputs.lookup_records[0].bytes[0] = 255U; // mode 1: $FFA6B9
+    revenue_inputs.lookup_records[0].bytes[8] = 255U; // mode 0: $FFA6C1
+    assert(calculate_calc_revenue_mode01(
+        revenue_inputs, CalcRevenueRouteMode::Mode0).value() == 4U);
+    assert(calculate_calc_revenue_mode01(
+        revenue_inputs, CalcRevenueRouteMode::Mode1).value() == 6U);
+
+    revenue_inputs.route_records[0].set_status_flag(kRouteFlagSuspended, true);
+    assert(calculate_calc_revenue_mode01(
+        revenue_inputs, CalcRevenueRouteMode::Mode0).value() == 0U);
+    revenue_inputs.route_records[0].set_status_flag(kRouteFlagSuspended, false);
+    revenue_inputs.route_slot_count_a = 40U;
+    revenue_inputs.route_slot_count_b = 1U;
+    assert(!calculate_calc_revenue_mode01(
+        revenue_inputs, CalcRevenueRouteMode::Mode0).has_value());
 
     assert(classify_route_slot_result(0U) == RouteSlotPath::Interactive);
     assert(classify_route_slot_result(3U) == RouteSlotPath::Interactive);
