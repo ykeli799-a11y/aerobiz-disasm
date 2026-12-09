@@ -118,4 +118,27 @@ inline constexpr std::array<MapPoint, kCityCount> kCityRoutePositions{{
     return kCityRoutePositions[city_code];
 }
 
+
+struct RouteLine {
+    MapPoint origin{};
+    MapPoint destination{};
+    // DrawRouteLines selects the original palette branch: 1 when route[$0E]
+    // is >= route[$06], otherwise 2. Keep this as a raw code until the
+    // corresponding palette colors are verified against the Chinese ROM.
+    std::uint8_t color_code{};
+};
+
+[[nodiscard]] constexpr std::optional<RouteLine> make_route_line(
+    std::uint8_t origin_city_code, std::uint8_t destination_city_code,
+    std::uint16_t route_metric_06, std::uint16_t route_metric_0e) noexcept {
+    const auto origin = city_route_position(origin_city_code);
+    const auto destination = city_route_position(destination_city_code);
+    if (!origin || !destination || origin_city_code == destination_city_code) {
+        return std::nullopt;
+    }
+    return RouteLine{*origin, *destination,
+                     static_cast<std::uint8_t>(
+                         route_metric_0e >= route_metric_06 ? 1U : 2U)};
+}
+
 }  // namespace aerobiz::original_map
