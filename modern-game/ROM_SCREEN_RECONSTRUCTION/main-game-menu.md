@@ -358,3 +358,39 @@ main-game save, then pressing C:
 These are observed prompt outcomes only. The exact command labels, any
 additional submenus, and successful completion effects still require
 controlled tests before being implemented.
+
+
+## Reproduced boot-to-player-count path (verified Traditional Chinese ROM)
+
+A clean power-on run was repeated locally on 2026-12-09 with PlumSG v1.2.0 and the verified Traditional Chinese ROM (SHA-256
+`93d5cd2cc68bb9030470977eb6540aa84b1d948a7a66453e66b0cae14f20a819`).
+This corrects the earlier exploratory input timing: Start at frame 4,800 is
+too early and is ignored because the title prompt has not yet appeared. In
+this repeat, the title screen is visible by frame 6,000 and Start at
+`6600+4` opens the main menu.
+
+Observed input path from power-on (frame numbers are emulator-global frames
+for this clean run):
+
+1. `6600+4 start` — title screen -> main menu.
+2. `7500+4 c` — main menu option `新遊戲` -> era selection.
+3. `9300+4 c` — accepts the currently highlighted first era, `噴射式時代`.
+4. `11000+4 c` — accepts the displayed scenario/script confirmation
+   (`這劇本好嗎?`, Yes selected) -> difficulty selection.
+5. `13000+4 c` — accepts the default difficulty selection -> player-count
+   selection.
+
+The resulting screens are directly captured at native 256x224:
+- `repro2/contact.png` — main menu and its transition context.
+- `repro3/menu_c.png` — era-selection screen after choosing New Game.
+- `repro4/f10500.png` — first-era scenario description and Yes/No prompt.
+- `repro5/f12000.png` — difficulty list: 入門, 容易, 一般, 辛辣, 超難.
+- `repro6/f14500.png` — player-count screen, with the first player slot
+  selected and the prompt `多少人玩?`.
+
+This confirms the first part of the game's real setup hierarchy using the
+known-good Chinese ROM. The player-count selection and subsequent player,
+airline, and home-city setup still need to be completed in this fresh run
+before using it as a reproducible full path to the gameplay HUD. Captures
+remain local; the verified ROM and its ROM-derived screenshots are not
+uploaded to the public repository.
