@@ -23,6 +23,15 @@ int main() {
     assert(open_route(game, 1, Route{3, 1, 3, 11, 5, 900, 2, true}) == Result::AircraftNotOwned);
     assert(open_route(game, 1, Route{4, 1, 3, 10, 0, 900, 2, true}) == Result::InvalidPrice);
 
+    // One purchased aircraft can only be assigned to one active route.
+    assert(open_route(game, 1, Route{5, 1, 3, 10, 5, 900, 2, true}) ==
+           Result::AircraftUnavailable);
+    assert(open_route(game, 1, Route{1, 1, 3, 10, 5, 900, 2, true}) ==
+           Result::DuplicateRouteId);
+    assert(purchase_aircraft(game, 1, 10) == Result::Ok);
+    assert(open_route(game, 1, Route{5, 1, 3, 10, 5, 900, 2, true}) == Result::Ok);
+    assert(close_route(game, 1, 5) == Result::Ok);
+
     const double distance = calculate_distance_km(game.cities[0], game.cities[1]);
     assert(distance > 0.0 && distance < 4500.0);
 
@@ -32,9 +41,9 @@ int main() {
     assert(first.routes[0].passengers >= 0);
     assert(first.revenue == first.routes[0].revenue);
     assert(first.operating_cost == first.routes[0].operating_cost);
-    assert(first.maintenance == 90000);
+    assert(first.maintenance == 180000);
     assert(first.profit == first.revenue - first.operating_cost - first.maintenance);
-    assert(game.airlines[0].cash == 9000000 + first.profit);
+    assert(game.airlines[0].cash == 6000000 + first.profit);
     assert(game.airlines[0].last_quarter_profit == first.profit);
     assert(game.year == 1990 && game.quarter == 2);
 
@@ -56,7 +65,7 @@ int main() {
     const QuarterReport second = settle_quarter(game, 1);
     assert(second.routes.empty());
     assert(second.revenue == 0);
-    assert(second.maintenance == 90000);
+    assert(second.maintenance == 180000);
     assert(game.quarter == 3);
 
     assert(purchase_aircraft(game, 999, 10) == Result::InvalidAirline);
