@@ -40,3 +40,29 @@ The preload routine sets `$FFA7DC=1` at `$03BC4A` before these calls. `$005092` 
 Therefore the outgoing X flag from the fourth `$005092` call is zero. The instructions between that return and the first decompressor call at `$03BDC8` (`LEA`, `MOVE.L`, `PEA`, and `JSR`) preserve X. At `$003FEC`, the initial `CLR.W ($FF1802).L` also preserves X. The first `$003F72` helper invocation thus begins with X=0, assuming the traced branch condition `$FFA7DC=1` remains unchanged (the disassembly shows no intervening write).
 
 This closes the initial X-flag uncertainty for the first preload stream. Subsequent streams must still be executed in order because each helper call updates the scratch words and the X flag.
+## Preloader history bytes immediately before the output pointer
+
+The four `$005092` calls before the first decompressor invocation copy 16 words (32 bytes) each through `$01E16C` into a staging/history table beginning at `$FF14BC`. The source pointers and destinations are:
+
+| Call | Source | Destination | Bytes |
+|---|---:|---:|---:|
+| 1 | `$076D36` (pointer read from `$077016`) | `$FF14BC` | 32 |
+| 2 | `$076DF6` (pointer read from `$07702E`) | `$FF14DC` | 32 |
+| 3 | `$076EB6` (pointer read from `$077046`) | `$FF14FC` | 32 |
+| 4 | `$076EF6` (direct source) | `$FF151C` | 32 |
+
+The decompressor output starts at `$FF1804`, so back-references can reach into the initialized/zeroed RAM preceding that address. The valid emulation memory model must therefore include the full preceding work-RAM region, not just the four bytes `$FF1800-$FF1803`. The `$005092` setup writes 128 bytes at `$FF14BC-$FF153B`; the rest of the pre-output RAM starts from the reset-time clear unless an intervening routine is shown to write it.
+
+## Verified upload argument interpretation
+
+The callee `$004668` reads argument 1 as the source buffer, argument 2 as the VRAM tile destination, and argument 3 as the tile count. Therefore the three pre-map calls upload:
+
+- `$0B7530` stream: `$037F` tiles at VRAM tile `$0001` (28,640 bytes).
+- `$0B7534` stream: `$003C` tiles at VRAM tile `$03C0` (1,920 bytes).
+- `$0B7538` stream: `$0078` tiles at VRAM tile `$0400` (3,840 bytes).
+
+These are caller upload sizes, not proven decompressor return lengths. They must not be used as a substitute for the decompressor's end marker.
+
+## Decoder implementation status correction
+
+A local exploratory Python port now models the reset-cleared RAM plus the four 32-byte history copies and the first-call X=0 path. It still does not reach a verified end marker or match a proven output length, so its output is not accepted as decoded game art. No generated tile/map image is committed.
