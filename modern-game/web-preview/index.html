@@ -97,8 +97,8 @@ if(cmd==="route"){createRoute();return}if(cmd==="next"||cmd==="end"){nextTurn();
 if(cmd==="save"){localStorage.setItem("aerobiz-save",JSON.stringify(state));toast("遊戲進度已儲存於本機");return}
 if(cmd==="load"){const raw=localStorage.getItem("aerobiz-save");if(!raw){toast("沒有可讀取的存檔");return}try{state=JSON.parse(raw);renderCities();renderRoutes();syncDate();
 const mapSvg=$("map"),gameCursor=$("gameCursor");
-mapSvg.addEventListener("pointermove",event=>{const p=mapSvg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;const q=p.matrixTransform(mapSvg.getScreenCTM().inverse());gameCursor.setAttribute("transform","translate("+q.x+" "+q.y+")");gameCursor.style.display="block"});
-mapSvg.addEventListener("pointerleave",()=>gameCursor.style.display="none");toast("存檔讀取完成")}catch(e){toast("存檔格式錯誤")}return}
+const moveGameCursor=event=>{const matrix=mapSvg.getScreenCTM();if(!matrix)return;const p=mapSvg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;const q=p.matrixTransform(matrix.inverse());gameCursor.setAttribute("transform","translate("+q.x+" "+q.y+")");gameCursor.style.display="block"};
+mapSvg.addEventListener("pointermove",moveGameCursor);mapSvg.addEventListener("mousemove",moveGameCursor);mapSvg.addEventListener("touchmove",event=>{if(event.touches.length){moveGameCursor(event.touches[0])}},{passive:true});toast("存檔讀取完成")}catch(e){toast("存檔格式錯誤")}return}
 if(cmd==="world"||cmd==="map"){openPanel(panels[cmd][0],panels[cmd][1]);return}
 if(panels[cmd])openPanel(panels[cmd][0],panels[cmd][1]);else toast("此指令尚未啟用")}
 function syncDate(){$("date").textContent=state.year+"年 "+["","第一季","第二季","第三季","第四季"][state.quarter];$("routeCount").textContent=state.routes.length}
