@@ -24,6 +24,8 @@ def main() -> None:
     assert "../assets/asia_land.svg" in html
     assert "routeMode" in html and "finishRoute" in html, "Route interaction is missing"
     assert "function nextTurn()" in html, "Next-turn action is missing"
+    assert html.count("<svg viewBox=\"0 0 32 32\"") == 12, "Toolbar must use 12 vector pictograms"
+    assert "data-action=\"next\"" in html and "data-action=\"route\"" in html, "Core toolbar actions missing"
     scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
     assert scripts, "No inline game script found"
     with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as temp:
