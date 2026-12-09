@@ -65,11 +65,11 @@ std::optional<std::uint32_t> calculate_calc_revenue_mode2_accumulator(
 }
 
 std::uint32_t finalize_calc_revenue(
-    std::uint32_t mode_scaled_accumulator, std::uint16_t flight_parameter,
-    std::int16_t frame_counter) noexcept {
-    // CalcRevenue common tail at $009530:
-    // d3 = (mode accumulator / 50) * flight_parameter / 100.
-    const std::uint32_t divided_accumulator = mode_scaled_accumulator / 50U;
+    std::uint32_t pre_tail_numerator, std::uint32_t pre_tail_divisor,
+    std::uint16_t flight_parameter, std::int16_t frame_counter) noexcept {
+    // CalcRevenue at $009530 divides D0 by the mode-prepared D1. Mode 2
+    // supplies 50; modes 0 and 1 supply 10000 after their own scaling.
+    const std::uint32_t divided_accumulator = pre_tail_numerator / pre_tail_divisor;
     const std::uint32_t flight_product = static_cast<std::uint32_t>(
         divided_accumulator * static_cast<std::uint32_t>(flight_parameter));
     const std::uint32_t flight_scaled = flight_product / 100U;
