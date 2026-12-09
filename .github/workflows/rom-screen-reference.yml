@@ -158,3 +158,12 @@ jobs:
           path: reference-captures
           if-no-files-found: error
           retention-days: 30
+
+      - name: Upload patched headless emulator for verified-ROM capture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plumsg-headless-linux
+          path: plumsg-build/plumsg-headless
+          if-no-files-found: warn
+          retention-days: 7
