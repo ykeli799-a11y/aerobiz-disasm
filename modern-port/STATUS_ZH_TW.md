@@ -165,9 +165,17 @@
 
 - 新增 CalcRevenueMode01Inputs，以原版 40 筆、每筆 $14 bytes 的 OriginalRouteRecord 為輸入，掃描上限由玩家記錄 +$04 與 +$05 兩個 byte 相加取得。
 - 逐筆保留原版狀態 bit 1 跳過條件，並呼叫已移植的 CharCodeCompare 與 GetByteField4。
-- 確認 $FFA6B9 是 16 筆、每筆 12 bytes 的 runtime lookup 區塊：mode 1 讀每筆 +0，mode 0 讀每筆 +8（即 $FFA6C1）。沒有把兩個位址誤當成互不相關的資料表。
+- 確認 $FFA6B9 是 16 筆、每筆 12 bytes 的 runtime lookup 區塊：mode 1 讀每筆 +1（$FFA6B9），mode 0 讀每筆 +9（$FFA6C1）。沒有把兩個位址誤當成互不相關的資料表。
 - mode 0 保留 route compatibility / 800、加 4、乘 route +$03、乘 lookup byte、累加、/50、上限 10、乘 5000、乘 3、/10000 的原始順序。
 - mode 1 保留 route compatibility / 800、加 4、乘 route +$03、乘 lookup byte、乘 10 後邏輯右移 5、累加、/20、上限 10、乘 7500、乘 3、/10000 的原始順序。
 - 修正先前 common-tail helper 的錯誤假設：$009530 使用當時 D1 的除數，不是固定除以 50。mode 0/1 傳入 10000，mode 2 傳入 50。已更新 helper 簽名與測試。
 - 新增 mode 0/1 測試，涵蓋 lookup 欄位差異、暫停航線略過及超出 40 筆範圍的 host-side 防護。
 - 目前 route mode 的輸入資料已可注入測試，但 $FFA6B9 runtime 區塊的完整產生流程仍待追蹤；因此這是已移植計算流程，不代表完整營運週期已接通。
+
+
+## CalcRevenue lookup 記錄位移再校正
+
+- 追查 SortAircraftByMetric ($00C540) 後確認 runtime 記錄區基址是 $FFA6B8，每筆 12 bytes，共 16 筆。
+- CalcRevenue mode 1 的 $FFA6B9 是每筆記錄 +1；mode 0 的 $FFA6C1 是每筆記錄 +9。ComputeDividends 的 $FFA6BA 則讀取同一筆記錄 +2 的 word。
+- 已修正 CalcRevenueMode01Inputs、實作及測試欄位位移。前一版文件將兩個位移各少算 1 byte，已更正；目前不再沿用 +0／+8 的描述。
+- SortAircraftByMetric 會先把 $FFA6B8 的 192 bytes 填成 $FF，再從 $05EDD0 的區域飛機資料排序複製 16 筆 12-byte 記錄；此產生流程尚未移植，仍是接通 CalcRevenue mode 0/1 的下一個依賴。
