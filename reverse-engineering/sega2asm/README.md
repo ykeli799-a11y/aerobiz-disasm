@@ -1,29 +1,42 @@
 # Aerobiz Supersonic — sega2asm ROM probe
 
-This folder contains a reproducible local extraction configuration for the verified Traditional Chinese reference ROM.
+This folder contains the reproducible extraction configuration for the verified Traditional Chinese reference ROM.
 
 ## Privacy / input
 
-The ROM is intentionally **not stored in this repository**. Place the user's verified local ROM at:
+The ROM is intentionally **not stored in this repository**. The local test used the user's Library copy:
 
-`roms/AEROBIZ_SUPERSONIC_繁體中文_已驗證參考ROM.md`
+`AEROBIZ_SUPERSONIC_繁體中文_已驗證參考ROM.md`
 
-Run from the repository root with a built `sega2asm` executable:
+Run from the repository root after building the tool and placing the ROM at the configured local path:
 
 ```sh
 sega2asm reverse-engineering/sega2asm/aerobiz_zh_tw.yaml
 ```
 
-## Confirmed by the first local run
+## Actual local run — completed
 
-- The tool recognizes the file as a 1 MiB Mega Drive / Genesis ROM and reads its header.
-- Compression routine signatures named `lzsskoei` are detected at ROM offsets `$0040D2` and `$00443A`.
-- The range `$003F72-$004828` can be disassembled as 68000 code (the local output was 21,063 bytes).
-- The Asia map graphics pointer table at `$0B753C` contains five longword pointers: `$0B1CAA`, `$0B22C8`, `$0B432C`, `$0B5A22`, and `$0B64F0`.
-- The city-record pointer table at `$05E680` contains 24 longword pointers.
+The built Linux executable from GitHub Actions artifact `sega2asm-linux-amd64` was downloaded, unpacked, and run against the 1 MiB verified ROM.
 
-## Known limitation — graphics are not decoded yet
+Observed output:
+- ROM recognized as SEGA GENESIS, size 1,048,576 bytes.
+- Header read successfully: product code `GM- T-76136 -00`, copyright `(C)T-76 1994.DEC`, checksum `$4620`, region `U`.
+- Domestic title bytes are displayed as garbled Japanese text by the default output encoding; this is an encoding/display issue, not evidence that the ROM is damaged.
+- `detect` found KOEI LZSS signatures at `$0040D2` and `$00443A`.
+- The `$003F72-$004828` range was disassembled into a 21,033-byte 68000 assembly file.
+- The Asia map graphics pointer table at `$0B753C` was read directly and contains:
+  `$0B1CAA`, `$0B22C8`, `$0B432C`, `$0B5A22`, `$0B64F0`.
+- The 24 longwords at `$05E680` were extracted as pointers into the `$0E390C-$0E39B0` range.
+- Output files were produced for the header, decompression routine range, graphics pointer table and city pointer table.
 
-An initial `gfxcomp/lzsskoei` attempt at those five pointer ranges failed with invalid back-reference errors. The tool still emitted raw tile previews, but those previews are not valid map artwork and must not be used in the game.
+## Important interpretation
 
-The next reverse-engineering step is to trace the original 68000 decompression call setup and establish the exact source stream boundaries / decoder variant before importing any map graphics. No placeholder or AI-redrawn map is accepted as the final Asia map.
+The tool successfully reads the ROM, detects compression signatures, disassembles code and extracts pointer tables. This is a real, successful use of the new tool on the user's ROM.
+
+It does **not** mean the original map has already been decoded. A first attempt to feed the five map pointers directly to `gfxcomp/lzsskoei` failed with invalid back-reference errors. Those offsets are pointer targets, but the correct stream boundaries / decoding setup still need to be established from the original loader and decompressor call path. The emitted raw tile previews from that failed attempt are not valid map artwork and must not be used in the game.
+
+## Next reverse-engineering step
+
+Use the original map-loading routine `LoadMapGraphics` and decompression routine `LZ_Decompress` as the starting point. Trace the actual source pointers, destination buffers, expected decompressed lengths, and any wrapper/header handling in the **Traditional Chinese ROM**. Then decode tile graphics, palettes, tilemap/layout and overlay resources separately.
+
+No ROM image is committed to this repository.
