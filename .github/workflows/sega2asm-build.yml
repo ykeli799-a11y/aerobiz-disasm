@@ -1,0 +1,51 @@
+name: Build sega2asm tool
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - modern-reimplementation
+    paths:
+      - .github/workflows/sega2asm-build.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Aerobiz project
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache: false
+
+      - name: Fetch sega2asm
+        run: git clone --depth 1 https://github.com/hansbonini/sega2asm.git tools/sega2asm
+
+      - name: Build sega2asm
+        working-directory: tools/sega2asm
+        run: |
+          go build -trimpath -o ../../sega2asm .
+          ../../sega2asm --version
+
+      - name: Run upstream tests
+        working-directory: tools/sega2asm
+        run: go test ./...
+
+      - name: Package executable
+        run: |
+          mkdir -p dist
+          cp sega2asm dist/sega2asm-linux-amd64
+          chmod +x dist/sega2asm-linux-amd64
+
+      - name: Upload sega2asm binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: sega2asm-linux-amd64
+          path: dist/sega2asm-linux-amd64
+          retention-days: 14
