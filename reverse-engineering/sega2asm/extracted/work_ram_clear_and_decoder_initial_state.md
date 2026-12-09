@@ -1,0 +1,33 @@
+# Work RAM initialization and decoder scratch-state finding
+
+Branch: `modern-reimplementation`
+
+## Verified reset-time RAM clear
+
+The reset entry at `$000200` contains a descending longword clear loop:
+
+- `$000210`: loads the startup parameter table at `$00028E`.
+- `$000218`: loads `d3-d7` from that table.
+- `$000230-$000234`: sets `d0=0`, `a6=0`, and `USP=0`.
+- `$000236`: sets `d1=23` for the following hardware-register initialization loop.
+- `$00025C`: `move.l d0,-(a6)`.
+- `$00025E`: `dbf d6,$00025C`.
+
+The table at `$00028E` begins with `$8000,$3FFF,...`; the second word loads `d6=$3FFF`. The DBF loop therefore performs 16,384 longword writes while the address register descends from zero, wrapping through the 24-bit address space. The resulting cleared work-RAM range is `$FF0000-$FFFFFF` (64 KiB).
+
+Consequently, at the end of the reset clear loop, `$FFBD56`, `$FFBD54`, and `$FF1802` are zero. No direct writes to `$FFBD56` or `$FFBD54` were found elsewhere in the currently disassembled initialization path before the first map-preload decompressor call. The first helper invocation is therefore expected to begin with zeroed scratch words, subject to confirming there are no indirect writes in the intervening routines.
+
+## X flag is still a separate question
+
+The decompressor entry at `$003FEC` executes `CLR.W ($FF1802).L`. On 68000, `CLR` updates N/Z/V/C but **does not modify X**. The bit-reader's first `ROXL.W` therefore receives the caller's X flag; it is not made zero by clearing the bit-count word.
+
+For the first preload call, `$03BD52` invokes three `$005092` routines before calling `$003FEC` at `$03BDC8`. The final call's return-state must be traced to establish CCR.X. The intervening `LEA`, `MOVE.L`, `PEA`, and `JSR` instructions do not themselves change X, so the key unresolved source is the final `$005092` routine's exit state (or any earlier X-preserving path into it).
+
+## Decoder acceptance status
+
+- Reset-time work-RAM zeroing: verified from reset disassembly and the parameter word `$3FFF`.
+- Initial `$FFBD56` / `$FFBD54` at first preload call: strongly constrained to zero; indirect writes in the intervening routines still need exclusion.
+- Initial CCR.X at first preload call: unresolved; must be traced through `$005092`.
+- No decompressed map asset or visual match is claimed.
+
+Next: disassemble `$005092` and its callees, establish the outgoing X state at `$03BDC8`, then implement the helper with explicit 68000 X semantics and run the three preload streams in order.
