@@ -12,20 +12,17 @@ options:
   header_output: true
   no_suggestions: false
 segments:
-  - name: decompression_routines
+  - name: bitstream_helper_and_map_decompressor
     type: m68k
     start: 0x003F72
-    end: 0x004828
+    end: 0x004240
     hints:
       - offset: 0x0000
         type: code
-        label: KOEI_Decompress_Helper
+        label: MapBitstreamReadHelper
       - offset: 0x007A
         type: code
-        label: KOEI_Decompress_Main
-      - offset: 0x0160
-        type: code
-        label: KOEI_Decompress_Subroutine_0040D2
+        label: MapGraphicsDecompressor
   - name: asia_map_graphics_pointer_table
     type: m68k
     start: 0x0B753C
@@ -33,7 +30,7 @@ segments:
     hints:
       - offset: 0x0000
         type: data_long
-        length: 5
+        length: 20
         label: AsiaMapGraphicsPointers
   - name: asia_city_record_pointer_table
     type: m68k
@@ -42,5 +39,5 @@ segments:
     hints:
       - offset: 0x0000
         type: data_long
-        length: 24
+        length: 96
         label: AsiaCityRecordPointers
