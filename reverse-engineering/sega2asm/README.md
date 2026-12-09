@@ -39,13 +39,14 @@ The loader gives the expected decoded output sizes through its tile-upload count
 - pointer 2 `$0B22C8`: `$2E0` tiles / 23,552 bytes, VRAM base `$00C0`.
 - pointer 3 `$0B432C`: `$200` tiles / 16,384 bytes, VRAM base `$0400`.
 - pointer 4 `$0B5A22`: `$120` tiles / 9,216 bytes, VRAM base `$0400`.
-- pointer 5 `$0B64F0`: pointer verified; this map-loading routine does not reference it in the observed sequence, so its use remains unresolved.
+- pointer 5 `$0B64F0`: the follow-up map code at `$03C6CE` and `$03C97A` decompresses it and uploads `$1A0` tiles / 13,312 bytes to VRAM base `$0400` on both paths.
 
-The same routine references map overlay data at `$07486E`, `$074AEE`, `$07586E`, `$07596E`, `$075A6E`, and palette strips at `$076F16`, `$076F36`, `$076F96`, `$076F76`, `$076F56`.
+The follow-up code also confirms pointer 5 `$0B64F0` is used twice, at `$03C6CE` and `$03C97A`; both paths call `$003FEC` and upload `$1A0` tiles to VRAM `$0400`. This resolves the fifth pointer's use in the map sequence. The same routine references map overlay data at `$07486E`, `$074AEE`, `$07586E`, `$07596E`, `$075A6E`, and palette strips at `$076F16`, `$076F36`, `$076F96`, `$076F76`, `$076F56`.
 
 Artifacts:
 - `extracted/asia_map_loader_verified.asm`: verified loader excerpt.
-- `extracted/asia_map_asset_manifest.json`: pointer, upload-size and overlay/palette manifest.
+- `extracted/asia_map_asset_manifest.json`: all five pointer entries, expected upload sizes, and overlay/palette manifest.
+- `extracted/asia_map_asset5_calls.asm`: the two verified fifth-asset call sites.
 - `extracted/asia_map_graphics_pointers.asm`: five pointer values.
 
 The output sizes above are upload expectations from the loader, not proof that the compressed streams have already been decoded. The decompressor still needs an exact implementation and byte-for-byte validation.
