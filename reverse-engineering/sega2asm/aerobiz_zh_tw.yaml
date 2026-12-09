@@ -12,6 +12,10 @@ options:
   header_output: true
   no_suggestions: false
 segments:
+  - name: map_loading_code
+    type: m68k
+    start: 0x03C1B8
+    end: 0x03C69C
   - name: bitstream_helper_and_map_decompressor
     type: m68k
     start: 0x003F72
