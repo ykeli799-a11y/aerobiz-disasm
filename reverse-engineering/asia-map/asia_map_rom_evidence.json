@@ -1,0 +1,34 @@
+{
+  "format": "aerobiz-asia-map-rom-evidence-v1",
+  "rom": {
+    "size_bytes": 1048576,
+    "md5": "14dfc169fccc58666c89e27fe7702ce6"
+  },
+  "pointer_table": {
+    "rom_offset": "0x0B753C",
+    "entry_count": 5,
+    "entries": [
+      {"index":1,"pointer_table_offset":"0x0B753C","rom_offset":"0x0B1CAA","window_bytes_hashed":256,"window_sha256":"7f78b202025f530312e747fc01326522171291471b51cc8fd1ac64f127f85fd2"},
+      {"index":2,"pointer_table_offset":"0x0B7540","rom_offset":"0x0B22C8","window_bytes_hashed":256,"window_sha256":"94bb1754befc6124ec3317aedac9cb28e169295e27101b7a8e8f94fb0e79f3ae"},
+      {"index":3,"pointer_table_offset":"0x0B7544","rom_offset":"0x0B432C","window_bytes_hashed":256,"window_sha256":"97dbf1f6e8c8189374d3a442ed6d65faf336edea9a197ddda697e28cf660081b"},
+      {"index":4,"pointer_table_offset":"0x0B7548","rom_offset":"0x0B5A22","window_bytes_hashed":256,"window_sha256":"4acedeb9137979a526d561fa8ca25e6f3c2180d4007a9dda402b16d0317fd3ca"},
+      {"index":5,"pointer_table_offset":"0x0B754C","rom_offset":"0x0B64F0","window_bytes_hashed":256,"window_sha256":"f791efc8ca403202df080327cbc0ca43e8ee7308bf0ea31341c4b9fa3109e6c4"}
+    ]
+  },
+  "code_ranges": {
+    "map_decompressor":{"start":"0x003F72","end_exclusive":"0x004240","length":718,"sha256":"29db4a54874b77b09034710131b042a1995f5850900e561ec12604f8211e931f"},
+    "map_loader":{"start":"0x03C1B8","end_exclusive":"0x03CA40","length":2184,"sha256":"4ea224b50840790c54fba51f2d51cd2ff17315ff97ad2d2b765195361d5607ef"},
+    "bitmask_table":{"start":"0x04684C","end_exclusive":"0x04686E","length":34,"sha256":"21722184abe57f7205ba8b573853814de1fa3530a00c9383130afcf7105aa72b"}
+  },
+  "preloader_candidates": [
+    {"rom_offset":"0x0AF194","window_bytes_hashed":256,"window_sha256":"3919208fd69b73f9cc7bccfad1c6a51dcd9ff15a3444b22bde55b4dcdd502b18","status":"candidate only; complete stream boundary not established"},
+    {"rom_offset":"0x0B18B8","window_bytes_hashed":256,"window_sha256":"c2295242660bebe3b74669f089f3b941cbbbbeffbce7f6c3ddb38cd4c97adcba","status":"candidate only; complete stream boundary not established"},
+    {"rom_offset":"0x0B19BA","window_bytes_hashed":256,"window_sha256":"311dc109af10172ae5625f14825e4dd9e279726528de620b77c4534ac87c136f","status":"candidate only; complete stream boundary not established"},
+    {"rom_offset":"0x0B1CAA","window_bytes_hashed":256,"window_sha256":"7f78b202025f530312e747fc01326522171291471b51cc8fd1ac64f127f85fd2","status":"also pointer-table entry 1"}
+  ],
+  "limitations": [
+    "Only hashes and addresses are committed; no ROM bytes are included.",
+    "256-byte windows are fingerprints, not complete compressed-stream boundaries.",
+    "No decompressed graphics, tilemap, palette or screen layout is claimed."
+  ]
+}
