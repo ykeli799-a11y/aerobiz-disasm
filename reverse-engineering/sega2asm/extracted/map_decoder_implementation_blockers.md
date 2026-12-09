@@ -29,3 +29,14 @@ Do not call the decoder complete until all of the following are demonstrated:
 - Reconstruct tile data and palette usage and compare the resulting map graphics with the original game.
 
 No decoded map image is claimed by this investigation. The private source ROM remains outside GitHub.
+
+## Verified call-order correction
+
+The map graphics stream at `$0B1CAA` (pointer-table entry `$0B753C`) is not the first decompressor call in the map-initialization path. The startup path reaches `$03CA4E`, which calls `$03BD52` before `MapLoader` at `$03C1B8`. The preloader invokes `$003FEC` in this order:
+
+1. Pointer table entry `$0B7530` → source `$0AF194`
+2. Pointer table entry `$0B7534` → source `$0B18B8`
+3. Pointer table entry `$0B7538` → source `$0B19BA`
+4. Then MapLoader entry `$0B753C` → source `$0B1CAA`
+
+Therefore, all four streams must be emulated in execution order before interpreting the state at the `$0B1CAA` call. This narrows the investigation but does not resolve the first call's initial RAM contents or CCR.X. Detailed call-order evidence: [map_decompressor_call_order_verified.md](map_decompressor_call_order_verified.md).
