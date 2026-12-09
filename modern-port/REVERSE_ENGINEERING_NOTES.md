@@ -278,10 +278,9 @@ The modern core now exposes this as CharacterStatLookupData and get_character_st
 
 ## CalcRevenue common final scaling ($009530-$00957A)
 
-The three mode branches converge at $009530 with their mode-specific value in
-D4. The common tail is now isolated as `finalize_calc_revenue`:
+The three mode branches converge at $009530 after preparing a numerator in D0 and a mode-specific divisor in D1. The common tail is isolated as `finalize_calc_revenue`:
 
-1. Unsigned divide the mode-scaled accumulator by 50.
+1. Unsigned-divide the D0 numerator by the D1 divisor prepared by the selected mode. Modes 0 and 1 supply 10000 after their own scaling; mode 2 supplies 50 with its capped city/stat accumulator.
 2. Multiply by the third CalcRevenue argument (the caller-supplied flight/count
    factor), retaining the low 32 bits as `Multiply32` does, then unsigned
    divide by 100.
@@ -290,9 +289,7 @@ D4. The common tail is now isolated as `finalize_calc_revenue`:
 4. Multiply the prior result by that time ramp, retain the low 32 bits, and
    unsigned-divide by 100.
 
-This models only the shared tail. It does not claim to calculate the mode 0/1
-route-table lookups or mode 2 city accumulation, which remain separate inputs
-to this function. The frame counter is represented as an explicit argument so
+This models only the shared tail. The mode-specific numerator and divisor must be prepared before this function is called. The frame counter is represented as an explicit argument so
 the core has no hidden emulated-RAM dependency.
 
 
@@ -391,3 +388,14 @@ The C++ implementation in src/char_code_compare.cpp now follows the original bra
 ### Data source and verification boundary
 
 The numeric arrays are extracted byte-for-byte from disasm/sections/section_050000.asm, with addresses retained in the implementation comments and source history. No ROM graphics or localized text are copied into the modern port. Unit tests cover boundary categories and representative lookup results. The implementation is source-disassembly-backed; comparison against the user's verified Traditional Chinese ROM remains a separate validation step.
+
+
+## CalcRevenue modes 0/1 C++ port and shared-tail correction
+
+The mode 0/1 calculation is implemented in src/calc_revenue_mode01.cpp. It consumes 40 byte-exact route records, the two route-slot count bytes from player record +$04/+ $05, the 16 × 12-byte runtime lookup block based at $FFA6B9, the low word of the third argument, and the signed global frame counter.
+
+The runtime lookup block is one shared structure, not two independent tables: mode 1 indexes byte +0 of each 12-byte record (base $FFA6B9); mode 0 indexes byte +8 (base $FFA6C1). The class index is the high nibble of route byte +$02, multiplied by 12.
+
+The port preserves the exact integer operation order and 32-bit wrap points from CalcRevenue. It also corrects the earlier common-tail abstraction: at $009530 D1 is mode-dependent. Modes 0/1 set D1=$2710 (10000) after their mode scaling; mode 2 sets D1=$32 (50). The generic finalize_calc_revenue now receives that divisor explicitly.
+
+The current tests use controlled runtime lookup bytes to verify both modes, suspension filtering, and the 40-slot boundary. The producer/initializer of the full $FFA6B9 runtime block is still under investigation; until that is traced and connected, the two mode calculations are not a claim that the complete operating cycle has been ported.
