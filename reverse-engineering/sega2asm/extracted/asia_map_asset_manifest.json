@@ -68,7 +68,7 @@
     "0x076F76",
     "0x076F56"
   ],
-  "status": "ROM offsets, call order, and caller upload arguments are verified from disassembly. Caller upload arguments are recorded in stack-push order and are not interpreted as decompressor output lengths. VRAM upload amounts are not asserted to equal decompressor output lengths. Compressed streams have not yet been decoded or visually validated.",
+  "status": "Pointer values, decompressor call order, and $004668 upload arguments are verified from disassembly. The three preloader streams execute before MapLoader and seed a work-RAM history area. The custom decoder is still exploratory: no decompressed output length, tile image, or visual match is accepted yet.",
   "pre_map_initialization_streams": [
     {
       "pointer_table_offset": "0x0B7530",
@@ -82,7 +82,11 @@
         "0x00000001",
         "0x00FF1804"
       ],
-      "note": "Decoded before MapLoader at 0x03C1B8; actual decompressed output length not yet verified"
+      "note": "Decoded before MapLoader at 0x03C1B8; actual decompressed output length not yet verified",
+      "vram_upload_tile_count": "0x037F",
+      "vram_upload_bytes": 28640,
+      "vram_tile_destination": "0x0001",
+      "upload_argument_order": "The $004668 callee reads stack arg1=data pointer, arg2=VRAM tile destination, arg3=tile count; values above are decoded from the caller pushes."
     },
     {
       "pointer_table_offset": "0x0B7534",
@@ -96,7 +100,11 @@
         "0x000003C0",
         "0x00FF1804"
       ],
-      "note": "Decoded before MapLoader at 0x03C1B8; actual decompressed output length not yet verified"
+      "note": "Decoded before MapLoader at 0x03C1B8; actual decompressed output length not yet verified",
+      "vram_upload_tile_count": "0x003C",
+      "vram_upload_bytes": 1920,
+      "vram_tile_destination": "0x03C0",
+      "upload_argument_order": "The $004668 callee reads stack arg1=data pointer, arg2=VRAM tile destination, arg3=tile count; values above are decoded from the caller pushes."
     },
     {
       "pointer_table_offset": "0x0B7538",
@@ -110,7 +118,11 @@
         "0x00000400",
         "0x00FF1804"
       ],
-      "note": "Decoded before MapLoader at 0x03C1B8; actual decompressed output length not yet verified"
+      "note": "Decoded before MapLoader at 0x03C1B8; actual decompressed output length not yet verified",
+      "vram_upload_tile_count": "0x0078",
+      "vram_upload_bytes": 3840,
+      "vram_tile_destination": "0x0400",
+      "upload_argument_order": "The $004668 callee reads stack arg1=data pointer, arg2=VRAM tile destination, arg3=tile count; values above are decoded from the caller pushes."
     }
   ]
 }
