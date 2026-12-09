@@ -32,3 +32,5 @@ jobs:
         run: ctest --test-dir modern-port/build --output-on-failure
       - name: Run core smoke test
         run: ./modern-port/build/aerobiz_modern
+      - name: Validate interactive Asia map preview
+        run: python3 modern-port/tools/validate_web_preview.py
