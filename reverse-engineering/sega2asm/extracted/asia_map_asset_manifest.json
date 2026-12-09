@@ -48,12 +48,25 @@
       "pointer_table_index": 4,
       "pointer_table_offset": "0x0B754C",
       "rom_offset": "0x0B64F0",
-      "decoded_tile_count_expected_by_upload": null,
-      "decoded_bytes_expected_by_upload": null,
-      "usage": "pointer confirmed; use in map loader not yet located"
+      "decoded_tile_count_expected_by_upload": 416,
+      "decoded_bytes_expected_by_upload": 13312,
+      "usage": "additional map/world overview tile bank; loaded at two map follow-up call sites",
+      "vram_tile_destination": "0x0400"
     }
   ],
-  "overlay_rom_offsets": ["0x07486E", "0x074AEE", "0x07586E", "0x07596E", "0x075A6E"],
-  "palette_strip_rom_offsets": ["0x076F16", "0x076F36", "0x076F96", "0x076F76", "0x076F56"],
+  "overlay_rom_offsets": [
+    "0x07486E",
+    "0x074AEE",
+    "0x07586E",
+    "0x07596E",
+    "0x075A6E"
+  ],
+  "palette_strip_rom_offsets": [
+    "0x076F16",
+    "0x076F36",
+    "0x076F96",
+    "0x076F76",
+    "0x076F56"
+  ],
   "status": "ROM offsets and upload counts are verified from disassembly; compressed streams have not yet been decoded or visually validated."
 }
