@@ -452,3 +452,35 @@ The exact graphics/text positions and the Chinese rendered labels must also
 be captured from the verified ROM before pixel reconstruction. This record
 therefore establishes command order and dispatch targets, not the final
 pixel layout or an emulator-confirmed activation sequence.
+
+
+## Menu-function identity cross-check (avoid conflating similarly named menus)
+
+A directory-level cross-check of the `modern-game` disassembly found several
+different menu routines. They must remain separate in the reconstruction:
+
+- `RunGameMenu` at `$016F9E`: the five-entry turn menu (aircraft, routes,
+  staff, finance, end turn) described above.
+- `RunManagementMenu` at `$02FA28`: a separate four-entry management
+  screen. Its dialog table is `$047B4C`; it dispatches to current game mode,
+  alliance roster, statistics summary, and character management. This is
+  not the five-entry turn menu and not the two-row gameplay HUD.
+- `SelectMenuItem` at `$009F4A`: despite its generic name, this particular
+  routine maps a supplied index into a display-entry index and calls
+  `MenuSelectEntry` at `$01D3AC`. It is not proven to be the selector
+  helper called PC-relative from `RunGameMenu` at `$017366`.
+- `MenuSelectEntry` at `$01D3AC`: updates the stored display selection
+  at RAM `$FFBD52` and issues GameCommand calls `$13`, `$14`,
+  `$12`, and `$15`; this is a display-selection helper, not evidence
+  for the turn-menu's confirm/cancel key mapping.
+
+The PC-relative selector call inside `RunGameMenu` resolves to ROM
+`$017366`, while the separately labelled `SelectMenuItem` symbol is at
+`$009F4A`. The current disassembly set does not yet establish that these
+are the same routine. Therefore the turn-menu input behavior remains open
+until the code at `$017366` is traced directly or reproduced in the
+emulator. No button mapping is inferred from the similar function names.
+
+This distinction is now part of the implementation checklist: preserve the
+gameplay HUD, turn-management menu, and four-entry management screen as
+three separate original interfaces.
