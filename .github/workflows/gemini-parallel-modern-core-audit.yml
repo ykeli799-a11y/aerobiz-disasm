@@ -111,26 +111,26 @@ jobs:
             if (!response.ok) {
               fs.mkdirSync('gemini-core-audit-output', { recursive: true });
               fs.writeFileSync('gemini-core-audit-output/ERROR.txt',
-                'Gemini API HTTP ' + response.status + '\\n' + raw.slice(0, 5000));
+                'Gemini API HTTP ' + response.status + '\n' + raw.slice(0, 5000));
               throw new Error('Gemini API returned HTTP ' + response.status + '. See the artifact; API key was not logged.');
             }
 
             const data = JSON.parse(raw);
             const parts = data.candidates?.[0]?.content?.parts ?? [];
-            const report = parts.map(p => p.text || '').filter(Boolean).join('\\n\\n');
+            const report = parts.map(p => p.text || '').filter(Boolean).join('\n\n');
             if (!report.trim()) throw new Error('Gemini response contained no report text.');
 
             fs.mkdirSync('gemini-core-audit-output', { recursive: true });
             fs.writeFileSync('gemini-core-audit-output/modern-core-audit.md',
-              '# Gemini Independent Audit — Modern C++ Core\\n\\n' +
-              '> Read-only source audit. Findings require human verification against the original ROM.\\n\\n' +
-              '## Files reviewed\\n' + included.map(x => '- `' + x + '`').join('\\n') +
-              '\\n\\n' + report + '\\n');
+              '# Gemini Independent Audit — Modern C++ Core\n\n' +
+              '> Read-only source audit. Findings require human verification against the original ROM.\n\n' +
+              '## Files reviewed\n' + included.map(x => '- `' + x + '`').join('\n') +
+              '\n\n' + report + '\n');
             const usage = data.usageMetadata || {};
             fs.writeFileSync('gemini-core-audit-output/usage.txt',
-              'filesReviewed=' + included.length + '\\n' +
-              'promptTokenCount=' + (usage.promptTokenCount ?? 'unknown') + '\\n' +
-              'candidatesTokenCount=' + (usage.candidatesTokenCount ?? 'unknown') + '\\n');
+              'filesReviewed=' + included.length + '\n' +
+              'promptTokenCount=' + (usage.promptTokenCount ?? 'unknown') + '\n' +
+              'candidatesTokenCount=' + (usage.candidatesTokenCount ?? 'unknown') + '\n');
           }
 
           main().catch(error => { console.error(error.message); process.exit(1); });
