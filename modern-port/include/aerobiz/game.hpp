@@ -62,6 +62,9 @@ struct CalcRevenueMode2Inputs {
 };
 [[nodiscard]] std::optional<std::uint32_t> calculate_calc_revenue_mode2_accumulator(
     const CalcRevenueMode2Inputs& inputs) noexcept;
+[[nodiscard]] std::optional<std::uint32_t> calculate_calc_revenue_mode2(
+    const CalcRevenueMode2Inputs& inputs, std::uint16_t flight_parameter,
+    std::int16_t frame_counter) noexcept;
 
 // CalcRevenue ($0092BC) common tail after its mode-specific accumulator.
 // Reproduces unsigned 32-bit multiply/divide stages and signed frame/3.
