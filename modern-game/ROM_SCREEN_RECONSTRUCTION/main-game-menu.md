@@ -252,3 +252,20 @@ and the correct confirm/click input remain unverified; do not assign labels
 based only on the tiny pictograms. Captures are local and ROM-derived, not
 committed: `test3/baseline-controls.png`,
 `test3/baseline_start.png`, and `test3/extra-controls.png`.
+
+
+### Start region-overlay follow-up
+
+The Start overlay was tested separately from the main HUD:
+
+- **Down (60 frames):** changes the selected region from `歐洲` to
+  `非洲`, and the highlighted area on the world thumbnail changes accordingly.
+- **B (60 frames):** closes the overlay and returns to the world-map overview.
+- **C (60 frames):** closes the overlay and returns to the Europe regional map
+  and command-strip HUD.
+- **Left/Right/Up/A (60 frames each):** no visible change in this particular
+  overlay state.
+
+This confirms that Start opens a region-selection overlay and Down changes
+its region selection; it is not an exit-to-title action. The overlay capture
+sheet is stored locally as `test3/start-overlay-controls.png`.
