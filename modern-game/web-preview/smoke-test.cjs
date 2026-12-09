@@ -7,6 +7,10 @@ const assert = require("node:assert/strict");
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("http://127.0.0.1:8000", { waitUntil: "networkidle" });
+  const mapBounds = await page.locator("#map").boundingBox();
+  assert.ok(mapBounds, "地圖應可顯示");
+  await page.mouse.move(mapBounds.x + 80, mapBounds.y + 80);
+  assert.equal(await page.locator("#gameCursor").evaluate(el => el.style.display), "block", "滑鼠移動時應顯示遊戲游標");
   await page.screenshot({ path: "artifacts/aerobiz-desktop.png", fullPage: true });
 
   assert.equal(await page.locator(".city").count(), 16, "亞洲地圖應顯示 16 座獨立城市");
@@ -19,6 +23,8 @@ const assert = require("node:assert/strict");
   assert.equal(await page.locator("#planeCount").textContent(), "1", "航線應配置一架飛機");
   assert.equal(await page.locator("#routes path").count(), 1, "地圖應顯示航線");
   assert.equal(await page.locator("#planes text").count(), 1, "地圖應顯示飛機動畫");
+  await page.locator("#routeCount").click();
+  assert.match(await page.locator("#panelTitle").textContent(), /航線管理/, "航線數字應可開啟航線管理");
 
   await page.locator('[data-cmd="next"]').click();
   assert.match(await page.locator("#date").textContent(), /第二季/, "下一回應推進季度");
