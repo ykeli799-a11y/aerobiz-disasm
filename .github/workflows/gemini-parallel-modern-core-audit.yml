@@ -1,0 +1,146 @@
+name: Gemini Parallel Modern Core Audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gemini-parallel-modern-core-audit
+  cancel-in-progress: false
+
+jobs:
+  modern-core-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out the modernization branch
+        uses: actions/checkout@v4
+        with:
+          ref: modern-reimplementation
+          persist-credentials: false
+
+      - name: Run independent Gemini core audit
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const { execFileSync } = require('node:child_process');
+
+          if (!process.env.GEMINI_API_KEY) {
+            throw new Error('Missing repository secret GEMINI_API_KEY. The secret value is never printed.');
+          }
+
+          const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' })
+            .split('\n').filter(Boolean);
+          const selected = tracked.filter(file => {
+            if (!file.startsWith('modern-port/')) return false;
+            if (/\.(png|jpe?g|webp|gif|svg|bin|rom|zip|7z|pdf|ttf|otf)$/i.test(file)) return false;
+            return /(^|\/)(README|CMakeLists|MODERNIZATION_PLAN|.*(test|spec).*)|\.(cpp|cc|cxx|h|hpp|md|json|cmake)$/i.test(file);
+          }).sort();
+
+          const preferred = [
+            'MODERNIZATION_PLAN_ZH_TW.md',
+            'modern-port/README.md'
+          ];
+          const ordered = [...preferred.filter(x => fs.existsSync(x)),
+            ...selected.filter(x => !preferred.includes(x))];
+
+          let evidence = '';
+          const included = [];
+          const maxChars = 170000;
+          for (const file of ordered) {
+            const full = path.resolve(file);
+            if (!fs.existsSync(full) || !fs.statSync(full).isFile()) continue;
+            const stat = fs.statSync(full);
+            if (stat.size > 60000) continue;
+            const body = fs.readFileSync(full, 'utf8');
+            const chunk = '\n\n===== FILE: ' + file + ' =====\n' + body;
+            if (evidence.length + chunk.length > maxChars) continue;
+            evidence += chunk;
+            included.push(file);
+          }
+
+          if (!included.some(x => x.startsWith('modern-port/'))) {
+            throw new Error('No modern-port source files were found on modern-reimplementation.');
+          }
+
+          const prompt = `You are an independent senior C++ game-porting and software-verification reviewer.
+          Audit the checked-in modern-port implementation of Aerobiz Supersonic.
+          This is a preservation project: the verified Traditional Chinese original ROM is ground truth.
+          The ROM is not present in this repository and was not provided to you. Never claim to have inspected or executed it.
+          Treat source comments and project notes as claims to verify, not as proof.
+          Do not invent original-game rules, screen layouts, data, or behaviors.
+
+          Review the actual source and tests included below. Separate every finding into PROVEN FROM CODE, CLAIMED BUT UNVERIFIED AGAINST ROM, MISSING, or BLOCKED.
+          Specifically:
+          1. Map the current C++ architecture: executable entry point, game state, data model, simulation/update loop, rendering, input, serialization, tests.
+          2. Identify which implemented functions have concrete evidence from original disassembly or verified ROM data, and which are placeholders, assumptions, or newly invented behavior.
+          3. Check whether the project is genuinely building a maintainable modern implementation or merely scaffolding. Cite exact file paths, symbols, and code excerpts.
+          4. Assess what is needed to reproduce the original Asia map faithfully: decoded graphics/tiles, palettes, tilemaps, overlays, city/route tables, coordinates, UI composition, animation and screen states. Do not accept generic generated assets.
+          5. Identify compile/test gaps, architectural risks, and duplicate/obsolete prototype paths.
+          6. Recommend the next three bounded implementation tasks, each with exact files, acceptance criteria, and tests. Prioritize visible original-game fidelity without fabricating missing evidence.
+          Do not modify files or claim to have run tests. If source files are missing from this evidence packet, say so.
+          Return a concise but detailed Markdown report with sections: Executive verdict; Implemented and evidenced; Implemented but unverified; Missing; Build/test assessment; Asia map fidelity blockers; Next three tasks.
+
+          EVIDENCE FILES INCLUDED: ${included.join(', ')}
+
+          SOURCE:
+          ${evidence}`;
+
+          async function main() {
+            const response = await fetch(
+              'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',
+              {
+                method: 'POST',
+                headers: {
+                  'content-type': 'application/json',
+                  'x-goog-api-key': process.env.GEMINI_API_KEY
+                },
+                body: JSON.stringify({
+                  contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                  generationConfig: { temperature: 0.1, maxOutputTokens: 7000 }
+                })
+              }
+            );
+
+            const raw = await response.text();
+            if (!response.ok) {
+              fs.mkdirSync('gemini-core-audit-output', { recursive: true });
+              fs.writeFileSync('gemini-core-audit-output/ERROR.txt',
+                'Gemini API HTTP ' + response.status + '\n' + raw.slice(0, 5000));
+              throw new Error('Gemini API returned HTTP ' + response.status + '. See the artifact; API key was not logged.');
+            }
+
+            const data = JSON.parse(raw);
+            const parts = data.candidates?.[0]?.content?.parts ?? [];
+            const report = parts.map(p => p.text || '').filter(Boolean).join('\n\n');
+            if (!report.trim()) throw new Error('Gemini response contained no report text.');
+
+            fs.mkdirSync('gemini-core-audit-output', { recursive: true });
+            fs.writeFileSync('gemini-core-audit-output/modern-core-audit.md',
+              '# Gemini Independent Audit — Modern C++ Core\n\n' +
+              '> Read-only source audit. Findings require human verification against the original ROM.\n\n' +
+              '## Files reviewed\n' + included.map(x => '- `' + x + '`').join('\n') +
+              '\n\n' + report + '\n');
+            const usage = data.usageMetadata || {};
+            fs.writeFileSync('gemini-core-audit-output/usage.txt',
+              'filesReviewed=' + included.length + '\n' +
+              'promptTokenCount=' + (usage.promptTokenCount ?? 'unknown') + '\n' +
+              'candidatesTokenCount=' + (usage.candidatesTokenCount ?? 'unknown') + '\n');
+          }
+
+          main().catch(error => { console.error(error.message); process.exit(1); });
+          NODE
+
+      - name: Upload core audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-modern-core-audit
+          path: gemini-core-audit-output/
+          if-no-files-found: warn
+          retention-days: 14
