@@ -36,7 +36,7 @@ body{display:grid;place-items:center;overflow:auto}
 <!-- Simplified vector land masses: independent map artwork, not a screenshot layer -->
 <g class="land"><path d="M0 0 L52 -7 L104 7 L143 22 L182 15 L221 30 L260 52 L306 44 L345 30 L390 15 L442 22 L488 37 L533 59 L572 67 L611 81 L650 96 L683 118 L722 89 L767 52 L806 15 L845 0 L910 0 L910 126 L871 133 L839 111 L800 89 L767 74 L735 89 L709 111 L689 133 L670 155 L650 170 L624 185 L598 192 L579 215 L553 237 L533 259 L514 281 L494 296 L475 311 L455 318 L442 348 L429 370 L423 392 L410 407 L390 407 L377 385 L364 355 L351 326 L332 303 L312 289 L293 274 L273 259 L254 229 L234 207 L215 185 L189 170 L163 148 L137 133 L111 111 L78 96 L46 81 L20 59 L0 44Z"/><path d="M182 266 L208 281 L234 296 L254 326 L267 355 L286 377 L306 385 L319 355 L312 318 L293 289 L273 259 L247 237 L221 222 L202 237Z"/><path d="M364 281 L390 289 L416 296 L442 311 L462 326 L481 348 L501 370 L514 392 L501 414 L481 422 L462 392 L442 370 L429 340 L410 318 L390 311Z"/><path d="M390 400 L410 407 L429 429 L442 459 L462 481 L481 496 L501 503 L488 518 L462 511 L442 496 L423 481 L403 459Z"/><path d="M358 400 L377 407 L390 429 L397 459 L410 481 L423 496 L416 511 L397 496 L384 466 L371 437Z"/><path d="M585 192 L605 185 L618 170 L637 155 L650 133 L663 118 L676 133 L670 155 L657 178 L644 192 L624 200 L605 207Z"/><path d="M572 155 L585 148 L592 133 L585 126 L572 133Z"/><path d="M533 259 L540 266 L533 281 L520 289 L514 274 L520 259Z"/></g>
 <g class="coast"><path d="M0 489Q160 435 260 385T500 270T926 20"/></g>
-<g id="routes"></g><g id="planes"></g><g id="cities"></g>
+<g id="routes"></g><g id="planes"></g><g id="cities"></g><g id="gameCursor" style="display:none;pointer-events:none"><path d="M0 0L0 24L6 18L11 29L15 27L10 16L20 16Z" fill="#fff" stroke="#101a2b" stroke-width="2" stroke-linejoin="round"/></g>
 </svg><div id="toast"></div></section>
 <section id="bottom"><div id="commands">
 <button class="cmd" data-cmd="route"><span class="ico">✈</span>開設航線</button>
@@ -95,7 +95,10 @@ function command(cmd){document.querySelectorAll(".cmd").forEach(b=>b.classList.t
 const panels={fleet:["機隊管理","<div class='item'>目前營運飛機："+state.routes.length+" 架（原型資料）</div><p>此面板預留購買、配置與調度飛機功能。</p>"],city:["城市管理","<div class='item'>亞洲城市："+cities.length+" 座</div><p>點擊地圖城市可查看該城市資訊。</p>"],airport:["機場管理","<p>各城市的空閒停機坪數量已作為獨立資料顯示。</p>"],market:["市場分析","<p>後續加入各城市需求、競爭與航線收益。</p>"],finance:["財務","<p>後續加入資金、營運成本與收益。</p>"],company:["公司管理","<p>公司設定與經營資訊面板。</p>"],world:["世界地圖","<p>目前顯示亞洲區域；其他區域可由世界地圖切換。</p>"],map:["地圖","<p>城市、航線與飛機均為獨立 SVG 遊戲物件。</p>"],info:["遊戲資訊","<p>航空產業2 亞洲版現代重製原型。</p>"],options:["設定","<p>目前支援滑鼠與觸控點選。</p>"],help:["操作說明","<p>1. 點城市選起點。2. 點另一城市選目的地。3. 按開設航線。4. 按下一回推進時間。飛機會沿航線持續飛行。</p>"]};
 if(cmd==="route"){createRoute();return}if(cmd==="next"||cmd==="end"){nextTurn();return}
 if(cmd==="save"){localStorage.setItem("aerobiz-save",JSON.stringify(state));toast("遊戲進度已儲存於本機");return}
-if(cmd==="load"){const raw=localStorage.getItem("aerobiz-save");if(!raw){toast("沒有可讀取的存檔");return}try{state=JSON.parse(raw);renderCities();renderRoutes();syncDate();toast("存檔讀取完成")}catch(e){toast("存檔格式錯誤")}return}
+if(cmd==="load"){const raw=localStorage.getItem("aerobiz-save");if(!raw){toast("沒有可讀取的存檔");return}try{state=JSON.parse(raw);renderCities();renderRoutes();syncDate();
+const mapSvg=$("map"),gameCursor=$("gameCursor");
+mapSvg.addEventListener("pointermove",event=>{const p=mapSvg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;const q=p.matrixTransform(mapSvg.getScreenCTM().inverse());gameCursor.setAttribute("transform","translate("+q.x+" "+q.y+")");gameCursor.style.display="block"});
+mapSvg.addEventListener("pointerleave",()=>gameCursor.style.display="none");toast("存檔讀取完成")}catch(e){toast("存檔格式錯誤")}return}
 if(cmd==="world"||cmd==="map"){openPanel(panels[cmd][0],panels[cmd][1]);return}
 if(panels[cmd])openPanel(panels[cmd][0],panels[cmd][1]);else toast("此指令尚未啟用")}
 function syncDate(){$("date").textContent=state.year+"年 "+["","第一季","第二季","第三季","第四季"][state.quarter];$("routeCount").textContent=state.routes.length}
