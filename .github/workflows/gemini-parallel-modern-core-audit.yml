@@ -2,6 +2,14 @@ name: Gemini Parallel Modern Core Audit
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - modern-reimplementation
+    paths:
+      - 'modern-port/**'
+      - 'MODERNIZATION_PLAN_ZH_TW.md'
+      - 'AI_COLLABORATION_BRIEF.md'
+      - '.github/workflows/gemini-parallel-modern-core-audit.yml'
 
 permissions:
   contents: read
